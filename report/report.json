@@ -1,0 +1,5566 @@
+[
+{
+"t": "cover",
+"logos": [
+"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\assets\\image1.png",
+"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\assets\\image2.png"
+],
+"lines": [
+"University of San Carlos",
+"Department of Computer Engineering"
+],
+"title": "PROPOSED STRUCTURED CABLING PLAN",
+"subtitle": "For Tulay Contact Solutions, Inc. Across Three Buildings",
+"sub2": "Clark (Luzon) · Cebu IT Park HQ (Visayas) · Davao City (Mindanao)",
+"info": [
+"School of Engineering",
+"CPE 3105 – Computer Networks and Security",
+"Submitted by: Group 1",
+"Marianito Roble, Marchen Viterbo, Andre Merkel Sepe,",
+"Armanpreet Talwar, Francis RJ Velasco",
+"Submitted to: Dr. Godwin S. Monserate",
+"Submission Date: November 29, 2026",
+"Presentation Schedule: December 1–4, 2026"
+]
+},
+{
+"t": "toc"
+},
+{
+"t": "lof"
+},
+{
+"t": "lot"
+},
+{
+"t": "h1",
+"text": "CHAPTER 1: INTRODUCTION"
+},
+{
+"t": "h2",
+"text": "1.1 Background of the Project"
+},
+{
+"t": "p",
+"text": "Tulay Contact Solutions, Inc. is a proposed voice BPO (outsourced customer support). Every call, ticket and call recording crosses its network, so cabling, power and addressing must be planned together. The company needs:"
+},
+{
+"t": "bullets",
+"items": [
+"Communication: Cat6 drops for VoIP softphones, PoE Wi-Fi, DNS and an intranet.",
+"Scalability: the HQ operations LAN (192.168.50.64/27) holds a 10-seat future pod; branch /28s have 3 spare addresses, so branch seat growth takes the reserved, unused 192.168.50.224/27 block.",
+"Reliability: short TIA-compliant links, 3-tier MDF/IDF layout at HQ, separated power and data, UPS.",
+"Management: labeled cabling, SSH-only router access, DHCP, ACLs."
+]
+},
+{
+"t": "h2",
+"text": "1.2 Problem Statement"
+},
+{
+"t": "numbered",
+"items": [
+"How can a 1,040 sqm floor be laid out, powered, lit and cabled for the HQ's 20 users within code?",
+"What will the fit-out, furniture, electrical, lighting and cabling cost?",
+"How can one private /24 and one IPv6 /48 serve every LAN and WAN link with room to grow?",
+"How can three sites with different routing (static, RIPv2, EIGRP) reach each other through one ISP in Cebu?",
+"How can routers and call recordings be protected from unauthorized users?"
+]
+},
+{
+"t": "h2",
+"text": "1.3 Project Objectives"
+},
+{
+"t": "p",
+"text": "General objective: design, cost and simulate a structured cabling and network plan that links Tulay's three buildings through an ISP in Cebu. Specific objectives:"
+},
+{
+"t": "numbered",
+"items": [
+"Develop plans for three buildings of at least 1,000 sqm each (Luzon, Visayas, Mindanao).",
+"Prepare floor, electrical, lighting, structured cabling and furniture/fixture plans for the HQ.",
+"Develop a justified, itemized budget.",
+"Calculate and implement VLSM IPv4 and IPv6 addressing with DHCP and stateful DHCPv6.",
+"Implement standard, default and floating static routes, RIPv2, EIGRP and redistribution.",
+"Test the interbuilding network in Cisco Packet Tracer.",
+"Secure the network with ACLs."
+]
+},
+{
+"t": "h2",
+"text": "1.4 Scope and Limitations"
+},
+{
+"t": "p",
+"text": "Table 1 separates what the project covers from what it leaves out."
+},
+{
+"t": "table",
+"caption": "Scope and limitations",
+"cols": [
+"Included",
+"Excluded / limited"
+],
+"rows": [
+[
+"Three 1,040 sqm floor plates (conceptual)",
+"Building construction, lease, ISP fees"
+],
+[
+"Full engineering plans and costs for Cebu HQ (instructor: one detailed site)",
+"Fit-out costs of Clark and Davao"
+],
+[
+"Clark and Davao designed and simulated in Packet Tracer",
+"Telephony/CRM software and licenses"
+],
+[
+"DHCP, DNS, web, SSH, ACL; static, RIPv2, EIGRP, redistribution",
+"VLANs (not yet covered in class); OSPF"
+],
+[
+"IPv6 dual stack: stateful DHCPv6, RIPng, EIGRP for IPv6, IPv6 ACLs",
+"SLAAC for hosts (stateful DHCPv6 chosen)"
+],
+[
+"Tools: draw.io, Python, Packet Tracer 9.0.1",
+"Power and lighting cannot be simulated in Packet Tracer"
+],
+[
+"Prices: Philippine retail estimates, Nov 2026",
+"Wi-Fi shares the server LAN (no VLANs), see §5.4"
+]
+],
+"widths": [
+4500,
+4500
+],
+"right": [],
+"bold_last": false,
+"font": 10
+},
+{
+"t": "h2",
+"text": "1.5 Description of the Proposed Organization"
+},
+{
+"t": "p",
+"text": "Table 2 profiles the organization and its users."
+},
+{
+"t": "table",
+"caption": "Organization profile",
+"cols": [
+"Item",
+"Description"
+],
+"rows": [
+[
+"Name",
+"Tulay Contact Solutions, Inc. (\"tulay\" = bridge)"
+],
+[
+"Type",
+"Business: inbound voice BPO (customer support), 24/7"
+],
+[
+"Purpose",
+"Bridge overseas clients and their customers through Filipino agents"
+],
+[
+"Cebu HQ (Visayas)",
+"20 users: 10 agents + 10 staff (2 team leaders, QA analyst, ops manager, HR, IT ×2, trainer, clinic nurse, receptionist)"
+],
+[
+"Clark and Davao branches",
+"10 agents + 5 staff each: site lead, team leader, QA/trainer, HR/admin, IT"
+],
+[
+"Shared services (HQ)",
+"SRV-1: DNS, web, DHCP; SRV-2: call recordings"
+],
+[
+"Client target budget",
+"₱10,500,000 for the Cebu HQ fit-out, network and equipment (client figure; §5.3)"
+]
+],
+"widths": [
+2600,
+6400
+],
+"right": [],
+"bold_last": false,
+"font": 10
+},
+{
+"t": "h2",
+"text": "1.6 Project Locations"
+},
+{
+"t": "p",
+"text": "Table 3 lists the three buildings, and Figure 1 places them and their WAN links on the map."
+},
+{
+"t": "table",
+"caption": "Project locations",
+"cols": [
+"Building",
+"Region / city",
+"Function",
+"Floor area (sqm)",
+"Plan status"
+],
+"rows": [
+[
+"Building 1",
+"Luzon / Clark Freeport Zone, Pampanga",
+"Branch",
+"1,040",
+"Conceptual, HQ floor plate"
+],
+[
+"Building 2",
+"Visayas / Cebu IT Park, Cebu City",
+"Headquarters + ISP",
+"1,040",
+"Conceptual, detailed"
+],
+[
+"Building 3",
+"Mindanao / Davao City",
+"Branch",
+"1,040",
+"Conceptual, HQ floor plate"
+]
+],
+"widths": [
+1300,
+2900,
+1700,
+1300,
+1800
+],
+"right": [],
+"bold_last": false,
+"font": 10
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\figs\\intercity_3_sites.png",
+"caption": "Project locations and WAN links to the ISP in Cebu",
+"width": 6.2
+},
+{
+"t": "h2",
+"text": "1.7 Significance of the Project"
+},
+{
+"t": "p",
+"text": "Table 4 states who benefits and how."
+},
+{
+"t": "table",
+"caption": "Significance",
+"cols": [
+"Stakeholder",
+"Benefit"
+],
+"rows": [
+[
+"Users (agents, staff)",
+"Reliable calls, Wi-Fi and services; safe power and good lighting"
+],
+[
+"Administrators",
+"Labeled cabling, MDF + 2 IDFs, documented addressing, SSH and ACLs"
+],
+[
+"Organization",
+"Costed, code-aware plan; one design repeatable at every site"
+],
+[
+"Future expansion",
+"HQ: 10-seat pod in the .64/27; branches: reserved .224/27 block; spare ports and circuits"
+]
+],
+"widths": [
+2600,
+6400
+],
+"right": [],
+"bold_last": false,
+"font": 10
+},
+{
+"t": "h2",
+"text": "1.8 Project Timeline"
+},
+{
+"t": "p",
+"text": "Table 5 gives the schedule and the member responsible for each activity."
+},
+{
+"t": "table",
+"caption": "Project timeline",
+"cols": [
+"Activity",
+"Start date",
+"End date",
+"Responsible member",
+"Output"
+],
+"rows": [
+[
+"Research and requirements",
+"Oct 29, 2026",
+"Nov 8, 2026",
+"M. Viterbo",
+"Brief, business, requirements"
+],
+[
+"Building and floor plan design",
+"Nov 9, 2026",
+"Nov 22, 2026",
+"M. Viterbo",
+"Sheets A-1, A-2"
+],
+[
+"Engineering plans and cost analysis",
+"Nov 15, 2026",
+"Nov 22, 2026",
+"A. M. Sepe, A. Talwar, F. R. Velasco",
+"Sheets A-3, E, L, C; budget"
+],
+[
+"Network addressing and simulation",
+"Nov 22, 2026",
+"Nov 26, 2026",
+"M. Roble",
+"VLSM, IPv6, .pkt files, ACLs"
+],
+[
+"Testing and documentation",
+"Nov 23, 2026",
+"Nov 29, 2026",
+"All",
+"Test log, this report"
+],
+[
+"Presentation",
+"Dec 1, 2026",
+"Dec 4, 2026",
+"All",
+"Defense"
+]
+],
+"widths": [
+2600,
+1200,
+1200,
+1900,
+2100
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "h1",
+"text": "CHAPTER 2: REVIEW OF RELATED LITERATURE"
+},
+{
+"t": "h2",
+"text": "2.1 Structured Cabling Standards and Best Practices"
+},
+{
+"t": "p",
+"text": "ANSI/TIA-568.1-E (Telecommunications Industry Association [TIA], 2020) organizes cabling into entrance facility, equipment room, backbone, horizontal cabling and work areas, and limits a horizontal permanent link to 90 m (100 m channel with cords). Category 6 components and field testing are specified in ANSI/TIA-568.2-D (TIA, 2018). Pathways and spaces follow ANSI/TIA-569-E (TIA, 2019b), labeling ANSI/TIA-606-C (TIA, 2017), and bonding ANSI/TIA-607-D (TIA, 2019a)."
+},
+{
+"t": "h2",
+"text": "2.2 Building Floor Planning and Space Utilization"
+},
+{
+"t": "p",
+"text": "Neufert and Neufert (2012) give space standards for workstations, circulation and support rooms. TIA-569-E (TIA, 2019b) places the equipment room centrally to keep links short. The Fire Code of the Philippines (Republic Act No. 9514, 2008) and the National Building Code (Presidential Decree No. 1096, 1977) require protected exits and clear corridors."
+},
+{
+"t": "h2",
+"text": "2.3 Electrical Wiring and Safety Considerations"
+},
+{
+"t": "p",
+"text": "The Philippine Electrical Code (Institute of Integrated Electrical Engineers of the Philippines [IIEE], 2017) sets receptacle loads (180 VA per outlet), demand factors, conductor ampacity, overcurrent protection and equipment grounding. TIA-569-E (TIA, 2019b) keeps data pathways separate from power, crossing at right angles."
+},
+{
+"t": "h2",
+"text": "2.4 Lighting Design and Illumination"
+},
+{
+"t": "p",
+"text": "EN 12464-1 (European Committee for Standardization [CEN], 2021) recommends maintained illuminance by task: about 500 lx for office and training work, lower for corridors and toilets. The lumen method, E = N × Φ × UF × MF ÷ A, sizes the number of fixtures (DiLaura et al., 2011)."
+},
+{
+"t": "h2",
+"text": "2.5 Network Cabling, Devices, and Infrastructure"
+},
+{
+"t": "p",
+"text": "Cisco Networking Academy (2020a, 2020b) describes the three-layer hierarchy: core, distribution and access; access switches serve end devices, distribution switches aggregate them, PoE switches power access points, and routers join networks. Small sites may collapse the core and distribution layers into one device."
+},
+{
+"t": "h2",
+"text": "2.6 IP Addressing, VLSM, Routing, and Network Protocols"
+},
+{
+"t": "p",
+"text": "RFC 1918 reserves 192.168.0.0/16 for private use (Rekhter et al., 1996). VLSM and CIDR assign subnets largest-first so each site summarizes (Fuller & Li, 2006). DHCP relays across routers (Droms, 1997). RIPv2 is classless with a hop-count metric (Malkin, 1998); EIGRP uses DUAL and a composite metric (Savage et al., 2016). Redistribution needs a seed metric per target protocol (Odom, 2020). A floating static route carries a higher administrative distance than the dynamic route it backs up, so it enters the table only when that route is lost (Cisco Networking Academy, 2020b). IPv6 gives every LAN and link a /64 (Hinden & Deering, 2006); the router advertisement's M flag makes hosts use stateful DHCPv6 for address and DNS instead of SLAAC (Mrugalski et al., 2018; Cisco Networking Academy, 2020b), and RIPng carries IPv6 routes (Malkin & Minnear, 1997). Extended ACLs belong near the source, standard ACLs near the destination, and access-class filters VTY logins (Cisco Networking Academy, 2020c)."
+},
+{
+"t": "h2",
+"text": "2.7 Network Simulation and Testing Tools"
+},
+{
+"t": "p",
+"text": "Cisco Packet Tracer 9.0.1 (Cisco Systems, 2026) provides logical and physical workspaces, IOS configuration, Multiuser links and a simulation mode that shows each device's decision per packet. It cannot model power or lighting, and some IOS features behave differently from real routers (§4.9)."
+},
+{
+"t": "h2",
+"text": "2.8 Synthesis and Application to the Proposed Project"
+},
+{
+"t": "p",
+"text": "The sources point to one design: short Cat6 links to a central MDF, code-based power and lighting, a summarizable VLSM plan, mixed routing joined at one redistribution point, and inbound ACLs. The HQ applies the full three tiers (MDF core, two IDFs, room access switches). Clark and Davao, each 15 users on one floor zone, use a collapsed core: the branch router and its two LAN switches combine the core and distribution roles, the allowance the instructor gave for small sites. The gap the sources leave, a costed three-site BPO design verified end to end, is what this project fills. Table 6 maps each source to its use here."
+},
+{
+"t": "table",
+"caption": "Source evaluation",
+"cols": [
+"Category",
+"Author / organization and year",
+"Key finding or recommendation",
+"Application to this project"
+],
+"rows": [
+[
+"Cabling",
+"TIA (2020, 2018)",
+"90 m permanent link; Cat6 testing",
+"MDF + 2 IDFs, max drop 41 m"
+],
+[
+"Pathways, labels",
+"TIA (2019b, 2017)",
+"Tray, separation, labeling scheme",
+"Corridor trays, drop labels D01–D44"
+],
+[
+"Bonding",
+"TIA (2019a)",
+"TMGB / TGB, bonding conductors",
+"TMGB in MDF, TGB in each IDF"
+],
+[
+"Electrical",
+"IIEE (2017)",
+"Loads, demand, protection, EGC",
+"Panel schedule E-2"
+],
+[
+"Lighting",
+"CEN (2021); DiLaura et al. (2011)",
+"Lux targets; lumen method",
+"168 LED panels, L-1"
+],
+[
+"Addressing",
+"Rekhter et al. (1996); Fuller & Li (2006)",
+"Private block; VLSM/CIDR",
+"192.168.50.0/24 plan"
+],
+[
+"IPv6",
+"Hinden & Deering (2006); Mrugalski et al. (2018)",
+"/64 per link; stateful DHCPv6 (M flag)",
+"2001:DB8:ACAD::/48, router DHCPv6 pools"
+],
+[
+"Routing",
+"Malkin (1998); Malkin & Minnear (1997); Savage et al. (2016); Odom (2020)",
+"RIPv2, RIPng, EIGRP, seed metrics",
+"ISP-CEBU redistribution"
+],
+[
+"Hierarchy",
+"Cisco Networking Academy (2020a, 2020b)",
+"Core–distribution–access; collapsed core for small sites",
+"3-tier HQ; collapsed-core branches"
+],
+[
+"Security",
+"Cisco Networking Academy (2020c)",
+"ACL placement, access-class",
+"ACL 10, 101–103"
+]
+],
+"widths": [
+1500,
+2600,
+2600,
+2300
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "h1",
+"text": "CHAPTER 3: METHODOLOGY AND TECHNICAL DESIGN"
+},
+{
+"t": "h2",
+"text": "3.1 Project Development Methodology"
+},
+{
+"t": "numbered",
+"items": [
+"Requirements from the brief and the instructor's briefing (Oct 29, 2026).",
+"Business and head count chosen; one 40 × 26 m floor plate (1,040 sqm) for all sites.",
+"Plans drawn as layered overlays (for tracing paper), generated by Python scripts so counts stay consistent.",
+"Quantities taken from the drawings; priced into a budget spreadsheet.",
+"VLSM computed largest-first; routing chosen per site.",
+"Network built in Packet Tracer, tested, secured with ACLs, then re-tested.",
+"Issues logged and fixed (§4.9)."
+]
+},
+{
+"t": "h2",
+"text": "3.2 Group Member Assignments"
+},
+{
+"t": "p",
+"text": "Table 7 assigns each plan and task to a member of Group 1."
+},
+{
+"t": "table",
+"caption": "Member assignments",
+"cols": [
+"Member",
+"Assigned plan / task"
+],
+"rows": [
+[
+"Marianito Roble",
+"VLSM, IPv6, routing, ACLs, Packet Tracer build and tests; documentation lead"
+],
+[
+"Marchen Viterbo",
+"Research, organization profile, floor plans (A-1, A-2), Chapters 1–2"
+],
+[
+"Andre Merkel Sepe",
+"Furniture and fixtures (A-3), electrical plan (E-1, E-2), their costs"
+],
+[
+"Armanpreet Talwar",
+"Lighting plan (L-1), lighting cost, consolidated budget (§3.15)"
+],
+[
+"Francis RJ Velasco",
+"Structured cabling (C-1, C-2), 3-tier HQ, Packet Tracer physical workspace"
+]
+],
+"widths": [
+2400,
+6600
+],
+"right": [],
+"bold_last": false,
+"font": 10
+},
+{
+"t": "h2",
+"text": "3.3 Three-Building Selection and Site Description"
+},
+{
+"t": "p",
+"text": "Table 8 summarizes the three buildings."
+},
+{
+"t": "table",
+"caption": "Building summary",
+"cols": [
+"Building",
+"Region / location",
+"Intended use",
+"Floor area (sqm)",
+"Plan source / status"
+],
+"rows": [
+[
+"Building 1",
+"Luzon: Clark Freeport Zone",
+"Branch, 15 users",
+"1,040",
+"Conceptual (standard Tulay plate)"
+],
+[
+"Building 2",
+"Visayas: Cebu IT Park",
+"HQ, 20 users, servers, ISP",
+"1,040",
+"Conceptual, by the group"
+],
+[
+"Building 3",
+"Mindanao: Davao City",
+"Branch, 15 users",
+"1,040",
+"Conceptual (standard Tulay plate)"
+]
+],
+"widths": [
+1300,
+2400,
+2000,
+1200,
+2100
+],
+"right": [],
+"bold_last": false,
+"font": 10
+},
+{
+"t": "bullets",
+"items": [
+"Assumptions: one leased floor, 40 × 26 m, base-building core (stairs, toilets, lift, electrical room) existing.",
+"230 V three-phase supply from the building riser; ISP fiber at the MDF; ceiling height 2.7 m."
+]
+},
+{
+"t": "h2",
+"text": "3.4 Original and Modified Floor Plans"
+},
+{
+"t": "p",
+"text": "Figure 2 compares the original bare floor plate (Sheet A-1) with the modified plan (Sheet A-2), which adds the Tulay fit-out. Both are conceptual, drawn by the group; full-size sheets are in Appendix A (A-1) and Appendix B (A-2), and Clark and Davao reuse A-2. The other plan sheets are in Appendix C."
+},
+{
+"t": "figpair",
+"paths": [
+"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\A-1.png",
+"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\A-2.png"
+],
+"caption": "Before (Sheet A-1, bare shell) and after (Sheet A-2, Tulay HQ fit-out)",
+"width": 3.05
+},
+{
+"t": "bullets",
+"items": [
+"Added: production floor (10 seats + 10-seat future pod), training, QA, conference, MDF, IT, ops, HR, clinic, huddle, prayer room, pantry, reception, lounge, sleeping quarters, lockers.",
+"Two corridors (2 m) connect every room to both fire stairs; MDF sits mid-floor beside the electrical room."
+]
+},
+{
+"t": "h2",
+"text": "3.5 Proposed Organization and Room Requirements"
+},
+{
+"t": "p",
+"text": "Table 9 lists the 12 rooms that hold network or server equipment (556 sqm). The other 14 spaces (storage, lounge, sleeping quarters, lockers, prayer room, toilets, janitor, stairs, elevator, electrical room) and the corridors make up the rest of the 1,040 sqm and appear on Sheet A-2."
+},
+{
+"t": "table",
+"caption": "Networked room requirements (HQ)",
+"cols": [
+"Room",
+"Area (sqm)",
+"Drops",
+"Devices"
+],
+"rows": [
+[
+"Production floor",
+"144",
+"13",
+"10 agent PCs, 2 TL PCs, copier, AP1–AP2, CAB-P"
+],
+[
+"Training room",
+"64",
+"11",
+"10 trainee PCs, trainer PC, AP3, CAB-T"
+],
+[
+"QA & call recording",
+"32",
+"2",
+"QA PC, recording station, IDF-1"
+],
+[
+"Conference room",
+"56",
+"3",
+"2 table drops, smart TV, AP4"
+],
+[
+"MDF / server room",
+"24",
+"0",
+"Racks R1–R2, router, core switch, 2 servers"
+],
+[
+"IT office",
+"12",
+"2",
+"IT PC, test bench, IDF-2"
+],
+[
+"Ops manager",
+"12",
+"1",
+"Ops manager PC"
+],
+[
+"HR / admin",
+"12",
+"1",
+"HR PC"
+],
+[
+"Clinic",
+"12",
+"1",
+"Clinic PC (nurse)"
+],
+[
+"Huddle room",
+"12",
+"1",
+"Smart TV"
+],
+[
+"Reception & lobby",
+"80",
+"1",
+"Reception PC (receptionist), AP7"
+],
+[
+"Pantry / cafeteria",
+"96",
+"0",
+"AP6, appliances"
+]
+],
+"widths": [
+2600,
+1200,
+900,
+4300
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "p",
+"text": "The 1,040 sqm plate is sized for growth and 24/7 operation: the drawn, cabled and powered future pod adds 10 seats, and a round-the-clock BPO needs training, QA, clinic, sleeping quarters, lounge, lockers and pantry."
+},
+{
+"t": "h2",
+"text": "3.6 Floor Plan and Cost Analysis"
+},
+{
+"t": "p",
+"text": "Fit-out covers 920 sqm (1,040 sqm less 120 sqm core) and 214 m of new partitions measured from A-2. Rates include labor. Table 10 prices the fit-out; price sources S1–S10 are listed in Appendix D."
+},
+{
+"t": "table",
+"caption": "Floor plan (fit-out) cost analysis",
+"cols": [
+"Item / specification",
+"Quantity",
+"Unit",
+"Unit cost (PHP)",
+"Subtotal (PHP)",
+"Price source / date"
+],
+"rows": [
+[
+"Gypsum board partition on metal studs, both faces, painted, 2.7 m high (214.0 m run)",
+"577.8",
+"m²",
+"₱1,500",
+"₱866,700",
+"S1, Nov 2026"
+],
+[
+"Suspended acoustic ceiling, 600×600 mineral fiber on T-grid (fit-out area)",
+"920",
+"m²",
+"₱850",
+"₱782,000",
+"S1, Nov 2026"
+],
+[
+"Vinyl plank / SPC flooring, installed (fit-out area)",
+"920",
+"m²",
+"₱650",
+"₱598,000",
+"S1, Nov 2026"
+],
+[
+"Solid-core flush door 0.9 m with frame, lockset, closer",
+"15",
+"set",
+"₱12,000",
+"₱180,000",
+"S1, Nov 2026"
+],
+[
+"Double door 1.8 m with frame and hardware",
+"3",
+"set",
+"₱24,000",
+"₱72,000",
+"S1, Nov 2026"
+],
+[
+"Frameless glass double door, reception (with access-control lock)",
+"1",
+"set",
+"₱45,000",
+"₱45,000",
+"S1, Nov 2026"
+],
+[
+"Room ID and safety signage",
+"26",
+"pc",
+"₱800",
+"₱20,800",
+"S1, Nov 2026"
+],
+[
+"TOTAL",
+"",
+"",
+"",
+"₱2,564,500",
+""
+]
+],
+"widths": [
+3600,
+800,
+600,
+1250,
+1350,
+1400
+],
+"right": [
+1,
+3,
+4
+],
+"bold_last": true,
+"font": 8
+},
+{
+"t": "h2",
+"text": "3.7 Electrical Plan and Cost Analysis"
+},
+{
+"t": "p",
+"text": "Sheet E-1 (Appendix C) shows outlets, home runs and panels; Sheet E-2 shows the single-line diagram. Four panels (MDP, LP, PP, ACP) feed 48 circuits; every breaker and conductor follows the Philippine Electrical Code (IIEE, 2017). Table 11 is the circuit schedule of loads, Table 12 the panel summary and Table 13 the cost."
+},
+{
+"t": "table",
+"caption": "Schedule of loads (230 V, THHN copper in PVC conduit; wire = 2 conductors + ground)",
+"cols": [
+"Circuit",
+"Load",
+"VA",
+"A",
+"Breaker (AT)",
+"Wire (mm²)",
+"Phase"
+],
+"rows": [
+[
+"LP-L1",
+"Production floor, west half",
+"756",
+"3.3",
+"15",
+"2-2.0 + 2.0G",
+"AB"
+],
+[
+"LP-L2",
+"Production floor, east half",
+"756",
+"3.3",
+"15",
+"2-2.0 + 2.0G",
+"BC"
+],
+[
+"LP-L3",
+"Training room (16) + QA room (8)",
+"1,008",
+"4.4",
+"15",
+"2-2.0 + 2.0G",
+"CA"
+],
+[
+"LP-L4",
+"Conference (12) + supply storage (3)",
+"630",
+"2.7",
+"15",
+"2-2.0 + 2.0G",
+"BC"
+],
+[
+"LP-L5",
+"MDF, IT, clinic, ops, HR, huddle, prayer",
+"966",
+"4.2",
+"15",
+"2-2.0 + 2.0G",
+"CA"
+],
+[
+"LP-L6",
+"Pantry (15) + reception (12)",
+"1,134",
+"4.9",
+"15",
+"2-2.0 + 2.0G",
+"AB"
+],
+[
+"LP-L7",
+"Lounge, sleeping quarters, lockers",
+"672",
+"2.9",
+"15",
+"2-2.0 + 2.0G",
+"AB"
+],
+[
+"LP-L8",
+"Corridors (18) + CRs, janitor, elec. rm (9)",
+"1,134",
+"4.9",
+"15",
+"2-2.0 + 2.0G",
+"BC"
+],
+[
+"LP-L9",
+"Emergency lights (10) + exit signs (6)",
+"85",
+"0.4",
+"15",
+"2-2.0 + 2.0G",
+"CA"
+],
+[
+"LP-LS",
+"Spare",
+"—",
+"—",
+"15",
+"—",
+"CA"
+],
+[
+"PP-R1",
+"Workstations, pod north row (5)",
+"1,500",
+"6.5",
+"20",
+"2-3.5 + 3.5G",
+"AB"
+],
+[
+"PP-R2",
+"Workstations, pod south row (5)",
+"1,500",
+"6.5",
+"20",
+"2-3.5 + 3.5G",
+"BC"
+],
+[
+"PP-R3",
+"Production: TL desks, general, corridor, CAB-P",
+"2,230",
+"9.7",
+"20",
+"2-3.5 + 3.5G",
+"CA"
+],
+[
+"PP-R4",
+"Training row 1 + trainer desk",
+"1,800",
+"7.8",
+"20",
+"2-3.5 + 3.5G",
+"AB"
+],
+[
+"PP-R5",
+"Training row 2, projector, CAB-T",
+"1,980",
+"8.6",
+"20",
+"2-3.5 + 3.5G",
+"CA"
+],
+[
+"PP-R6",
+"QA, conference, storage, corridor, IDF-1",
+"2,520",
+"11.0",
+"20",
+"2-3.5 + 3.5G",
+"BC"
+],
+[
+"PP-R7",
+"Copier (dedicated)",
+"1,500",
+"6.5",
+"20",
+"2-3.5 + 3.5G",
+"CA"
+],
+[
+"PP-R8",
+"IT office, IDF-2, clinic, ops manager",
+"1,620",
+"7.0",
+"20",
+"2-3.5 + 3.5G",
+"BC"
+],
+[
+"PP-R9",
+"HR, huddle, prayer/lactation",
+"1,340",
+"5.8",
+"20",
+"2-3.5 + 3.5G",
+"AB"
+],
+[
+"PP-R10",
+"MDF rack UPS 3 kVA (dedicated)",
+"3,000",
+"13.0",
+"20",
+"2-3.5 + 3.5G",
+"AB"
+],
+[
+"PP-R11",
+"MDF + elec. room general",
+"540",
+"2.3",
+"20",
+"2-3.5 + 3.5G",
+"CA"
+],
+[
+"PP-R12",
+"Pantry refrigerator (dedicated)",
+"300",
+"1.3",
+"20",
+"2-3.5 + 3.5G",
+"CA"
+],
+[
+"PP-R13",
+"Pantry microwave (dedicated)",
+"1,200",
+"5.2",
+"20",
+"2-3.5 + 3.5G",
+"BC"
+],
+[
+"PP-R14",
+"Pantry GFCI, general, water disp., corridor",
+"1,810",
+"7.9",
+"20",
+"2-3.5 + 3.5G",
+"BC"
+],
+[
+"PP-R15",
+"Reception, lounge, corridor",
+"1,800",
+"7.8",
+"20",
+"2-3.5 + 3.5G",
+"CA"
+],
+[
+"PP-R16",
+"Sleeping quarters + lockers",
+"540",
+"2.3",
+"20",
+"2-3.5 + 3.5G",
+"AB"
+],
+[
+"PP-SP1–SP2",
+"Spare (future pod, roughed-in) (2 circuits)",
+"—",
+"—",
+"20",
+"—",
+"AB/AB"
+],
+[
+"ACP-A1–A5",
+"AC-1 cassette 3.0 TR: Production floor (W), Production floor (E), Training room, Conference room, Reception & lobby (5 circuits)",
+"3,600 each",
+"15.7",
+"30",
+"2-5.5 + 3.5G",
+"AB/BC/CA/AB/BC"
+],
+[
+"ACP-A6–A7",
+"AC-2 cassette 2.0 TR: Pantry (W), Pantry (E) (2 circuits)",
+"2,400 each",
+"10.4",
+"20",
+"2-3.5 + 3.5G",
+"CA/CA"
+],
+[
+"ACP-A8",
+"AC-3 split 2.5 HP: Lounge",
+"2,200",
+"9.6",
+"20",
+"2-3.5 + 3.5G",
+"AB"
+],
+[
+"ACP-A9–A11",
+"AC-4 split 2.0 HP: QA room, MDF / server room, Locker room (3 circuits)",
+"1,800 each",
+"7.8",
+"20",
+"2-3.5 + 3.5G",
+"BC/CA/BC"
+],
+[
+"ACP-A12–A13",
+"AC-5 split 1.5 HP: Sleeping qtrs (M), Sleeping qtrs (F) (2 circuits)",
+"1,200 each",
+"5.2",
+"20",
+"2-3.5 + 3.5G",
+"AB/CA"
+],
+[
+"ACP-A14–A19",
+"AC-6 split 1.0 HP: IT office, Clinic, Ops manager, HR / admin, Huddle room, Prayer / lactation (6 circuits)",
+"900 each",
+"3.9",
+"20",
+"2-3.5 + 3.5G",
+"AB/BC/CA/AB/BC/CA"
+],
+[
+"ACP-AS",
+"Spare",
+"—",
+"—",
+"30",
+"—",
+"AB"
+]
+],
+"widths": [
+1100,
+3800,
+900,
+550,
+800,
+1150,
+1000
+],
+"right": [
+2,
+3,
+4
+],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "table",
+"caption": "Panel summary (230 V, 3φ; feeder = 3 phase conductors + 1 ground, THHN in IMC)",
+"cols": [
+"Panel",
+"Connected",
+"Demand",
+"Demand rule",
+"Design A",
+"Breaker",
+"Feeder"
+],
+"rows": [
+[
+"LP",
+"7,141 VA",
+"7,141 VA",
+"Lighting at 100 %",
+"22",
+"3P 30 AT",
+"3-5.5 + 1-5.5G mm², 20 mm"
+],
+[
+"PP",
+"25,180 VA",
+"17,590 VA",
+"First 10 kVA at 100 %, rest at 50 %",
+"55",
+"3P 60 AT",
+"3-14 + 1-5.5G mm², 32 mm"
+],
+[
+"ACP",
+"38,200 VA",
+"39,100 VA",
+"100 % + 25 % of largest (3,600 VA)",
+"98",
+"3P 100 AT",
+"3-30 + 1-8.0G mm², 40 mm"
+],
+[
+"MDP",
+"70,521 VA",
+"63,831 VA",
+"Sum of panel demands",
+"176",
+"3P 200 AT",
+"3-80 + 1-14G mm², 50 mm"
+]
+],
+"widths": [
+700,
+1150,
+1150,
+2400,
+800,
+1000,
+1800
+],
+"right": [
+1,
+2,
+4
+],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "p",
+"text": "LP and PP feeders are sized at 125 % (continuous load). The ACP demand already adds 25 % of its largest AC unit, so it is not multiplied by 125 % again; the main sums the three design currents. Circuits are balanced across the three phases; THHN copper runs in PVC conduit above the ceiling, at least 300 mm from data trays. Sheet E-2 estimates energy at 24 h/day for 24/7 operation. Design to be signed by a PEE."
+},
+{
+"t": "table",
+"caption": "Electrical cost analysis",
+"cols": [
+"Item / specification",
+"Quantity",
+"Unit",
+"Unit cost (PHP)",
+"Subtotal (PHP)",
+"Price source / date"
+],
+"rows": [
+[
+"THHN Cu wire 3.5 mm² (power branch circuits)",
+"3,841",
+"m",
+"₱38",
+"₱145,958",
+"S6, 2021 list"
+],
+[
+"Main distribution panel MDP, 230 V 3φ, main 3P 200AT + 3 feeder breakers (3P 30/60/100AT)",
+"1",
+"set",
+"₱120,000",
+"₱120,000",
+"S1, Nov 2026"
+],
+[
+"Floor box with duplex outlet (desk/table)",
+"22",
+"pc",
+"₱3,500",
+"₱77,000",
+"S1, Nov 2026"
+],
+[
+"PVC conduit 20 mm with fittings (power branch)",
+"1,240",
+"m",
+"₱45",
+"₱55,800",
+"S1, Nov 2026"
+],
+[
+"Panelboard ACP, 230 V 3φ, main 3P 100AT, 40-pole branch",
+"1",
+"set",
+"₱38,000",
+"₱38,000",
+"S1, Nov 2026"
+],
+[
+"Service feeder riser→MDP: 3-80 + 1-14G mm² THHN",
+"10",
+"m",
+"₱3,300",
+"₱33,000",
+"S1, Nov 2026"
+],
+[
+"Other items (15 lines, Appendix D)",
+"",
+"",
+"",
+"₱190,558",
+"Appendix D"
+],
+[
+"Labor (35% of materials, licensed electrician)",
+"",
+"",
+"",
+"₱231,111",
+"Assumed rate"
+],
+[
+"TOTAL",
+"",
+"",
+"",
+"₱891,427",
+""
+]
+],
+"widths": [
+3600,
+800,
+600,
+1250,
+1350,
+1400
+],
+"right": [
+1,
+3,
+4
+],
+"bold_last": true,
+"font": 8
+},
+{
+"t": "h2",
+"text": "3.8 Lighting Plan and Cost Analysis"
+},
+{
+"t": "p",
+"text": "Sheet L-1 (Appendix C): 168 LED panels (40 W, 4,200 lm, 105 lm/W) sized by the lumen method (UF 0.6, MF 0.8). All 24 rooms meet their target (lowest 101%); the room-by-room check is Table 40 in Appendix D. Table 14 prices the plan."
+},
+{
+"t": "bullets",
+"items": [
+"Switches beside each room's entry door, latch side, 1.2 m above floor: S single, S2 two-gang (two zones), SD dimmer (sleeping quarters).",
+"Corridors on a time switch at panel LP; emergency lights and exit signs on unswitched circuit L9."
+]
+},
+{
+"t": "table",
+"caption": "Lighting cost analysis",
+"cols": [
+"Item / specification",
+"Quantity",
+"Unit",
+"Unit cost (PHP)",
+"Subtotal (PHP)",
+"Price source / date"
+],
+"rows": [
+[
+"LED panel 600×600 mm, 40 W, 4,200 lm (105 lm/W), 4000 K, recessed",
+"168",
+"pc",
+"₱1,800",
+"₱302,400",
+"S10, Nov 2026"
+],
+[
+"THHN Cu wire 2.0 mm² (lighting circuits + switch legs)",
+"3,020",
+"m",
+"₱24",
+"₱72,480",
+"S6, 2021 list"
+],
+[
+"PVC conduit 20 mm with fittings (lighting)",
+"915",
+"m",
+"₱45",
+"₱41,175",
+"S1, Nov 2026"
+],
+[
+"Emergency light, twin-head LED, 90 min battery",
+"10",
+"pc",
+"₱1,800",
+"₱18,000",
+"S1, Nov 2026"
+],
+[
+"Exit sign, LED with battery",
+"6",
+"pc",
+"₱1,500",
+"₱9,000",
+"S1, Nov 2026"
+],
+[
+"Octagonal junction box for fixtures",
+"168",
+"pc",
+"₱45",
+"₱7,560",
+"S1, Nov 2026"
+],
+[
+"Other items (5 lines, Appendix D)",
+"",
+"",
+"",
+"₱11,300",
+"Appendix D"
+],
+[
+"Labor (35% of materials, licensed electrician)",
+"",
+"",
+"",
+"₱161,670",
+"Assumed rate"
+],
+[
+"TOTAL",
+"",
+"",
+"",
+"₱623,585",
+""
+]
+],
+"widths": [
+3600,
+800,
+600,
+1250,
+1350,
+1400
+],
+"right": [
+1,
+3,
+4
+],
+"bold_last": true,
+"font": 8
+},
+{
+"t": "h2",
+"text": "3.9 Structured Cabling Plan and Cost Analysis"
+},
+{
+"t": "p",
+"text": "Sheet C-1 (Appendix C) shows outlets, trays, cabinets and backbone; Sheet C-2 shows the racks, cabinets, drop and backbone schedules. The HQ follows the required 3-tier hierarchy; without VLANs, each distribution switch serves one router LAN, and no PC connects to it. Table 15 summarizes the design and Table 16 its cost."
+},
+{
+"t": "table",
+"caption": "Cabling design summary",
+"cols": [
+"Item",
+"Design"
+],
+"rows": [
+[
+"Hierarchy",
+"Core: MDF (R-CEBU, SW-CORE) → distribution: IDF-1 in QA room (DSW-1), IDF-2 in IT office (DSW-2) → access: SW-PRD, SW-QC under DSW-1; SW-TRN, SW-OFC under DSW-2"
+],
+[
+"Drops",
+"44 Cat6 U/UTP (36 outlets + 8 PoE APs), D01–D44, each to its cabinet's patch panel"
+],
+[
+"Access points",
+"AP1–AP8 ceiling-mounted: AP → 1 m cord → keystone in a ceiling surface-mount box → horizontal Cat6 → PP-M (MDF) → SW-CORE Gi1/0/1–8 (PoE)"
+],
+[
+"Servers",
+"SRV-1, SRV-2 sit in rack R2 of the MDF: patch cords to PP2 and on to SW-CORE inside the rack, no wall jacks (no horizontal cable leaves the room)"
+],
+[
+"Longest link",
+"Drop 41.2 m, backbone 35.3 m (TIA limit 90 m); backbones 2 × Cat6 (1 spare)"
+],
+[
+"Cable",
+"4 boxes × 305 m Cat6, CMR (1,141 m incl. backbone)"
+],
+[
+"Pathway",
+"Wire-basket tray above both corridors into the MDF; separate from power"
+],
+[
+"Chain",
+"Jack → patch panel → access switch → distribution switch → router → ISP (fiber leased line)"
+],
+[
+"MDF / IDF",
+"R1: router, SW-CORE, PP-M; R2: SRV-1, SRV-2, PP2, UPS 3 kVA; IDF-1, IDF-2 12U and CAB-P, CAB-T 9U wall cabinets: 24-port patch panel, switch(es), UPS 1 kVA, own outlet"
+],
+[
+"Bonding",
+"TMGB in the MDF, TGB in IDF-1 and IDF-2, 14 mm² bonding conductors (TIA-607-D)"
+],
+[
+"Testing",
+"Permanent-link certification to Cat6 before handover"
+]
+],
+"widths": [
+2000,
+7000
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "table",
+"caption": "Structured cabling and network cost analysis",
+"cols": [
+"Item / specification",
+"Quantity",
+"Unit",
+"Unit cost (PHP)",
+"Subtotal (PHP)",
+"Price source / date"
+],
+"rows": [
+[
+"Desktop PC bundle: i5, 16 GB RAM, 512 GB SSD, 24-in monitor, keyboard, mouse",
+"31",
+"pc",
+"₱35,000",
+"₱1,085,000",
+"S1, Nov 2026"
+],
+[
+"Wi-Fi access point, PoE, ceiling (Cisco Catalyst 9105AXI)",
+"8",
+"pc",
+"₱28,000",
+"₱224,000",
+"S7, Nov 2026"
+],
+[
+"Server, 2U (call recording / file)",
+"1",
+"pc",
+"₱220,000",
+"₱220,000",
+"S1, Nov 2026"
+],
+[
+"Access switch Cisco Catalyst 2960-24TT (SW-PRD, SW-QC, SW-TRN, SW-OFC)",
+"4",
+"pc",
+"₱45,000",
+"₱180,000",
+"S8, Nov 2026"
+],
+[
+"Router Cisco ISR 4331 (PT: 2911)",
+"1",
+"pc",
+"₱120,000",
+"₱120,000",
+"S7, Nov 2026"
+],
+[
+"Server, 1U (DNS/Web/DHCP)",
+"1",
+"pc",
+"₱120,000",
+"₱120,000",
+"S1, Nov 2026"
+],
+[
+"Core PoE switch SW-CORE Cisco Catalyst 3650-24PS (servers + APs)",
+"1",
+"pc",
+"₱110,000",
+"₱110,000",
+"S7, Nov 2026"
+],
+[
+"Other items (28 lines, Appendix D)",
+"",
+"",
+"",
+"₱605,705",
+"Appendix D"
+],
+[
+"TOTAL",
+"",
+"",
+"",
+"₱2,664,705",
+""
+]
+],
+"widths": [
+3600,
+800,
+600,
+1250,
+1350,
+1400
+],
+"right": [
+1,
+3,
+4
+],
+"bold_last": true,
+"font": 8
+},
+{
+"t": "h2",
+"text": "3.10 Furniture and Fixtures Plan and Cost Analysis"
+},
+{
+"t": "p",
+"text": "Sheet A-3 (Appendix C): 178 furniture items (F1–F34) and 19 inverter AC units sized at about 1 TR per 25 sqm. Table 17 prices them."
+},
+{
+"t": "table",
+"caption": "Furniture and fixtures cost analysis",
+"cols": [
+"Item / specification",
+"Quantity",
+"Unit",
+"Unit cost (PHP)",
+"Subtotal (PHP)",
+"Price source / date"
+],
+"rows": [
+[
+"AC-1 Ceiling cassette 3.0 TR",
+"5",
+"unit",
+"₱125,000",
+"₱625,000",
+"S4, Nov 2026"
+],
+[
+"AC-2 Ceiling cassette 2.0 TR",
+"2",
+"unit",
+"₱95,000",
+"₱190,000",
+"S3, Nov 2026"
+],
+[
+"AC-6 Wall split 1.0 HP, inverter",
+"6",
+"unit",
+"₱28,000",
+"₱168,000",
+"S1, Nov 2026"
+],
+[
+"F2 Ergonomic task chair",
+"30",
+"pc",
+"₱4,500",
+"₱135,000",
+"S1, Nov 2026"
+],
+[
+"AC-4 Wall split 2.0 HP, inverter",
+"3",
+"unit",
+"₱45,000",
+"₱135,000",
+"S1, Nov 2026"
+],
+[
+"F1 Agent workstation 1.2×0.7 m, 1.2 m partition",
+"10",
+"pc",
+"₱12,000",
+"₱120,000",
+"S1, Nov 2026"
+],
+[
+"Installation, 3.0/2.0 TR cassette (piping ≤ 5 m, drain, mounting)",
+"7",
+"unit",
+"₱15,000",
+"₱105,000",
+"S1, Nov 2026"
+],
+[
+"Other items (35 lines, Appendix D)",
+"",
+"",
+"",
+"₱1,258,500",
+"Appendix D"
+],
+[
+"TOTAL",
+"",
+"",
+"",
+"₱2,736,500",
+""
+]
+],
+"widths": [
+3600,
+800,
+600,
+1250,
+1350,
+1400
+],
+"right": [
+1,
+3,
+4
+],
+"bold_last": true,
+"font": 8
+},
+{
+"t": "h2",
+"text": "3.11 Network Topology and Device Selection"
+},
+{
+"t": "p",
+"text": "Figure 3 shows the logical topology and Table 18 the devices. The HQ is three-tier; Clark and Davao (15 users each) use a collapsed core, where the branch router and its two LAN switches carry the core and distribution roles together, as allowed for small sites."
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\figs\\topology.png",
+"caption": "Logical topology: three sites through ISP-CEBU",
+"width": 5.6
+},
+{
+"t": "table",
+"caption": "Network devices (Packet Tracer models)",
+"cols": [
+"Device",
+"Model",
+"Qty",
+"Role"
+],
+"rows": [
+[
+"ISP-CEBU",
+"2911 + 2 HWIC-2T",
+"1",
+"ISP router, redistribution, WAN DCE"
+],
+[
+"R-CEBU, R-CLARK, R-DAVAO",
+"2911 + HWIC-2T",
+"3",
+"Site routers (real: ISR 4331)"
+],
+[
+"SW-CORE",
+"3650-24PS",
+"1",
+"Core PoE switch (MDF): servers, 8 APs"
+],
+[
+"DSW-1, DSW-2",
+"2960-24TT",
+"2",
+"Distribution switches (IDF-1, IDF-2)"
+],
+[
+"SW-PRD, SW-QC, SW-TRN, SW-OFC, 4 branch",
+"2960-24TT",
+"8",
+"Access switches"
+],
+[
+"SRV-1, SRV-2",
+"Server-PT",
+"2",
+"DNS/web/DHCP; call recordings"
+],
+[
+"AP1–AP8",
+"AccessPoint-PT",
+"8",
+"Wi-Fi (PoE)"
+],
+[
+"PP-M, PP-P, PP-1, PP-T, PP-2",
+"Copper Patch Panel",
+"5",
+"Patch panels (MDF, cabinets)"
+],
+[
+"WJ-* (15), CB-1, CB-2",
+"Copper Wall Mount",
+"17",
+"Wall jacks; AP ceiling surface-mount boxes"
+],
+[
+"End devices",
+"PC-PT, Laptop-PT, Printer-PT",
+"68",
+"36 HQ drops + 2 Wi-Fi + 30 branch PCs"
+]
+],
+"widths": [
+3400,
+2200,
+600,
+2800
+],
+"right": [
+2
+],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "h2",
+"text": "3.12 VLSM Addressing Scheme"
+},
+{
+"t": "p",
+"text": "Block 192.168.50.0/24, largest subnet first inside fixed site areas, so each site is one route: HQ .0/25, Clark .128/27, Davao .160/27, WAN .192/28. Free: .204/30, .208/28, .224/27 (branch growth). WAN /30s need 2 hosts (ISP end and site end). Table 19 gives the IPv4 plan."
+},
+{
+"t": "table",
+"caption": "VLSM addressing",
+"cols": [
+"Building / VLAN",
+"Required hosts",
+"Network / prefix",
+"Subnet mask",
+"Usable host range",
+"Gateway",
+"Broadcast (IPv4)"
+],
+"rows": [
+[
+"HQ servers & Wi-Fi",
+"30",
+"192.168.50.0/26",
+"255.255.255.192",
+".1–.62",
+"192.168.50.1",
+"192.168.50.63"
+],
+[
+"HQ operations",
+"28",
+"192.168.50.64/27",
+"255.255.255.224",
+".65–.94",
+"192.168.50.65",
+"192.168.50.95"
+],
+[
+"HQ training & offices",
+"18",
+"192.168.50.96/27",
+"255.255.255.224",
+".97–.126",
+"192.168.50.97",
+"192.168.50.127"
+],
+[
+"Clark agents",
+"10",
+"192.168.50.128/28",
+"255.255.255.240",
+".129–.142",
+"192.168.50.129",
+"192.168.50.143"
+],
+[
+"Clark staff",
+"5",
+"192.168.50.144/28",
+"255.255.255.240",
+".145–.158",
+"192.168.50.145",
+"192.168.50.159"
+],
+[
+"Davao agents",
+"10",
+"192.168.50.160/28",
+"255.255.255.240",
+".161–.174",
+"192.168.50.161",
+"192.168.50.175"
+],
+[
+"Davao staff",
+"5",
+"192.168.50.176/28",
+"255.255.255.240",
+".177–.190",
+"192.168.50.177",
+"192.168.50.191"
+],
+[
+"WAN ISP–HQ",
+"2",
+"192.168.50.192/30",
+"255.255.255.252",
+".193–.194",
+"192.168.50.193",
+"192.168.50.195"
+],
+[
+"WAN ISP–Clark",
+"2",
+"192.168.50.196/30",
+"255.255.255.252",
+".197–.198",
+"192.168.50.197",
+"192.168.50.199"
+],
+[
+"WAN ISP–Davao",
+"2",
+"192.168.50.200/30",
+"255.255.255.252",
+".201–.202",
+"192.168.50.201",
+"192.168.50.203"
+]
+],
+"widths": [
+1850,
+800,
+1500,
+1500,
+1000,
+1175,
+1175
+],
+"right": [
+1
+],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "p",
+"text": "IPv6 runs beside IPv4 (dual stack) on 2001:DB8:ACAD::/48, the documentation prefix. Each LAN and link gets a /64; the subnet ID follows the site (HQ 10–12, Clark 20–21, Davao 30–31, WAN 1–3), so each site is one route: HQ :10::/62, Clark :20::/63, Davao :30::/63. Each router LAN interface sends RAs with M = 1, so hosts take address and DNS from that router's stateful DHCPv6 pool (gateway FE80::1). SRV-1 (::2) and the IT PCs are static; SRV-2 stays IPv4-only behind ACLs 101–103. Table 20 gives the IPv6 plan."
+},
+{
+"t": "table",
+"caption": "IPv6 addressing (stateful DHCPv6; WAN link-locals FE80::1 ISP, FE80::2 site)",
+"cols": [
+"Building / VLAN",
+"Required hosts",
+"Prefix (/64)",
+"Gateway GUA / LLA",
+"Host addressing",
+"DHCPv6 pool"
+],
+"rows": [
+[
+"HQ servers & Wi-Fi",
+"30",
+"2001:DB8:ACAD:10::/64",
+"::1 / FE80::1",
+"DHCPv6",
+"HQ-SRV6"
+],
+[
+"HQ operations",
+"28",
+"2001:DB8:ACAD:11::/64",
+"::1 / FE80::1",
+"DHCPv6",
+"HQ-OPS6"
+],
+[
+"HQ training & offices",
+"18",
+"2001:DB8:ACAD:12::/64",
+"::1 / FE80::1",
+"DHCPv6",
+"HQ-TRN6"
+],
+[
+"Clark agents",
+"10",
+"2001:DB8:ACAD:20::/64",
+"::1 / FE80::1",
+"DHCPv6",
+"CLARK-AGENTS6"
+],
+[
+"Clark staff",
+"5",
+"2001:DB8:ACAD:21::/64",
+"::1 / FE80::1",
+"DHCPv6",
+"CLARK-STAFF6"
+],
+[
+"Davao agents",
+"10",
+"2001:DB8:ACAD:30::/64",
+"::1 / FE80::1",
+"DHCPv6",
+"DAVAO-AGENTS6"
+],
+[
+"Davao staff",
+"5",
+"2001:DB8:ACAD:31::/64",
+"::1 / FE80::1",
+"DHCPv6",
+"DAVAO-STAFF6"
+],
+[
+"WAN ISP–HQ",
+"2",
+"2001:DB8:ACAD:1::/64",
+"ISP ::1 / site ::2",
+"Static",
+"—"
+],
+[
+"WAN ISP–Clark",
+"2",
+"2001:DB8:ACAD:2::/64",
+"ISP ::1 / site ::2",
+"Static",
+"—"
+],
+[
+"WAN ISP–Davao",
+"2",
+"2001:DB8:ACAD:3::/64",
+"ISP ::1 / site ::2",
+"Static",
+"—"
+]
+],
+"widths": [
+1800,
+850,
+2050,
+1550,
+1000,
+1750
+],
+"right": [
+1
+],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "h2",
+"text": "3.13 Routing and Protocol Design"
+},
+{
+"t": "p",
+"text": "Routing uses only static routes, RIPv2 and EIGRP (no OSPF), each with its IPv6 counterpart. ISP-CEBU is the one redistribution point; branch LAN ports are passive (no updates toward PCs); security is SSH-only management and inbound ACLs. Table 21 details each element."
+},
+{
+"t": "table",
+"caption": "Routing, redistribution and security design",
+"cols": [
+"Element",
+"IPv4",
+"IPv6",
+"Where / reason"
+],
+"rows": [
+[
+"Static, standard",
+"ISP-CEBU: 192.168.50.0/25 via .194",
+"ISP-CEBU: :10::/62 via :1::2",
+"HQ summary; HQ runs no routing protocol"
+],
+[
+"Static, default",
+"R-CEBU: 0.0.0.0/0 via .193; ISP-CEBU: 0.0.0.0/0 to Lo0 (sent to branches)",
+"R-CEBU: ::/0 via :1::1; ISP-CEBU: ::/0 to Lo0",
+"HQ has one exit; branches learn the ISP default"
+],
+[
+"Static, floating",
+"R-CLARK 0.0.0.0/0 via .197 AD 130; R-DAVAO via .201 AD 180; ISP-CEBU branch /28s, same ADs",
+"Same, ::/0 and branch /64s",
+"Above RIP 120 / EIGRP ext. 170: used only if the protocol fails"
+],
+[
+"RIP",
+"RIPv2, network 192.168.50.0, no auto-summary; passive Gi0/0–0/1",
+"RIPng (RIPNG) on every Clark interface",
+"Clark: small branch"
+],
+[
+"EIGRP",
+"AS 100, wildcard networks .160/28, .176/28, .200/30; passive Gi0/0–0/1",
+"EIGRP for IPv6 AS 100, router-id 4.4.4.4",
+"Davao: fast convergence"
+],
+[
+"Redistribution (ISP-CEBU)",
+"Static + EIGRP + connected → RIP metric 2; static + RIP + connected → EIGRP 10000 100 255 1 1500; RIP passive toward HQ and Davao",
+"Same, into RIPng and EIGRP for IPv6",
+"Every site learns every other"
+],
+[
+"Security",
+"SSH only (RSA 2048, login local, VTY 0–15); ACL 10 on VTY; ACLs 101–103 inbound",
+"SSH-IT6 on VTY; AGENTS6, OPS6 inbound",
+"Objectives 1–4 (§4.8)"
+]
+],
+"widths": [
+1600,
+3000,
+2400,
+2000
+],
+"right": [],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "h2",
+"text": "3.14 ISP Connectivity Plan in Cebu"
+},
+{
+"t": "p",
+"text": "Table 22 lists the three WAN links."
+},
+{
+"t": "table",
+"caption": "WAN links to ISP-CEBU",
+"cols": [
+"Link",
+"ISP interface",
+"ISP IPv4 / IPv6",
+"Site interface",
+"Site IPv4 / IPv6"
+],
+"rows": [
+[
+"HQ",
+"Se0/0/0 (DCE)",
+"192.168.50.193/30; 2001:DB8:ACAD:1::1/64",
+"R-CEBU Se0/0/0",
+".194; :1::2"
+],
+[
+"Clark",
+"Se0/0/1 (DCE)",
+"192.168.50.197/30; 2001:DB8:ACAD:2::1/64",
+"R-CLARK Se0/0/0",
+".198; :2::2"
+],
+[
+"Davao",
+"Se0/1/0 (DCE)",
+"192.168.50.201/30; 2001:DB8:ACAD:3::1/64",
+"R-DAVAO Se0/0/0",
+".202; :3::2"
+]
+],
+"widths": [
+900,
+1500,
+3300,
+1800,
+1500
+],
+"right": [],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "p",
+"text": "Serial links stand in for leased lines. Loopback0 (203.0.113.1/24, 2001:DB8:FFFF::1/64) on ISP-CEBU stands in for the Internet. In the separate building files, the WAN links cross Packet Tracer Multiuser (the HQ file listens)."
+},
+{
+"t": "h2",
+"text": "3.15 Consolidated Project Budget"
+},
+{
+"t": "p",
+"text": "Table 23 combines the five plan totals."
+},
+{
+"t": "table",
+"caption": "Consolidated budget (VAT-inclusive, Nov 2026; ₱10,028/sqm; excludes construction, lease, ISP fees, software)",
+"cols": [
+"Plan",
+"Total (PHP)"
+],
+"rows": [
+[
+"Floor plan (fit-out)",
+"₱2,564,500"
+],
+[
+"Furniture and fixtures",
+"₱2,736,500"
+],
+[
+"Electrical",
+"₱891,427"
+],
+[
+"Lighting",
+"₱623,585"
+],
+[
+"Structured cabling and network",
+"₱2,664,705"
+],
+[
+"Subtotal",
+"₱9,480,717"
+],
+[
+"Contingency (10%)",
+"₱948,072"
+],
+[
+"GRAND TOTAL (Cebu HQ)",
+"₱10,428,789"
+]
+],
+"widths": [
+6200,
+2800
+],
+"right": [
+1
+],
+"bold_last": true,
+"font": 9
+},
+{
+"t": "h1",
+"text": "CHAPTER 4: IMPLEMENTATION AND VERIFICATION"
+},
+{
+"t": "h2",
+"text": "4.1 Implementation Environment and Tools"
+},
+{
+"t": "p",
+"text": "Table 24 lists the tools and files."
+},
+{
+"t": "table",
+"caption": "Tools",
+"cols": [
+"Tool",
+"Version / model",
+"Use"
+],
+"rows": [
+[
+"Cisco Packet Tracer",
+"9.0.1",
+"Simulation, Physical workspace"
+],
+[
+"draw.io",
+"web app",
+"Plan sheets (generated XML)"
+],
+[
+"Python",
+"3.14",
+"Plan, BOQ, budget, VLSM, ACL generators"
+],
+[
+"Router / switches",
+"2911; 3650-24PS; 2960-24TT",
+"Network devices"
+],
+[
+"Patch devices",
+"Copper Patch Panel, Copper Wall Mount",
+"Jack → patch panel → switch path"
+],
+[
+"Files",
+"tulay_network.pkt (all sites); tulay_cebu_hq_visayas, tulay_clark_luzon, tulay_davao_mindanao",
+"Deliverables"
+]
+],
+"widths": [
+2200,
+3800,
+3000
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "h2",
+"text": "4.2 Physical Workspace Representation of Building 1"
+},
+{
+"t": "p",
+"text": "File tulay_clark_luzon.pkt. City and building backgrounds come from the plan; the wiring closet holds R-CLARK and its two LAN switches (collapsed core). Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
+},
+{
+"t": "placeholder",
+"text": "[SCREENSHOT TO INSERT: Physical workspace, Building 1 (Clark, Luzon): building view on the floor-plan background, with cable lengths visible]"
+},
+{
+"t": "h2",
+"text": "4.3 Physical Workspace Representation of Building 2"
+},
+{
+"t": "p",
+"text": "File tulay_cebu_hq_visayas.pkt. City and building backgrounds come from the plan; the wiring closet holds R-CEBU, SW-CORE, PP-M, SRV-1, SRV-2 (MDF); IDF-1, IDF-2, CAB-P and CAB-T hold the other 6 switches and 4 patch panels; every PC runs PC → wall jack → patch panel → access switch, and each AP runs through a ceiling box (CB-1, CB-2) to PP-M. Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
+},
+{
+"t": "placeholder",
+"text": "[SCREENSHOT TO INSERT: Physical workspace, Building 2 (Cebu HQ, Visayas): building view on the floor-plan background, with cable lengths visible]"
+},
+{
+"t": "h2",
+"text": "4.4 Physical Workspace Representation of Building 3"
+},
+{
+"t": "p",
+"text": "File tulay_davao_mindanao.pkt. City and building backgrounds come from the plan; the wiring closet holds R-DAVAO and its two LAN switches (collapsed core). Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
+},
+{
+"t": "placeholder",
+"text": "[SCREENSHOT TO INSERT: Physical workspace, Building 3 (Davao, Mindanao): building view on the floor-plan background, with cable lengths visible]"
+},
+{
+"t": "h2",
+"text": "4.5 ISP Connectivity and Interbuilding Connections"
+},
+{
+"t": "p",
+"text": "ISP-CEBU joins the three routers over serial links (Figure 3). In the separate files, the HQ file listens (Extensions > Multiuser > Listen, port 38000) and Clark and Davao connect through Remote Network clouds."
+},
+{
+"t": "placeholder",
+"text": "[SCREENSHOT TO INSERT: logical workspace of tulay_network.pkt showing ISP-CEBU and the three sites]"
+},
+{
+"t": "h2",
+"text": "4.6 VLSM Address Configuration"
+},
+{
+"t": "p",
+"text": "Table 25 lists the router LAN interfaces and Table 26 the DHCP scopes and fixed addresses."
+},
+{
+"t": "table",
+"caption": "Router interfaces",
+"cols": [
+"Router",
+"Interface",
+"Address",
+"Description"
+],
+"rows": [
+[
+"R-CEBU",
+"Gi0/0",
+"192.168.50.1/26",
+"SERVERS and WI-FI LAN (SW-CORE)"
+],
+[
+"R-CEBU",
+"Gi0/1",
+"192.168.50.65/27",
+"OPERATIONS LAN (DSW-1), helper → .2"
+],
+[
+"R-CEBU",
+"Gi0/2",
+"192.168.50.97/27",
+"TRAINING and OFFICES LAN (DSW-2), helper → .2"
+],
+[
+"R-CLARK",
+"Gi0/0 / Gi0/1",
+".129/28 / .145/28",
+"AGENTS / STAFF LAN"
+],
+[
+"R-DAVAO",
+"Gi0/0 / Gi0/1",
+".161/28 / .177/28",
+"AGENTS / STAFF LAN"
+]
+],
+"widths": [
+1500,
+1700,
+2300,
+3500
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "table",
+"caption": "DHCP and fixed addresses",
+"cols": [
+"Scope",
+"Server",
+"Range / address"
+],
+"rows": [
+[
+"Servers and Wi-Fi",
+"SRV-1 pool",
+".11–.62"
+],
+[
+"Operations",
+"SRV-1 via relay",
+".70–.93"
+],
+[
+"Training and offices",
+"SRV-1 via relay",
+".102–.125"
+],
+[
+"Clark / Davao",
+"Router pools",
+"gateway excluded; IT PCs .158 / .190 excluded"
+],
+[
+"Fixed",
+"Static",
+"SRV-1 .2, SRV-2 .3, COPIER .94, QA-PC .66, REC-PC .67, IT-PC .98"
+],
+[
+"IPv6, all LANs",
+"Site router pools (stateful DHCPv6)",
+"Address + DNS 2001:DB8:ACAD:10::2"
+],
+[
+"IPv6 fixed",
+"Static",
+"SRV-1 :10::2, IT-PC :12::98, CLK-IT-PC :21::158, DVO-IT-PC :31::190"
+]
+],
+"widths": [
+2400,
+2200,
+4400
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "placeholder",
+"text": "[SCREENSHOT TO INSERT: show ip interface brief on R-CEBU; show ip dhcp binding and show ipv6 dhcp binding on R-CLARK; ipconfig /all on one PC]"
+},
+{
+"t": "h2",
+"text": "4.7 Routing and Protocol Configuration"
+},
+{
+"t": "p",
+"text": "Table 27 summarizes the measured routing tables; the full configurations and the text of each show command are in Appendix F."
+},
+{
+"t": "table",
+"caption": "Routing table evidence (show ip route)",
+"cols": [
+"Router",
+"Learned routes",
+"Meaning"
+],
+"rows": [
+[
+"ISP-CEBU",
+"S .0/25; R .128/28, .144/28; D .160/28, .176/28",
+"Knows every site"
+],
+[
+"R-CLARK",
+"R .0/25, .160/28, .176/28, 203.0.113.0/24 (metric 2)",
+"Redistributed into RIP"
+],
+[
+"R-DAVAO",
+"D EX .0/25, .128/28, .144/28, 203.0.113.0/24 (AD 170)",
+"Redistributed into EIGRP"
+],
+[
+"R-CEBU",
+"S* 0.0.0.0/0 via .193",
+"Default to ISP"
+],
+[
+"R-CLARK",
+"R* 0.0.0.0/0 [120/1]; after RIP removed: S* 0.0.0.0/0 [130/0]",
+"Floating static takes over"
+],
+[
+"R-DAVAO",
+"D*EX 0.0.0.0/0 [170]; after EIGRP removed: S* 0.0.0.0/0 [180/0]",
+"Floating static takes over"
+],
+[
+"ISP-CEBU",
+"EIGRP removed: S .160/28, .176/28 [180/0]; restored: D [90]",
+"Floating hides again"
+],
+[
+"ISP-CEBU (IPv6)",
+"S :10::/62; R :20::/64, :21::/64; D :30::/64, :31::/64; S ::/0 Lo0",
+"Knows every site"
+],
+[
+"R-CLARK (IPv6)",
+"R* ::/0 [120/1]; R :10::/62, :30::/64, :31::/64, FFFF::/64",
+"RIPng + redistribution"
+]
+],
+"widths": [
+1500,
+4500,
+3000
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "placeholder",
+"text": "[SCREENSHOT TO INSERT: show ip route and show ipv6 route on ISP-CEBU; show access-lists on R-CEBU with hit counters; show running-config | section line vty]"
+},
+{
+"t": "h2",
+"text": "4.8 Connectivity Testing and Results"
+},
+{
+"t": "p",
+"text": "Table 28 records every test: T-01 to T-20 for IPv4, routing failover and the ACLs, T-21 to T-25 for IPv6."
+},
+{
+"t": "table",
+"caption": "Test results",
+"cols": [
+"Test ID",
+"Source",
+"Destination",
+"Test / command",
+"Expected result",
+"Actual result",
+"Status"
+],
+"rows": [
+[
+"T-01",
+"AGENT-PC1 (HQ)",
+"CLK-LEAD-PC",
+"ping",
+"Reply",
+"4/4 replies",
+"Pass"
+],
+[
+"T-02",
+"AGENT-PC1 (HQ)",
+"DVO-LEAD-PC",
+"ping",
+"Reply",
+"4/4 replies",
+"Pass"
+],
+[
+"T-03",
+"CLK-LEAD-PC",
+"DVO-TL-PC",
+"ping",
+"Reply",
+"4/4 replies",
+"Pass"
+],
+[
+"T-04",
+"DVO-LEAD-PC",
+"SRV-1",
+"ping",
+"Reply",
+"4/4 replies",
+"Pass"
+],
+[
+"T-05",
+"TRAINEE-PC1",
+"203.0.113.1",
+"ping (default route)",
+"Reply",
+"4/4 replies",
+"Pass"
+],
+[
+"T-06",
+"WIFI-LT1",
+"CLK-AGENT-PC1",
+"ping",
+"Reply",
+"4/4 replies",
+"Pass"
+],
+[
+"T-07",
+"CLK-AGENT-PC1",
+"www.tulay.ph",
+"nslookup",
+"192.168.50.2",
+"192.168.50.2",
+"Pass"
+],
+[
+"T-08",
+"DVO-AGENT-PC1",
+"http://www.tulay.ph",
+"web browser",
+"Tulay page",
+"Page loaded",
+"Pass"
+],
+[
+"T-09",
+"All hosts",
+"DHCP",
+"health check",
+"Address, no duplicates",
+"All leased, 0 duplicates",
+"Pass"
+],
+[
+"T-10",
+"IT-PC",
+"R-CEBU",
+"ssh -l admin",
+"Login (ACL 10)",
+"R-CEBU> prompt",
+"Pass"
+],
+[
+"T-11",
+"HR-PC, DVO-AGENT-PC1",
+"R-CEBU, R-DAVAO",
+"ssh",
+"Refused",
+"% Connection refused",
+"Pass"
+],
+[
+"T-12",
+"QA-PC, REC-PC, IT-PC",
+"SRV-2",
+"ping",
+"Reply",
+"Replies",
+"Pass"
+],
+[
+"T-13",
+"AGENT-PC1, TRAINEE-PC1",
+"SRV-2",
+"ping / simulation",
+"Dropped (101/102)",
+"Dropped, host unreachable",
+"Pass"
+],
+[
+"T-14",
+"CLK-LEAD-PC",
+"SRV-2",
+"ping",
+"Dropped (103)",
+"Dropped, 4 ACL matches",
+"Pass"
+],
+[
+"T-15",
+"DVO-AGENT-PC1",
+"DVO-HR-PC",
+"simulation",
+"Dropped (101)",
+"Dropped at R-DAVAO",
+"Pass"
+],
+[
+"T-16",
+"AGENT-PC2 / HR-PC",
+"SRV-1",
+"ftp",
+"Blocked / allowed",
+"No connection / logged in",
+"Pass"
+],
+[
+"T-17",
+"AGENT-PC3",
+"www.tulay.ph",
+"web browser",
+"Allowed",
+"Page loaded",
+"Pass"
+],
+[
+"T-18",
+"DVO-AGENT-PC1 (EIGRP removed)",
+"SRV-1",
+"ping",
+"Reply via floating",
+"4/4 replies",
+"Pass"
+],
+[
+"T-19",
+"R-DAVAO (EIGRP restored)",
+"—",
+"show ip route",
+"D*EX default back",
+"D*EX [170]; S* hidden",
+"Pass"
+],
+[
+"T-20",
+"R-CLARK (RIP removed)",
+"—",
+"show ip route",
+"S* 0.0.0.0/0 [130/0]",
+"S* [130/0] via .197",
+"Pass"
+],
+[
+"T-21",
+"AGENT-PC1 (HQ)",
+"R-CEBU DHCPv6",
+"ipv6config /all",
+"Address in :11::/64, DNS :10::2",
+":11:9074:…:66AE, DNS :10::2",
+"Pass"
+],
+[
+"T-22",
+"CLK-AGENT-PC1",
+"2001:DB8:ACAD:10::2",
+"ping (IPv6)",
+"Reply",
+"4/4 replies",
+"Pass"
+],
+[
+"T-23",
+"DVO-LEAD-PC",
+"CLK-LEAD-PC",
+"ping (IPv6)",
+"Reply",
+"4/4 replies",
+"Pass"
+],
+[
+"T-24",
+"CLK-AGENT-PC1",
+"CLK-HR-PC",
+"ping (IPv6)",
+"Dropped (AGENTS6)",
+"Host unreachable",
+"Pass"
+],
+[
+"T-25",
+"AGENT-PC3",
+"SRV-1 (IPv6)",
+"ftp / ping",
+"Blocked / reply (OPS6)",
+"Timed out / 4/4",
+"Pass"
+]
+],
+"widths": [
+700,
+1650,
+1500,
+1200,
+1500,
+1700,
+750
+],
+"right": [],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "h2",
+"text": "4.9 Troubleshooting and Corrective Actions"
+},
+{
+"t": "p",
+"text": "Table 29 logs each issue met during the build, how it was found, and the retest."
+},
+{
+"t": "table",
+"caption": "Troubleshooting log",
+"cols": [
+"Issue / symptom",
+"Diagnostic procedure",
+"Root cause",
+"Corrective action",
+"Retest evidence"
+],
+"rows": [
+[
+"4 branch agents got no address",
+"show ip dhcp pool: 9 of 14 usable",
+"Pool excluded 5 addresses for 10 agents",
+"Exclude only gateway; recreate pool",
+"All leased"
+],
+[
+"Smart TVs would not cable",
+"Port list showed Port 0 only",
+"TV-PT has a coax port",
+"PC-PT stands in for TV LAN card",
+"Linked, leased"
+],
+[
+"HQ PCs 0.0.0.0 after opening file",
+"Health check",
+"DHCP asked before routers booted; no retry",
+"Fast Forward; static→DHCP",
+"Leased"
+],
+[
+"Agent reached SRV-2 with out ACL",
+"Simulation: no outbound check",
+"PT skips out ACL after an in ACL permit",
+"All rules inbound (101–103)",
+"Dropped"
+],
+[
+"ACL had no effect",
+"Simulation: no ACL check on port",
+"Binding did not reach the engine",
+"no ip access-group / ip access-group",
+"Dropped"
+],
+[
+"QA-PC matched deny",
+"Router ARP showed old address",
+"PC kept DHCP address after static change",
+"Power cycle the PC",
+"Permitted"
+],
+[
+"Davao ping failed in EIGRP fault test",
+"ISP route table: no .160/28",
+"Floating default covers only the outbound path",
+"Floating statics on ISP to branch /28s",
+"4/4 replies"
+],
+[
+"DHCPv6 hosts could not leave the LAN",
+"ipv6config: gateway ::",
+"PT host takes no gateway from the RA",
+"IPv6 gateway FE80::1 on every host",
+"4/4 IPv6 replies"
+],
+[
+"IT-PC SSH over IPv6 closed",
+"Removed each VTY ACL in turn",
+"PT applies IPv4 access-class 10 to IPv6 too",
+"Keep both ACLs; IT manages over IPv4",
+"IPv4 SSH login; others refused"
+]
+],
+"widths": [
+1900,
+1800,
+1900,
+1900,
+1000
+],
+"right": [],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "h2",
+"text": "4.10 Implementation Summary"
+},
+{
+"t": "p",
+"text": "Table 30 states what is done and what is still pending."
+},
+{
+"t": "table",
+"caption": "Requirement status",
+"cols": [
+"Requirement",
+"Status"
+],
+"rows": [
+[
+"Three buildings ≥ 1,000 sqm (Luzon, Visayas, Mindanao)",
+"Done (conceptual plates)"
+],
+[
+"Five plans with cost analysis (HQ)",
+"Done"
+],
+[
+"Budget",
+"Done: ₱10,428,789"
+],
+[
+"VLSM",
+"Done, verified on all interfaces"
+],
+[
+"Static, RIPv2, EIGRP, redistribution",
+"Done, routing tables verified"
+],
+[
+"Interbuilding through ISP in Cebu",
+"Done in tulay_network.pkt; Multiuser join documented"
+],
+[
+"DHCP, DNS, web, SSH, ACLs",
+"Done, tested"
+],
+[
+"Floating static routes",
+"Done, failover tested (T-18 to T-20)"
+],
+[
+"IPv6 dual stack, stateful DHCPv6, IPv6 ACLs",
+"Done, tested (T-21 to T-25)"
+],
+[
+"3-tier HQ, wall jack → patch panel → switch",
+"Done in tulay_network.pkt and tulay_cebu_hq_visayas.pkt"
+],
+[
+"Collapsed-core branches",
+"Done in tulay_clark_luzon.pkt and tulay_davao_mindanao.pkt"
+],
+[
+"Physical workspace per building",
+"Logical build done; pending: place devices on the floor plans, measure cable lengths, take §4.2–4.7 screenshots"
+]
+],
+"widths": [
+5200,
+3800
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "h1",
+"text": "CHAPTER 5: CONCLUSIONS AND RECOMMENDATIONS"
+},
+{
+"t": "h2",
+"text": "5.1 Summary of the Proposed Project"
+},
+{
+"t": "p",
+"text": "Tulay Contact Solutions links an HQ in Cebu IT Park and branches in Clark and Davao through ISP-CEBU. The HQ has full floor, furniture, electrical, lighting and cabling plans costing ₱10,428,789, under the client target. One /24 block, three routing methods and four ACLs were built and tested in Packet Tracer; IPv6 with stateful DHCPv6 is built and tested too."
+},
+{
+"t": "h2",
+"text": "5.2 Conclusions Based on the Objectives"
+},
+{
+"t": "p",
+"text": "Table 31 ties each specific objective to its evidence."
+},
+{
+"t": "table",
+"caption": "Objectives",
+"cols": [
+"Objective",
+"Result",
+"Evidence"
+],
+"rows": [
+[
+"1 Three buildings ≥ 1,000 sqm",
+"Achieved",
+"§1.6, §3.3"
+],
+[
+"2 Five engineering plans (HQ)",
+"Achieved",
+"Sheets A-1 to C-2"
+],
+[
+"3 Justified budget",
+"Achieved",
+"§3.15, Appendix D"
+],
+[
+"4 VLSM IPv4 + IPv6, DHCP/DHCPv6",
+"Achieved",
+"§3.12, §4.6, T-21"
+],
+[
+"5 Static (standard, default, floating), routing, redistribution",
+"Achieved",
+"§4.7 route tables"
+],
+[
+"6 Interbuilding testing",
+"Achieved",
+"§4.8, T-01 to T-09"
+],
+[
+"7 Security (ACLs)",
+"Achieved",
+"§4.8, T-10 to T-17, T-24 to T-25"
+]
+],
+"widths": [
+3600,
+1600,
+3800
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "h2",
+"text": "5.3 Technical and Financial Feasibility"
+},
+{
+"t": "p",
+"text": "Technically feasible: every link is under 45 m, every panel is within rating, all 24 rooms meet their lux target, and all IPv4 tests (T-01 to T-20) and IPv6 tests (T-21 to T-25) passed. Table 32 compares the cost with the client target."
+},
+{
+"t": "table",
+"caption": "Proposed budget vs client target (Cebu HQ)",
+"cols": [
+"Item",
+"Amount (PHP)"
+],
+"rows": [
+[
+"Client target budget",
+"₱10,500,000"
+],
+[
+"Proposed grand total (§3.15, with 10 % contingency)",
+"₱10,428,789"
+],
+[
+"Under target by",
+"₱71,211 (0.7%)"
+],
+[
+"Cost per seat (20 users + 10 future seats)",
+"₱347,626"
+]
+],
+"widths": [
+6200,
+2800
+],
+"right": [
+1
+],
+"bold_last": false,
+"font": 10
+},
+{
+"t": "p",
+"text": "The proposal fits the target, with a thin margin for quotation changes; branches reuse the same plate and plans."
+},
+{
+"t": "h2",
+"text": "5.4 Recommendations for Improvement"
+},
+{
+"t": "bullets",
+"items": [
+"VLANs and trunking, once covered, to move Wi-Fi off the server LAN.",
+"A second ISP link or 4G backup for each site; UPS for every rack.",
+"SSH version 2 with AAA instead of local passwords; regular config backups.",
+"Certify every link and keep the TIA-606 labels and drop schedule up to date.",
+"Occupancy sensors and daylight zoning for lighting energy."
+]
+},
+{
+"t": "h2",
+"text": "5.5 Future Expansion and Maintenance"
+},
+{
+"t": "p",
+"text": "Table 33 lists the spare capacity left for growth."
+},
+{
+"t": "table",
+"caption": "Spare capacity",
+"cols": [
+"Resource",
+"Spare"
+],
+"rows": [
+[
+"Seats",
+"HQ: 10-seat future pod, addressed from the .64/27; branches: seats beyond 3 per /28 take the .224/27"
+],
+[
+"Addresses",
+"192.168.50.204/30, .208/28, .224/27 unused; IPv6 /48 leaves 65,526 spare /64s"
+],
+[
+"Switch ports",
+"Access (24 Fa each, uplink on Gi0/1): SW-PRD 11, SW-TRN 13, SW-QC 19, SW-OFC 17; SW-CORE 13"
+],
+[
+"Patch panel / circuits",
+"Cabinet patch panels 9+ free ports each; panel PP 2 spare breakers"
+],
+[
+"Maintenance",
+"Yearly link test, quarterly config backup, UPS battery check"
+]
+],
+"widths": [
+2600,
+6400
+],
+"right": [],
+"bold_last": false,
+"font": 9
+},
+{
+"t": "h1",
+"text": "REFERENCES"
+},
+{
+"t": "refs",
+"items": [
+"Cisco Networking Academy. (2020a). *Introduction to networks companion guide (CCNAv7)*. Cisco Press.",
+"Cisco Networking Academy. (2020b). *Switching, routing, and wireless essentials companion guide (CCNAv7)*. Cisco Press.",
+"Cisco Networking Academy. (2020c). *Enterprise networking, security, and automation companion guide (CCNAv7)*. Cisco Press.",
+"Cisco Systems. (2026). *Cisco Packet Tracer* (Version 9.0.1) [Computer software]. https://www.netacad.com/cisco-packet-tracer",
+"DiLaura, D. L., Houser, K. W., Mistrick, R. G., & Steffy, G. R. (2011). *The lighting handbook: Reference and application* (10th ed.). Illuminating Engineering Society of North America.",
+"Droms, R. (1997). *Dynamic host configuration protocol* (RFC 2131). Internet Engineering Task Force. https://doi.org/10.17487/RFC2131",
+"European Committee for Standardization. (2021). *Light and lighting: Lighting of work places: Part 1: Indoor work places* (EN 12464-1:2021).",
+"Fuller, V., & Li, T. (2006). *Classless inter-domain routing (CIDR): The Internet address assignment and aggregation plan* (RFC 4632). Internet Engineering Task Force. https://doi.org/10.17487/RFC4632",
+"Hinden, R., & Deering, S. (2006). *IP version 6 addressing architecture* (RFC 4291). Internet Engineering Task Force. https://doi.org/10.17487/RFC4291",
+"Institute of Integrated Electrical Engineers of the Philippines. (2017). *Philippine electrical code, part 1* (2017 ed.).",
+"Malkin, G. (1998). *RIP version 2* (RFC 2453). Internet Engineering Task Force. https://doi.org/10.17487/RFC2453",
+"Malkin, G., & Minnear, R. (1997). *RIPng for IPv6* (RFC 2080). Internet Engineering Task Force. https://doi.org/10.17487/RFC2080",
+"Mrugalski, T., Siodelski, M., Volz, B., Yourtchenko, A., Richardson, M., Jiang, S., Lemon, T., & Winters, T. (2018). *Dynamic host configuration protocol for IPv6 (DHCPv6)* (RFC 8415). Internet Engineering Task Force. https://doi.org/10.17487/RFC8415",
+"Natural Earth. (n.d.). *Admin 0 – countries, 1:50m* [Data set]. https://www.naturalearthdata.com/",
+"Neufert, E., & Neufert, P. (2012). *Architects' data* (4th ed.). Wiley-Blackwell.",
+"Odom, W. (2020). *CCNA 200-301 official cert guide, volume 2*. Cisco Press.",
+"Presidential Decree No. 1096. (1977). National building code of the Philippines.",
+"Rekhter, Y., Moskowitz, B., Karrenberg, D., de Groot, G. J., & Lear, E. (1996). *Address allocation for private internets* (RFC 1918). Internet Engineering Task Force. https://doi.org/10.17487/RFC1918",
+"Republic Act No. 9514. (2008). Fire code of the Philippines of 2008.",
+"Savage, D., Ng, J., Moore, S., Slice, D., Paluch, P., & White, R. (2016). *Cisco's enhanced interior gateway routing protocol (EIGRP)* (RFC 7868). Internet Engineering Task Force. https://doi.org/10.17487/RFC7868",
+"Telecommunications Industry Association. (2017). *Administration standard for telecommunications infrastructure* (ANSI/TIA-606-C).",
+"Telecommunications Industry Association. (2018). *Balanced twisted-pair telecommunications cabling and components standard* (ANSI/TIA-568.2-D).",
+"Telecommunications Industry Association. (2019a). *Generic telecommunications bonding and grounding (earthing) for customer premises* (ANSI/TIA-607-D).",
+"Telecommunications Industry Association. (2019b). *Telecommunications pathways and spaces* (ANSI/TIA-569-E).",
+"Telecommunications Industry Association. (2020). *Commercial building telecommunications infrastructure standard* (ANSI/TIA-568.1-E)."
+]
+},
+{
+"t": "h1",
+"text": "APPENDICES"
+},
+{
+"t": "h2",
+"text": "Appendix A: Original Floor Plans and Sources"
+},
+{
+"t": "p",
+"text": "All three buildings use one conceptual 40 × 26 m floor plate drawn by the group; Figure 4 is the original bare shell (Sheet A-1). No external plan was copied. Map coastline: Natural Earth (n.d.), public domain."
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\A-1.png",
+"caption": "Sheet A-1: original floor plate (bare shell)",
+"width": 6.2
+},
+{
+"t": "h2",
+"text": "Appendix B: Modified Floor Plans"
+},
+{
+"t": "p",
+"text": "Figure 5 is the full-size modified HQ plan (Sheet A-2). Figures 6 to 8 place every Packet Tracer device of Clark, Davao and the HQ at its drop on the same plate."
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\A-2.png",
+"caption": "Sheet A-2: modified floor plan, Tulay HQ",
+"width": 6.2
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\figs\\floor_clark.png",
+"caption": "Building 1, Clark branch: modified plan with Packet Tracer device positions",
+"width": 6.2
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\figs\\floor_davao.png",
+"caption": "Building 3, Davao branch: modified plan with Packet Tracer device positions",
+"width": 6.2
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\figs\\floor_hq.png",
+"caption": "Building 2, Cebu HQ: device positions and drop-to-port table",
+"width": 6.2
+},
+{
+"t": "h2",
+"text": "Appendix C: Detailed Engineering Plans"
+},
+{
+"t": "p",
+"text": "Figures 9 to 14 are the full-size sheets. They are printed on tracing paper (about 1/8 illustration board) and stapled bottom to top: floor plan, electrical, lighting, structured cabling, furniture. The base plan is gray on every sheet so the layers align. Source: plans/tulay-hq-floor-plan.drawio."
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\A-3.png",
+"caption": "Sheet A-3: furniture and fixtures",
+"width": 6.2
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\E-1.png",
+"caption": "Sheet E-1: power layout",
+"width": 6.2
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\E-2.png",
+"caption": "Sheet E-2: load schedule and single-line diagram",
+"width": 6.2
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\L-1.png",
+"caption": "Sheet L-1: lighting layout",
+"width": 6.2
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\C-1.png",
+"caption": "Sheet C-1: structured cabling layout",
+"width": 6.2
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\C-2.png",
+"caption": "Sheet C-2: MDF racks, topology and drop schedule",
+"width": 6.2
+},
+{
+"t": "h2",
+"text": "Appendix D: Detailed Cost Estimates"
+},
+{
+"t": "p",
+"text": "Tables 34 to 38 itemize each plan; Table 39 lists the price sources and Table 40 the illuminance of every room."
+},
+{
+"t": "table",
+"caption": "Floor plan (fit-out): itemized estimate",
+"cols": [
+"Item / specification",
+"Quantity",
+"Unit",
+"Unit cost (PHP)",
+"Subtotal (PHP)",
+"Price source / date"
+],
+"rows": [
+[
+"Gypsum board partition on metal studs, both faces, painted, 2.7 m high (214.0 m run)",
+"577.8",
+"m²",
+"₱1,500",
+"₱866,700",
+"S1, Nov 2026"
+],
+[
+"Solid-core flush door 0.9 m with frame, lockset, closer",
+"15",
+"set",
+"₱12,000",
+"₱180,000",
+"S1, Nov 2026"
+],
+[
+"Double door 1.8 m with frame and hardware",
+"3",
+"set",
+"₱24,000",
+"₱72,000",
+"S1, Nov 2026"
+],
+[
+"Frameless glass double door, reception (with access-control lock)",
+"1",
+"set",
+"₱45,000",
+"₱45,000",
+"S1, Nov 2026"
+],
+[
+"Suspended acoustic ceiling, 600×600 mineral fiber on T-grid (fit-out area)",
+"920",
+"m²",
+"₱850",
+"₱782,000",
+"S1, Nov 2026"
+],
+[
+"Vinyl plank / SPC flooring, installed (fit-out area)",
+"920",
+"m²",
+"₱650",
+"₱598,000",
+"S1, Nov 2026"
+],
+[
+"Room ID and safety signage",
+"26",
+"pc",
+"₱800",
+"₱20,800",
+"S1, Nov 2026"
+],
+[
+"TOTAL",
+"",
+"",
+"",
+"₱2,564,500",
+""
+]
+],
+"widths": [
+3600,
+800,
+600,
+1250,
+1350,
+1400
+],
+"right": [
+1,
+3,
+4
+],
+"bold_last": true,
+"font": 8
+},
+{
+"t": "table",
+"caption": "Furniture and fixtures: itemized estimate",
+"cols": [
+"Item / specification",
+"Quantity",
+"Unit",
+"Unit cost (PHP)",
+"Subtotal (PHP)",
+"Price source / date"
+],
+"rows": [
+[
+"F1 Agent workstation 1.2×0.7 m, 1.2 m partition",
+"10",
+"pc",
+"₱12,000",
+"₱120,000",
+"S1, Nov 2026"
+],
+[
+"F2 Ergonomic task chair",
+"30",
+"pc",
+"₱4,500",
+"₱135,000",
+"S1, Nov 2026"
+],
+[
+"F3 Team leader desk 1.4×0.7 m",
+"2",
+"pc",
+"₱8,000",
+"₱16,000",
+"S1, Nov 2026"
+],
+[
+"F4 Training desk 1.2×0.6 m",
+"10",
+"pc",
+"₱4,500",
+"₱45,000",
+"S1, Nov 2026"
+],
+[
+"F5 Trainer desk 1.4×0.7 m",
+"1",
+"pc",
+"₱8,000",
+"₱8,000",
+"S1, Nov 2026"
+],
+[
+"F6 Conference table 4.8×1.2 m",
+"1",
+"pc",
+"₱45,000",
+"₱45,000",
+"S1, Nov 2026"
+],
+[
+"F7 Conference chair, mid-back",
+"14",
+"pc",
+"₱3,800",
+"₱53,200",
+"S1, Nov 2026"
+],
+[
+"F8 Office desk 1.2–1.6 m",
+"6",
+"pc",
+"₱7,500",
+"₱45,000",
+"S1, Nov 2026"
+],
+[
+"F9 Visitor / meeting chair",
+"11",
+"pc",
+"₱1,800",
+"₱19,800",
+"S1, Nov 2026"
+],
+[
+"F10 Filing / storage cabinet",
+"5",
+"pc",
+"₱9,500",
+"₱47,500",
+"S1, Nov 2026"
+],
+[
+"F11 Steel shelving 1.2 m, 5-tier",
+"7",
+"pc",
+"₱3,500",
+"₱24,500",
+"S1, Nov 2026"
+],
+[
+"F12 Meeting table (QA, huddle)",
+"2",
+"pc",
+"₱6,500",
+"₱13,000",
+"S1, Nov 2026"
+],
+[
+"F13 Cafeteria table 1.2×0.8 m",
+"6",
+"pc",
+"₱4,500",
+"₱27,000",
+"S1, Nov 2026"
+],
+[
+"F14 Cafeteria chair",
+"24",
+"pc",
+"₱1,200",
+"₱28,800",
+"S1, Nov 2026"
+],
+[
+"F15 Pantry counter 5 m w/ sink",
+"1",
+"lot",
+"₱75,000",
+"₱75,000",
+"S1, Nov 2026"
+],
+[
+"F16 Refrigerator",
+"2",
+"pc",
+"₱18,000",
+"₱36,000",
+"S1, Nov 2026"
+],
+[
+"F17 Reception counter 3.0 m",
+"1",
+"lot",
+"₱45,000",
+"₱45,000",
+"S1, Nov 2026"
+],
+[
+"F18 Sofa, 3-seater",
+"4",
+"pc",
+"₱22,000",
+"₱88,000",
+"S1, Nov 2026"
+],
+[
+"F19 Armchair",
+"3",
+"pc",
+"₱8,500",
+"₱25,500",
+"S1, Nov 2026"
+],
+[
+"F20 Coffee / side table",
+"3",
+"pc",
+"₱4,500",
+"₱13,500",
+"S1, Nov 2026"
+],
+[
+"F21 Single bed w/ foam (nap)",
+"6",
+"pc",
+"₱9,500",
+"₱57,000",
+"S1, Nov 2026"
+],
+[
+"F22 Steel locker, 3-door",
+"8",
+"pc",
+"₱7,500",
+"₱60,000",
+"S1, Nov 2026"
+],
+[
+"F23 Locker bench 2.0 m",
+"1",
+"pc",
+"₱4,500",
+"₱4,500",
+"S1, Nov 2026"
+],
+[
+"F24 55-inch TV display",
+"3",
+"pc",
+"₱28,000",
+"₱84,000",
+"S1, Nov 2026"
+],
+[
+"F25 Projector screen + whiteboard",
+"1",
+"set",
+"₱45,000",
+"₱45,000",
+"S1, Nov 2026"
+],
+[
+"F26 Multifunction printer/copier",
+"1",
+"pc",
+"₱85,000",
+"₱85,000",
+"S1, Nov 2026"
+],
+[
+"F27 Water dispenser",
+"2",
+"pc",
+"₱8,500",
+"₱17,000",
+"S1, Nov 2026"
+],
+[
+"F28 Clinic examination bed",
+"1",
+"pc",
+"₱18,000",
+"₱18,000",
+"S1, Nov 2026"
+],
+[
+"F29 Medicine cabinet",
+"1",
+"pc",
+"₱6,500",
+"₱6,500",
+"S1, Nov 2026"
+],
+[
+"F30 42U server rack (in cabling cost)",
+"2",
+"pc",
+"₱0",
+"₱0",
+"S2, Nov 2026"
+],
+[
+"F31 Fire extinguisher ABC 10 lb",
+"4",
+"pc",
+"₱2,800",
+"₱11,200",
+"S1, Nov 2026"
+],
+[
+"F32 Fire extinguisher CO2 (MDF)",
+"1",
+"pc",
+"₱6,500",
+"₱6,500",
+"S1, Nov 2026"
+],
+[
+"F33 Indoor plant",
+"3",
+"pc",
+"₱1,500",
+"₱4,500",
+"S1, Nov 2026"
+],
+[
+"F34 Microwave oven 25 L, 1,200 W",
+"1",
+"pc",
+"₱6,500",
+"₱6,500",
+"S1, Nov 2026"
+],
+[
+"AC-1 Ceiling cassette 3.0 TR",
+"5",
+"unit",
+"₱125,000",
+"₱625,000",
+"S4, Nov 2026"
+],
+[
+"AC-2 Ceiling cassette 2.0 TR",
+"2",
+"unit",
+"₱95,000",
+"₱190,000",
+"S3, Nov 2026"
+],
+[
+"AC-3 Wall split 2.5 HP, inverter",
+"1",
+"unit",
+"₱55,000",
+"₱55,000",
+"S1, Nov 2026"
+],
+[
+"AC-4 Wall split 2.0 HP, inverter",
+"3",
+"unit",
+"₱45,000",
+"₱135,000",
+"S1, Nov 2026"
+],
+[
+"AC-5 Wall split 1.5 HP, inverter",
+"2",
+"unit",
+"₱35,000",
+"₱70,000",
+"S1, Nov 2026"
+],
+[
+"AC-6 Wall split 1.0 HP, inverter",
+"6",
+"unit",
+"₱28,000",
+"₱168,000",
+"S1, Nov 2026"
+],
+[
+"Installation, 3.0/2.0 TR cassette (piping ≤ 5 m, drain, mounting)",
+"7",
+"unit",
+"₱15,000",
+"₱105,000",
+"S1, Nov 2026"
+],
+[
+"Installation, wall split (piping ≤ 3 m, bracket)",
+"12",
+"unit",
+"₱6,000",
+"₱72,000",
+"S1, Nov 2026"
+],
+[
+"TOTAL",
+"",
+"",
+"",
+"₱2,736,500",
+""
+]
+],
+"widths": [
+3600,
+800,
+600,
+1250,
+1350,
+1400
+],
+"right": [
+1,
+3,
+4
+],
+"bold_last": true,
+"font": 8
+},
+{
+"t": "table",
+"caption": "Electrical: itemized estimate",
+"cols": [
+"Item / specification",
+"Quantity",
+"Unit",
+"Unit cost (PHP)",
+"Subtotal (PHP)",
+"Price source / date"
+],
+"rows": [
+[
+"Duplex convenience outlet, 15 A, with plate",
+"49",
+"pc",
+"₱350",
+"₱17,150",
+"S1, Nov 2026"
+],
+[
+"Floor box with duplex outlet (desk/table)",
+"22",
+"pc",
+"₱3,500",
+"₱77,000",
+"S1, Nov 2026"
+],
+[
+"Extra duplex receptacle in shared floor box",
+"5",
+"pc",
+"₱450",
+"₱2,250",
+"S1, Nov 2026"
+],
+[
+"GFCI duplex outlet (pantry counter)",
+"3",
+"pc",
+"₱1,800",
+"₱5,400",
+"S1, Nov 2026"
+],
+[
+"Dedicated outlet, 20 A (copier, UPS, fridge, microwave)",
+"4",
+"pc",
+"₱650",
+"₱2,600",
+"S1, Nov 2026"
+],
+[
+"Special purpose outlet / disconnect for AC",
+"19",
+"set",
+"₱1,500",
+"₱28,500",
+"S1, Nov 2026"
+],
+[
+"Future pod floor box, roughed-in",
+"5",
+"pc",
+"₱2,500",
+"₱12,500",
+"S1, Nov 2026"
+],
+[
+"Circuit breaker 15AT, 2P, bolt-on",
+"10",
+"pc",
+"₱900",
+"₱9,000",
+"S1, Nov 2026"
+],
+[
+"Circuit breaker 20AT, 2P, bolt-on",
+"32",
+"pc",
+"₱950",
+"₱30,400",
+"S1, Nov 2026"
+],
+[
+"Circuit breaker 30AT, 2P, bolt-on",
+"6",
+"pc",
+"₱1,050",
+"₱6,300",
+"S1, Nov 2026"
+],
+[
+"Main distribution panel MDP, 230 V 3φ, main 3P 200AT + 3 feeder breakers (3P 30/60/100AT)",
+"1",
+"set",
+"₱120,000",
+"₱120,000",
+"S1, Nov 2026"
+],
+[
+"Panelboard LP, 230 V 3φ, main 3P 30AT, 20-pole branch",
+"1",
+"set",
+"₱18,000",
+"₱18,000",
+"S1, Nov 2026"
+],
+[
+"Panelboard PP, 230 V 3φ, main 3P 60AT, 36-pole branch",
+"1",
+"set",
+"₱28,000",
+"₱28,000",
+"S1, Nov 2026"
+],
+[
+"Panelboard ACP, 230 V 3φ, main 3P 100AT, 40-pole branch",
+"1",
+"set",
+"₱38,000",
+"₱38,000",
+"S1, Nov 2026"
+],
+[
+"THHN Cu wire 3.5 mm² (power branch circuits)",
+"3,841",
+"m",
+"₱38",
+"₱145,958",
+"S6, 2021 list"
+],
+[
+"THHN Cu wire 5.5 mm² (power branch circuits)",
+"251",
+"m",
+"₱58",
+"₱14,558",
+"S6, 2021 list"
+],
+[
+"PVC conduit 20 mm with fittings (power branch)",
+"1,240",
+"m",
+"₱45",
+"₱55,800",
+"S1, Nov 2026"
+],
+[
+"Feeder MDP→LP: 3-5.5 + 1-5.5G mm² THHN, 20 mm IMC",
+"6",
+"m",
+"₱410",
+"₱2,460",
+"S1, Nov 2026"
+],
+[
+"Feeder MDP→PP: 3-14 + 1-5.5G mm² THHN, 32 mm IMC",
+"6",
+"m",
+"₱860",
+"₱5,160",
+"S1, Nov 2026"
+],
+[
+"Feeder MDP→ACP: 3-30 + 1-8.0G mm² THHN, 40 mm IMC",
+"6",
+"m",
+"₱1,380",
+"₱8,280",
+"S1, Nov 2026"
+],
+[
+"Service feeder riser→MDP: 3-80 + 1-14G mm² THHN",
+"10",
+"m",
+"₱3,300",
+"₱33,000",
+"S1, Nov 2026"
+],
+[
+"Labor 35% of materials",
+"",
+"",
+"",
+"₱231,111",
+"Assumed rate"
+],
+[
+"TOTAL",
+"",
+"",
+"",
+"₱891,427",
+""
+]
+],
+"widths": [
+3600,
+800,
+600,
+1250,
+1350,
+1400
+],
+"right": [
+1,
+3,
+4
+],
+"bold_last": true,
+"font": 8
+},
+{
+"t": "table",
+"caption": "Lighting: itemized estimate",
+"cols": [
+"Item / specification",
+"Quantity",
+"Unit",
+"Unit cost (PHP)",
+"Subtotal (PHP)",
+"Price source / date"
+],
+"rows": [
+[
+"LED panel 600×600 mm, 40 W, 4,200 lm (105 lm/W), 4000 K, recessed",
+"168",
+"pc",
+"₱1,800",
+"₱302,400",
+"S10, Nov 2026"
+],
+[
+"Emergency light, twin-head LED, 90 min battery",
+"10",
+"pc",
+"₱1,800",
+"₱18,000",
+"S1, Nov 2026"
+],
+[
+"Exit sign, LED with battery",
+"6",
+"pc",
+"₱1,500",
+"₱9,000",
+"S1, Nov 2026"
+],
+[
+"Switch, 1-gang, with plate",
+"16",
+"pc",
+"₱180",
+"₱2,880",
+"S1, Nov 2026"
+],
+[
+"Switch, 2-gang, with plate",
+"6",
+"pc",
+"₱260",
+"₱1,560",
+"S1, Nov 2026"
+],
+[
+"Dimmer switch (sleeping quarters)",
+"2",
+"pc",
+"₱1,200",
+"₱2,400",
+"S1, Nov 2026"
+],
+[
+"Time switch for corridor lighting (at LP)",
+"1",
+"pc",
+"₱3,500",
+"₱3,500",
+"S1, Nov 2026"
+],
+[
+"Octagonal junction box for fixtures",
+"168",
+"pc",
+"₱45",
+"₱7,560",
+"S1, Nov 2026"
+],
+[
+"Utility box for switches",
+"24",
+"pc",
+"₱40",
+"₱960",
+"S1, Nov 2026"
+],
+[
+"THHN Cu wire 2.0 mm² (lighting circuits + switch legs)",
+"3,020",
+"m",
+"₱24",
+"₱72,480",
+"S6, 2021 list"
+],
+[
+"PVC conduit 20 mm with fittings (lighting)",
+"915",
+"m",
+"₱45",
+"₱41,175",
+"S1, Nov 2026"
+],
+[
+"Labor 35% of materials",
+"",
+"",
+"",
+"₱161,670",
+"Assumed rate"
+],
+[
+"TOTAL",
+"",
+"",
+"",
+"₱623,585",
+""
+]
+],
+"widths": [
+3600,
+800,
+600,
+1250,
+1350,
+1400
+],
+"right": [
+1,
+3,
+4
+],
+"bold_last": true,
+"font": 8
+},
+{
+"t": "table",
+"caption": "Structured cabling and network: itemized estimate",
+"cols": [
+"Item / specification",
+"Quantity",
+"Unit",
+"Unit cost (PHP)",
+"Subtotal (PHP)",
+"Price source / date"
+],
+"rows": [
+[
+"Cat6 U/UTP cable, CMR, 305 m box",
+"4",
+"box",
+"₱6,000",
+"₱24,000",
+"S9, Nov 2026"
+],
+[
+"Cat6 RJ45 keystone jack (T568B), incl. 8 in AP surface-mount boxes",
+"44",
+"pc",
+"₱180",
+"₱7,920",
+"S1, Nov 2026"
+],
+[
+"Faceplate 1-port with label window (wall outlets)",
+"10",
+"pc",
+"₱90",
+"₱900",
+"S1, Nov 2026"
+],
+[
+"Floor-box data insert, 1-port (shares power floor box)",
+"26",
+"pc",
+"₱250",
+"₱6,500",
+"S1, Nov 2026"
+],
+[
+"Surface/ceiling mount box for AP drop",
+"8",
+"pc",
+"₱150",
+"₱1,200",
+"S1, Nov 2026"
+],
+[
+"Patch panel 24-port Cat6, 1U (PP-M, PP-1, PP-2, PP-P, PP-T, PP2 servers)",
+"6",
+"pc",
+"₱3,500",
+"₱21,000",
+"S1, Nov 2026"
+],
+[
+"Cat6 patch cord 1 m (rack side)",
+"66",
+"pc",
+"₱120",
+"₱7,920",
+"S1, Nov 2026"
+],
+[
+"Cat6 patch cord 3 m (user side)",
+"36",
+"pc",
+"₱180",
+"₱6,480",
+"S1, Nov 2026"
+],
+[
+"Cat6 patch cord 1 m (AP to ceiling surface-mount box)",
+"8",
+"pc",
+"₱120",
+"₱960",
+"S1, Nov 2026"
+],
+[
+"Horizontal cable manager 1U",
+"7",
+"pc",
+"₱1,200",
+"₱8,400",
+"S1, Nov 2026"
+],
+[
+"42U floor-standing rack 600×1000 with fans (MDF)",
+"2",
+"pc",
+"₱35,000",
+"₱70,000",
+"S1, Nov 2026"
+],
+[
+"Wall-mount cabinet 12U, locking, with fan (IDF-1, IDF-2)",
+"2",
+"pc",
+"₱9,500",
+"₱19,000",
+"S1, Nov 2026"
+],
+[
+"Wall-mount cabinet 9U, locking (CAB-P, CAB-T)",
+"2",
+"pc",
+"₱7,000",
+"₱14,000",
+"S1, Nov 2026"
+],
+[
+"Wire-basket cable tray 100×50 mm with supports",
+"79",
+"m",
+"₱650",
+"₱51,350",
+"S1, Nov 2026"
+],
+[
+"PVC conduit 20 mm for data drops",
+"295",
+"m",
+"₱45",
+"₱13,275",
+"S1, Nov 2026"
+],
+[
+"Velcro ties, labels (TIA-606)",
+"1",
+"lot",
+"₱5,000",
+"₱5,000",
+"S1, Nov 2026"
+],
+[
+"Telecom main grounding busbar TMGB, MDF (TIA-607-D)",
+"1",
+"pc",
+"₱6,500",
+"₱6,500",
+"S1, Nov 2026"
+],
+[
+"Telecom grounding busbar TGB, IDF-1 and IDF-2 (TIA-607-D)",
+"2",
+"pc",
+"₱3,500",
+"₱7,000",
+"S1, Nov 2026"
+],
+[
+"Bonding conductor 14 mm² green THHN, TMGB→TGBs + rack/cabinet bonds",
+"75",
+"m",
+"₱180",
+"₱13,500",
+"S1, Nov 2026"
+],
+[
+"Router Cisco ISR 4331 (PT: 2911)",
+"1",
+"pc",
+"₱120,000",
+"₱120,000",
+"S7, Nov 2026"
+],
+[
+"Core PoE switch SW-CORE Cisco Catalyst 3650-24PS (servers + APs)",
+"1",
+"pc",
+"₱110,000",
+"₱110,000",
+"S7, Nov 2026"
+],
+[
+"Distribution switch Cisco Catalyst 2960-24TT (DSW-1, DSW-2)",
+"2",
+"pc",
+"₱45,000",
+"₱90,000",
+"S8, Nov 2026"
+],
+[
+"Access switch Cisco Catalyst 2960-24TT (SW-PRD, SW-QC, SW-TRN, SW-OFC)",
+"4",
+"pc",
+"₱45,000",
+"₱180,000",
+"S8, Nov 2026"
+],
+[
+"Wi-Fi access point, PoE, ceiling (Cisco Catalyst 9105AXI)",
+"8",
+"pc",
+"₱28,000",
+"₱224,000",
+"S7, Nov 2026"
+],
+[
+"Server, 1U (DNS/Web/DHCP)",
+"1",
+"pc",
+"₱120,000",
+"₱120,000",
+"S1, Nov 2026"
+],
+[
+"Server, 2U (call recording / file)",
+"1",
+"pc",
+"₱220,000",
+"₱220,000",
+"S1, Nov 2026"
+],
+[
+"KVM switch with LCD drawer",
+"1",
+"pc",
+"₱45,000",
+"₱45,000",
+"S1, Nov 2026"
+],
+[
+"UPS 3 kVA online, rack-mount",
+"1",
+"pc",
+"₱80,000",
+"₱80,000",
+"S1, Nov 2026"
+],
+[
+"UPS 1 kVA line-interactive, cabinet (IDF / room)",
+"4",
+"pc",
+"₱7,500",
+"₱30,000",
+"S1, Nov 2026"
+],
+[
+"PDU 8-outlet rack-mount",
+"2",
+"pc",
+"₱6,500",
+"₱13,000",
+"S1, Nov 2026"
+],
+[
+"Termination, labeling and Cat6 certification per drop (labor)",
+"44",
+"drop",
+"₱600",
+"₱26,400",
+"S1, Nov 2026"
+],
+[
+"Backbone link termination and certification (labor)",
+"8",
+"link",
+"₱800",
+"₱6,400",
+"S1, Nov 2026"
+],
+[
+"Desktop PC bundle: i5, 16 GB RAM, 512 GB SSD, 24-in monitor, keyboard, mouse",
+"31",
+"pc",
+"₱35,000",
+"₱1,085,000",
+"S1, Nov 2026"
+],
+[
+"USB noise-cancelling headset (agents + team leaders)",
+"12",
+"pc",
+"₱2,500",
+"₱30,000",
+"S1, Nov 2026"
+],
+[
+"Laptop (conference table drops, Wi-Fi clients)",
+"4",
+"pc",
+"₱0",
+"₱0",
+"S5, Nov 2026"
+],
+[
+"TOTAL",
+"",
+"",
+"",
+"₱2,664,705",
+""
+]
+],
+"widths": [
+3600,
+800,
+600,
+1250,
+1350,
+1400
+],
+"right": [
+1,
+3,
+4
+],
+"bold_last": true,
+"font": 8
+},
+{
+"t": "table",
+"caption": "Price sources (VAT-inclusive; confirm by quotation)",
+"cols": [
+"Code",
+"Source",
+"Date"
+],
+"rows": [
+[
+"S1",
+"Estimate, PH retail (Wilcon / CW Home Depot / Lazada) — verify by quote",
+"Nov 2026"
+],
+[
+"S2",
+"Costed under Cabling & Network (racks)",
+"Nov 2026"
+],
+[
+"S3",
+"Midea PH 2TR inverter cassette listing (midea.com/ph); estimate",
+"Nov 2026"
+],
+[
+"S4",
+"Midea PH 3TR inverter cassette MSRP ₱132,695 (midea.com/ph); Daikin SRP ₱116,900",
+"Nov 2026"
+],
+[
+"S5",
+"Not purchased: user/visitor-owned laptops (PT: CONF-LT1/2 table drops, WIFI-LT1/2 Wi-Fi)",
+"Nov 2026"
+],
+[
+"S6",
+"Phelps Dodge price list 2021: 3.5 mm² ₱33/m (scribd.com); +15 % escalation to 2026",
+"2021 list"
+],
+[
+"S7",
+"Reseller/refurbished pricing in USD × ₱58/USD; estimate — verify with Cisco partner",
+"Nov 2026"
+],
+[
+"S8",
+"Resellers USD 509–1,544 (ormsystems.com, directmacro.com) × ₱58/USD, refurbished grade",
+"Nov 2026"
+],
+[
+"S9",
+"netcodex.ph Prolink Cat6 305 m ₱3,795; ph.rs-online.com ₱18.6k–27.7k; mid-range brand assumed",
+"Nov 2026"
+],
+[
+"S10",
+"ph.rs-online.com: ARC 36 W 600×600 ₱1,822.60; PowerLED 40 W ₱4,614 at 50+ units",
+"Nov 2026"
+]
+],
+"widths": [
+700,
+6800,
+1500
+],
+"right": [],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "table",
+"caption": "Illuminance check, all rooms",
+"cols": [
+"Room",
+"Area",
+"Target lx",
+"Fixtures",
+"Achieved lx",
+"W"
+],
+"rows": [
+[
+"Production floor",
+"144",
+"500",
+"36",
+"504",
+"1440"
+],
+[
+"Training room",
+"64",
+"500",
+"16",
+"504",
+"640"
+],
+[
+"QA & call recording",
+"32",
+"500",
+"8",
+"504",
+"320"
+],
+[
+"Conference room",
+"56",
+"300",
+"12",
+"432",
+"480"
+],
+[
+"Supply storage",
+"24",
+"200",
+"3",
+"252",
+"120"
+],
+[
+"MDF / server room",
+"24",
+"500",
+"6",
+"504",
+"240"
+],
+[
+"IT office",
+"12",
+"500",
+"3",
+"504",
+"120"
+],
+[
+"Clinic",
+"12",
+"500",
+"3",
+"504",
+"120"
+],
+[
+"Ops manager",
+"12",
+"500",
+"3",
+"504",
+"120"
+],
+[
+"HR / admin",
+"12",
+"500",
+"3",
+"504",
+"120"
+],
+[
+"Huddle room",
+"12",
+"300",
+"3",
+"504",
+"120"
+],
+[
+"Prayer / lactation",
+"12",
+"200",
+"2",
+"336",
+"80"
+],
+[
+"Pantry / cafeteria",
+"96",
+"300",
+"15",
+"315",
+"600"
+],
+[
+"Reception & lobby",
+"80",
+"300",
+"12",
+"302",
+"480"
+],
+[
+"Lounge / wellness",
+"48",
+"200",
+"6",
+"252",
+"240"
+],
+[
+"Sleeping qtrs (M)",
+"24",
+"100",
+"2",
+"168",
+"80"
+],
+[
+"Sleeping qtrs (F)",
+"24",
+"100",
+"2",
+"168",
+"80"
+],
+[
+"Locker room",
+"48",
+"200",
+"6",
+"252",
+"240"
+],
+[
+"Corridors",
+"184",
+"100",
+"18",
+"197",
+"720"
+],
+[
+"Male CR",
+"24",
+"200",
+"3",
+"252",
+"120"
+],
+[
+"Female CR",
+"24",
+"200",
+"3",
+"252",
+"120"
+],
+[
+"PWD CR",
+"9",
+"200",
+"1",
+"224",
+"40"
+],
+[
+"Janitor",
+"9",
+"200",
+"1",
+"224",
+"40"
+],
+[
+"Electrical room",
+"9",
+"200",
+"1",
+"224",
+"40"
+]
+],
+"widths": [
+3000,
+1000,
+1100,
+1100,
+1300,
+1000
+],
+"right": [
+1,
+2,
+3,
+4,
+5
+],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "p",
+"text": "The 24 lit areas total 995 sqm; the remaining 45 sqm (1,040 − 995) is the base-building stairs and elevator, lit by the building owner, not by this plan."
+},
+{
+"t": "h2",
+"text": "Appendix E: VLSM Calculations and Addressing Worksheets"
+},
+{
+"t": "p",
+"text": "Table 41 shows the VLSM arithmetic: a LAN needs its hosts plus the gateway; a WAN /30 needs its two router ends."
+},
+{
+"t": "table",
+"caption": "VLSM worksheet (needed addresses ≤ 2^h − 2, largest first)",
+"cols": [
+"Network",
+"Hosts",
+"Needed",
+"Usable",
+"Prefix",
+"Allocated",
+"Wildcard"
+],
+"rows": [
+[
+"HQ servers & Wi-Fi",
+"30",
+"31",
+"2^6 − 2 = 62",
+"/26",
+"192.168.50.0/26",
+"0.0.0.63"
+],
+[
+"HQ operations",
+"28",
+"29",
+"2^5 − 2 = 30",
+"/27",
+"192.168.50.64/27",
+"0.0.0.31"
+],
+[
+"HQ training & offices",
+"18",
+"19",
+"2^5 − 2 = 30",
+"/27",
+"192.168.50.96/27",
+"0.0.0.31"
+],
+[
+"Clark agents",
+"10",
+"11",
+"2^4 − 2 = 14",
+"/28",
+"192.168.50.128/28",
+"0.0.0.15"
+],
+[
+"Clark staff",
+"5",
+"6",
+"2^4 − 2 = 14",
+"/28",
+"192.168.50.144/28",
+"0.0.0.15"
+],
+[
+"Davao agents",
+"10",
+"11",
+"2^4 − 2 = 14",
+"/28",
+"192.168.50.160/28",
+"0.0.0.15"
+],
+[
+"Davao staff",
+"5",
+"6",
+"2^4 − 2 = 14",
+"/28",
+"192.168.50.176/28",
+"0.0.0.15"
+],
+[
+"WAN ISP–HQ",
+"2",
+"2",
+"2^2 − 2 = 2",
+"/30",
+"192.168.50.192/30",
+"0.0.0.3"
+],
+[
+"WAN ISP–Clark",
+"2",
+"2",
+"2^2 − 2 = 2",
+"/30",
+"192.168.50.196/30",
+"0.0.0.3"
+],
+[
+"WAN ISP–Davao",
+"2",
+"2",
+"2^2 − 2 = 2",
+"/30",
+"192.168.50.200/30",
+"0.0.0.3"
+]
+],
+"widths": [
+2700,
+700,
+800,
+1500,
+800,
+1500,
+1000
+],
+"right": [
+1,
+2
+],
+"bold_last": false,
+"font": 8
+},
+{
+"t": "h2",
+"text": "Appendix F: Network Configurations and Test Evidence"
+},
+{
+"t": "p",
+"text": "Base configuration on every router: hostname, enable secret, console password, local user admin, SSH (RSA 2048) with login local and transport input ssh on VTY 0–15, warning banner. The configurations below are the exact files pasted into Packet Tracer (pt/ folder); comment lines are omitted."
+},
+{
+"t": "p",
+"text": "ISP-CEBU redistribution (from pt/tulay_plan.json):"
+},
+{
+"t": "code",
+"lines": [
+"router rip",
+" version 2",
+" network 192.168.50.0",
+" no auto-summary",
+" passive-interface Serial0/0/0",
+" passive-interface Serial0/1/0",
+" default-information originate",
+" redistribute static metric 2",
+" redistribute eigrp 100 metric 2",
+" redistribute connected metric 2",
+"router eigrp 100",
+" network 192.168.50.200 0.0.0.3",
+" no auto-summary",
+" redistribute static metric 10000 100 255 1 1500",
+" redistribute rip metric 10000 100 255 1 1500",
+" redistribute connected metric 10000 100 255 1 1500"
+]
+},
+{
+"t": "p",
+"text": "Branch LAN passive interfaces (pt/tulay_plan.json; IPv6 lines from pt/Tulay_IPv6.txt):"
+},
+{
+"t": "code",
+"lines": [
+"! R-CLARK",
+"router rip",
+" passive-interface GigabitEthernet0/0",
+" passive-interface GigabitEthernet0/1",
+"! R-DAVAO",
+"router eigrp 100",
+" passive-interface GigabitEthernet0/0",
+" passive-interface GigabitEthernet0/1",
+"ipv6 router eigrp 100",
+" passive-interface GigabitEthernet0/0",
+" passive-interface GigabitEthernet0/1"
+]
+},
+{
+"t": "p",
+"text": "Floating static routes (pt/Tulay_Floating_Static.txt):"
+},
+{
+"t": "code",
+"lines": [
+"! ===== ISP-CEBU =====",
+"enable",
+"configure terminal",
+"ip route 0.0.0.0 0.0.0.0 Loopback0",
+"router rip",
+" default-information originate",
+" exit",
+"ip route 192.168.50.128 255.255.255.240 192.168.50.198 130",
+"ip route 192.168.50.144 255.255.255.240 192.168.50.198 130",
+"ip route 192.168.50.160 255.255.255.240 192.168.50.202 180",
+"ip route 192.168.50.176 255.255.255.240 192.168.50.202 180",
+"end",
+"copy running-config startup-config",
+"! ===== R-CLARK =====",
+"enable",
+"configure terminal",
+"ip route 0.0.0.0 0.0.0.0 192.168.50.197 130",
+"end",
+"copy running-config startup-config",
+"! ===== R-DAVAO =====",
+"enable",
+"configure terminal",
+"ip route 0.0.0.0 0.0.0.0 192.168.50.201 180",
+"end",
+"copy running-config startup-config"
+]
+},
+{
+"t": "p",
+"text": "IPv4 ACLs, all routers (pt/Tulay_ACL.txt):"
+},
+{
+"t": "code",
+"lines": [
+"! ===== R-CEBU =====",
+"enable",
+"configure terminal",
+"no access-list 10",
+"access-list 10 remark Obj 1: only the IT workstations may SSH this router",
+"access-list 10 permit host 192.168.50.98",
+"access-list 10 permit host 192.168.50.158",
+"access-list 10 permit host 192.168.50.190",
+"line vty 0 15",
+" access-class 10 in",
+" exit",
+"no access-list 101",
+"access-list 101 remark Obj 2+4: OPERATIONS LAN, SRV-2 only for QA-PC and REC-PC; no FTP to SRV-1",
+"access-list 101 permit ip host 192.168.50.66 host 192.168.50.3",
+"access-list 101 permit ip host 192.168.50.67 host 192.168.50.3",
+"access-list 101 deny ip 192.168.50.64 0.0.0.31 host 192.168.50.3",
+"access-list 101 deny tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq 21",
+"access-list 101 permit tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq 80",
+"access-list 101 permit udp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq 53",
+"access-list 101 permit ip any any",
+"interface GigabitEthernet0/1",
+" no ip access-group 101 in",
+" ip access-group 101 in",
+" exit",
+"no access-list 102",
+"access-list 102 remark Obj 2: TRAINING and OFFICES LAN, SRV-2 only for IT-PC",
+"access-list 102 permit ip host 192.168.50.98 host 192.168.50.3",
+"access-list 102 deny ip 192.168.50.96 0.0.0.31 host 192.168.50.3",
+"access-list 102 permit ip any any",
+"interface GigabitEthernet0/2",
+" no ip access-group 102 in",
+" ip access-group 102 in",
+" exit",
+"no access-list 103",
+"access-list 103 remark Obj 2: no other site may reach SRV-2",
+"access-list 103 deny ip any host 192.168.50.3",
+"access-list 103 permit ip any any",
+"interface Serial0/0/0",
+" no ip access-group 103 in",
+" ip access-group 103 in",
+" exit",
+"end",
+"copy running-config startup-config",
+"! ===== R-CLARK =====",
+"enable",
+"configure terminal",
+"ip dhcp excluded-address 192.168.50.158",
+"no access-list 10",
+"access-list 10 remark Obj 1: only the IT workstations may SSH this router",
+"access-list 10 permit host 192.168.50.98",
+"access-list 10 permit host 192.168.50.158",
+"access-list 10 permit host 192.168.50.190",
+"line vty 0 15",
+" access-class 10 in",
+" exit",
+"no access-list 101",
+"access-list 101 remark Obj 3+4: AGENTS, no STAFF LAN, no FTP to SRV-1; web and DNS allowed",
+"access-list 101 deny ip 192.168.50.128 0.0.0.15 192.168.50.144 0.0.0.15",
+"access-list 101 deny tcp 192.168.50.128 0.0.0.15 host 192.168.50.2 eq 21",
+"access-list 101 permit tcp 192.168.50.128 0.0.0.15 host 192.168.50.2 eq 80",
+"access-list 101 permit udp 192.168.50.128 0.0.0.15 host 192.168.50.2 eq 53",
+"access-list 101 permit ip any any",
+"interface GigabitEthernet0/0",
+" no ip access-group 101 in",
+" ip access-group 101 in",
+" exit",
+"end",
+"copy running-config startup-config",
+"! ===== R-DAVAO =====",
+"enable",
+"configure terminal",
+"ip dhcp excluded-address 192.168.50.190",
+"no access-list 10",
+"access-list 10 remark Obj 1: only the IT workstations may SSH this router",
+"access-list 10 permit host 192.168.50.98",
+"access-list 10 permit host 192.168.50.158",
+"access-list 10 permit host 192.168.50.190",
+"line vty 0 15",
+" access-class 10 in",
+" exit",
+"no access-list 101",
+"access-list 101 remark Obj 3+4: AGENTS, no STAFF LAN, no FTP to SRV-1; web and DNS allowed",
+"access-list 101 deny ip 192.168.50.160 0.0.0.15 192.168.50.176 0.0.0.15",
+"access-list 101 deny tcp 192.168.50.160 0.0.0.15 host 192.168.50.2 eq 21",
+"access-list 101 permit tcp 192.168.50.160 0.0.0.15 host 192.168.50.2 eq 80",
+"access-list 101 permit udp 192.168.50.160 0.0.0.15 host 192.168.50.2 eq 53",
+"access-list 101 permit ip any any",
+"interface GigabitEthernet0/0",
+" no ip access-group 101 in",
+" ip access-group 101 in",
+" exit",
+"end",
+"copy running-config startup-config",
+"! ===== ISP-CEBU =====",
+"enable",
+"configure terminal",
+"no access-list 10",
+"access-list 10 remark Obj 1: only the IT workstations may SSH this router",
+"access-list 10 permit host 192.168.50.98",
+"access-list 10 permit host 192.168.50.158",
+"access-list 10 permit host 192.168.50.190",
+"line vty 0 15",
+" access-class 10 in",
+" exit",
+"end",
+"copy running-config startup-config"
+]
+},
+{
+"t": "p",
+"text": "IPv6, DHCPv6, RIPng and EIGRP for IPv6 (pt/Tulay_IPv6.txt):"
+},
+{
+"t": "code",
+"lines": [
+"! ===== R-CEBU =====",
+"enable",
+"configure terminal",
+"ipv6 unicast-routing",
+"ipv6 dhcp pool HQ-SRV6",
+" address prefix 2001:DB8:ACAD:10::/64",
+" dns-server 2001:DB8:ACAD:10::2",
+" domain-name tulay.ph",
+" exit",
+"ipv6 dhcp pool HQ-OPS6",
+" address prefix 2001:DB8:ACAD:11::/64",
+" dns-server 2001:DB8:ACAD:10::2",
+" domain-name tulay.ph",
+" exit",
+"ipv6 dhcp pool HQ-TRN6",
+" address prefix 2001:DB8:ACAD:12::/64",
+" dns-server 2001:DB8:ACAD:10::2",
+" domain-name tulay.ph",
+" exit",
+"interface Serial0/0/0",
+" ipv6 address 2001:DB8:ACAD:1::2/64",
+" ipv6 address FE80::2 link-local",
+" exit",
+"interface GigabitEthernet0/0",
+" ipv6 address 2001:DB8:ACAD:10::1/64",
+" ipv6 address FE80::1 link-local",
+" ipv6 dhcp server HQ-SRV6",
+" ipv6 nd managed-config-flag",
+" exit",
+"interface GigabitEthernet0/1",
+" ipv6 address 2001:DB8:ACAD:11::1/64",
+" ipv6 address FE80::1 link-local",
+" ipv6 dhcp server HQ-OPS6",
+" ipv6 nd managed-config-flag",
+" exit",
+"interface GigabitEthernet0/2",
+" ipv6 address 2001:DB8:ACAD:12::1/64",
+" ipv6 address FE80::1 link-local",
+" ipv6 dhcp server HQ-TRN6",
+" ipv6 nd managed-config-flag",
+" exit",
+"ipv6 route ::/0 2001:DB8:ACAD:1::1",
+"end",
+"copy running-config startup-config",
+"! ===== R-CLARK =====",
+"enable",
+"configure terminal",
+"ipv6 unicast-routing",
+"ipv6 router rip RIPNG",
+" exit",
+"ipv6 dhcp pool CLARK-AGENTS6",
+" address prefix 2001:DB8:ACAD:20::/64",
+" dns-server 2001:DB8:ACAD:10::2",
+" domain-name tulay.ph",
+" exit",
+"ipv6 dhcp pool CLARK-STAFF6",
+" address prefix 2001:DB8:ACAD:21::/64",
+" dns-server 2001:DB8:ACAD:10::2",
+" domain-name tulay.ph",
+" exit",
+"interface Serial0/0/0",
+" ipv6 address 2001:DB8:ACAD:2::2/64",
+" ipv6 address FE80::2 link-local",
+" ipv6 rip RIPNG enable",
+" exit",
+"interface GigabitEthernet0/0",
+" ipv6 address 2001:DB8:ACAD:20::1/64",
+" ipv6 address FE80::1 link-local",
+" ipv6 dhcp server CLARK-AGENTS6",
+" ipv6 nd managed-config-flag",
+" ipv6 rip RIPNG enable",
+" exit",
+"interface GigabitEthernet0/1",
+" ipv6 address 2001:DB8:ACAD:21::1/64",
+" ipv6 address FE80::1 link-local",
+" ipv6 dhcp server CLARK-STAFF6",
+" ipv6 nd managed-config-flag",
+" ipv6 rip RIPNG enable",
+" exit",
+"ipv6 route ::/0 2001:DB8:ACAD:2::1 130",
+"end",
+"copy running-config startup-config",
+"! ===== R-DAVAO =====",
+"enable",
+"configure terminal",
+"ipv6 unicast-routing",
+"ipv6 router eigrp 100",
+" eigrp router-id 4.4.4.4",
+" no shutdown",
+" exit",
+"ipv6 dhcp pool DAVAO-AGENTS6",
+" address prefix 2001:DB8:ACAD:30::/64",
+" dns-server 2001:DB8:ACAD:10::2",
+" domain-name tulay.ph",
+" exit",
+"ipv6 dhcp pool DAVAO-STAFF6",
+" address prefix 2001:DB8:ACAD:31::/64",
+" dns-server 2001:DB8:ACAD:10::2",
+" domain-name tulay.ph",
+" exit",
+"interface Serial0/0/0",
+" ipv6 address 2001:DB8:ACAD:3::2/64",
+" ipv6 address FE80::2 link-local",
+" ipv6 eigrp 100",
+" exit",
+"interface GigabitEthernet0/0",
+" ipv6 address 2001:DB8:ACAD:30::1/64",
+" ipv6 address FE80::1 link-local",
+" ipv6 dhcp server DAVAO-AGENTS6",
+" ipv6 nd managed-config-flag",
+" ipv6 eigrp 100",
+" exit",
+"interface GigabitEthernet0/1",
+" ipv6 address 2001:DB8:ACAD:31::1/64",
+" ipv6 address FE80::1 link-local",
+" ipv6 dhcp server DAVAO-STAFF6",
+" ipv6 nd managed-config-flag",
+" ipv6 eigrp 100",
+" exit",
+"ipv6 router eigrp 100",
+" passive-interface GigabitEthernet0/0",
+" passive-interface GigabitEthernet0/1",
+" exit",
+"ipv6 route ::/0 2001:DB8:ACAD:3::1 180",
+"end",
+"copy running-config startup-config",
+"! ===== ISP-CEBU =====",
+"enable",
+"configure terminal",
+"ipv6 unicast-routing",
+"ipv6 router rip RIPNG",
+" exit",
+"ipv6 router eigrp 100",
+" eigrp router-id 1.1.1.1",
+" no shutdown",
+" exit",
+"interface Serial0/0/0",
+" ipv6 address 2001:DB8:ACAD:1::1/64",
+" ipv6 address FE80::1 link-local",
+" exit",
+"interface Serial0/0/1",
+" ipv6 address 2001:DB8:ACAD:2::1/64",
+" ipv6 address FE80::1 link-local",
+" ipv6 rip RIPNG enable",
+" ipv6 rip RIPNG default-information originate",
+" exit",
+"interface Serial0/1/0",
+" ipv6 address 2001:DB8:ACAD:3::1/64",
+" ipv6 address FE80::1 link-local",
+" ipv6 eigrp 100",
+" exit",
+"interface Loopback0",
+" ipv6 address 2001:DB8:FFFF::1/64",
+" exit",
+"ipv6 route 2001:DB8:ACAD:10::/62 2001:DB8:ACAD:1::2",
+"ipv6 route ::/0 Loopback0",
+"ipv6 route 2001:DB8:ACAD:20::/64 2001:DB8:ACAD:2::2 130",
+"ipv6 route 2001:DB8:ACAD:21::/64 2001:DB8:ACAD:2::2 130",
+"ipv6 route 2001:DB8:ACAD:30::/64 2001:DB8:ACAD:3::2 180",
+"ipv6 route 2001:DB8:ACAD:31::/64 2001:DB8:ACAD:3::2 180",
+"ipv6 router rip RIPNG",
+" redistribute static metric 2",
+" redistribute eigrp 100 metric 2",
+" redistribute connected metric 2",
+" exit",
+"ipv6 router eigrp 100",
+" redistribute static metric 10000 100 255 1 1500",
+" redistribute rip RIPNG metric 10000 100 255 1 1500",
+" redistribute connected metric 10000 100 255 1 1500",
+" exit",
+"end",
+"copy running-config startup-config"
+]
+},
+{
+"t": "p",
+"text": "IPv6 ACLs (pt/Tulay_IPv6_ACL.txt):"
+},
+{
+"t": "code",
+"lines": [
+"! ===== R-CEBU =====",
+"enable",
+"configure terminal",
+"ipv6 access-list SSH-IT6",
+" permit ipv6 host 2001:DB8:ACAD:12::98 any",
+" permit ipv6 host 2001:DB8:ACAD:21::158 any",
+" permit ipv6 host 2001:DB8:ACAD:31::190 any",
+" exit",
+"line vty 0 15",
+" ipv6 access-class SSH-IT6 in",
+" exit",
+"ipv6 access-list OPS6",
+" deny tcp 2001:DB8:ACAD:11::/64 host 2001:DB8:ACAD:10::2 eq 21",
+" permit ipv6 any any",
+" exit",
+"interface GigabitEthernet0/1",
+" ipv6 traffic-filter OPS6 in",
+" exit",
+"end",
+"copy running-config startup-config",
+"! ===== R-CLARK =====",
+"enable",
+"configure terminal",
+"ipv6 access-list SSH-IT6",
+" permit ipv6 host 2001:DB8:ACAD:12::98 any",
+" permit ipv6 host 2001:DB8:ACAD:21::158 any",
+" permit ipv6 host 2001:DB8:ACAD:31::190 any",
+" exit",
+"line vty 0 15",
+" ipv6 access-class SSH-IT6 in",
+" exit",
+"ipv6 access-list AGENTS6",
+" deny ipv6 2001:DB8:ACAD:20::/64 2001:DB8:ACAD:21::/64",
+" deny tcp 2001:DB8:ACAD:20::/64 host 2001:DB8:ACAD:10::2 eq 21",
+" permit ipv6 any any",
+" exit",
+"interface GigabitEthernet0/0",
+" ipv6 traffic-filter AGENTS6 in",
+" exit",
+"end",
+"copy running-config startup-config",
+"! ===== R-DAVAO =====",
+"enable",
+"configure terminal",
+"ipv6 access-list SSH-IT6",
+" permit ipv6 host 2001:DB8:ACAD:12::98 any",
+" permit ipv6 host 2001:DB8:ACAD:21::158 any",
+" permit ipv6 host 2001:DB8:ACAD:31::190 any",
+" exit",
+"line vty 0 15",
+" ipv6 access-class SSH-IT6 in",
+" exit",
+"ipv6 access-list AGENTS6",
+" deny ipv6 2001:DB8:ACAD:30::/64 2001:DB8:ACAD:31::/64",
+" deny tcp 2001:DB8:ACAD:30::/64 host 2001:DB8:ACAD:10::2 eq 21",
+" permit ipv6 any any",
+" exit",
+"interface GigabitEthernet0/0",
+" ipv6 traffic-filter AGENTS6 in",
+" exit",
+"end",
+"copy running-config startup-config",
+"! ===== ISP-CEBU =====",
+"enable",
+"configure terminal",
+"ipv6 access-list SSH-IT6",
+" permit ipv6 host 2001:DB8:ACAD:12::98 any",
+" permit ipv6 host 2001:DB8:ACAD:21::158 any",
+" permit ipv6 host 2001:DB8:ACAD:31::190 any",
+" exit",
+"line vty 0 15",
+" ipv6 access-class SSH-IT6 in",
+" exit",
+"end",
+"copy running-config startup-config"
+]
+},
+{
+"t": "p",
+"text": "Show-command output captured from tulay_network.pkt (text, Nov 25, 2026):"
+},
+{
+"t": "code",
+"lines": [
+"R-CEBU#show running-config | section line vty",
+"line vty 0 4",
+" access-class 10 in",
+" ipv6 access-class SSH-IT6 in",
+" password 7 <redacted>",
+" login local",
+" transport input ssh",
+"line vty 5 15",
+" access-class 10 in",
+" ipv6 access-class SSH-IT6 in",
+" password 7 <redacted>",
+" login local",
+" transport input ssh",
+"",
+"R-CEBU#show access-lists",
+"Standard IP access list 10",
+"    10 permit host 192.168.50.98",
+"    20 permit host 192.168.50.158",
+"    30 permit host 192.168.50.190",
+"Extended IP access list 101",
+"    10 permit ip host 192.168.50.66 host 192.168.50.3",
+"    20 permit ip host 192.168.50.67 host 192.168.50.3",
+"    30 deny ip 192.168.50.64 0.0.0.31 host 192.168.50.3",
+"    40 deny tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq ftp",
+"    50 permit tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq www",
+"    60 permit udp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq domain",
+"    70 permit ip any any (45 match(es))",
+"Extended IP access list 102",
+"    10 permit ip host 192.168.50.98 host 192.168.50.3",
+"    20 deny ip 192.168.50.96 0.0.0.31 host 192.168.50.3",
+"    30 permit ip any any (47 match(es))",
+"Extended IP access list 103",
+"    10 deny ip any host 192.168.50.3",
+"    20 permit ip any any (7 match(es))",
+"IPv6 access list SSH-IT6",
+"    permit ipv6 host 2001:DB8:ACAD:12::98 any",
+"    permit ipv6 host 2001:DB8:ACAD:21::158 any",
+"    permit ipv6 host 2001:DB8:ACAD:31::190 any",
+"IPv6 access list OPS6",
+"    deny tcp 2001:DB8:ACAD:11::/64 host 2001:DB8:ACAD:10::2 eq ftp",
+"    permit ipv6 any any (451 match(es))"
+]
+},
+{
+"t": "code",
+"lines": [
+"ISP-CEBU#show ip route",
+"Gateway of last resort is 0.0.0.0 to network 0.0.0.0",
+"",
+"     192.168.50.0/24 is variably subnetted, 11 subnets, 4 masks",
+"S       192.168.50.0/25 [1/0] via 192.168.50.194",
+"R       192.168.50.128/28 [120/1] via 192.168.50.198, 00:00:07, Serial0/0/1",
+"R       192.168.50.144/28 [120/1] via 192.168.50.198, 00:00:07, Serial0/0/1",
+"D       192.168.50.160/28 [90/2170112] via 192.168.50.202, 00:27:01, Serial0/1/0",
+"D       192.168.50.176/28 [90/2170112] via 192.168.50.202, 00:27:01, Serial0/1/0",
+"C       192.168.50.192/30 is directly connected, Serial0/0/0",
+"L       192.168.50.193/32 is directly connected, Serial0/0/0",
+"C       192.168.50.196/30 is directly connected, Serial0/0/1",
+"L       192.168.50.197/32 is directly connected, Serial0/0/1",
+"C       192.168.50.200/30 is directly connected, Serial0/1/0",
+"L       192.168.50.201/32 is directly connected, Serial0/1/0",
+"     203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks",
+"C       203.0.113.0/24 is directly connected, Loopback0",
+"L       203.0.113.1/32 is directly connected, Loopback0",
+"S*   0.0.0.0/0 is directly connected, Loopback0",
+"",
+"ISP-CEBU#show ipv6 route",
+"IPv6 Routing Table - 15 entries",
+"S   ::/0 [1/0]",
+"     via Loopback0, directly connected",
+"C   2001:DB8:ACAD:1::/64 [0/0]",
+"     via Serial0/0/0, directly connected",
+"L   2001:DB8:ACAD:1::1/128 [0/0]",
+"     via Serial0/0/0, receive",
+"C   2001:DB8:ACAD:2::/64 [0/0]",
+"     via Serial0/0/1, directly connected",
+"L   2001:DB8:ACAD:2::1/128 [0/0]",
+"     via Serial0/0/1, receive",
+"C   2001:DB8:ACAD:3::/64 [0/0]",
+"     via Serial0/1/0, directly connected",
+"L   2001:DB8:ACAD:3::1/128 [0/0]",
+"     via Serial0/1/0, receive",
+"S   2001:DB8:ACAD:10::/62 [1/0]",
+"     via 2001:DB8:ACAD:1::2",
+"R   2001:DB8:ACAD:20::/64 [120/2]",
+"     via FE80::2, Serial0/0/1",
+"R   2001:DB8:ACAD:21::/64 [120/2]",
+"     via FE80::2, Serial0/0/1",
+"D   2001:DB8:ACAD:30::/64 [90/2170112]",
+"     via FE80::2, Serial0/1/0",
+"D   2001:DB8:ACAD:31::/64 [90/2170112]",
+"     via FE80::2, Serial0/1/0",
+"C   2001:DB8:FFFF::/64 [0/0]",
+"     via Loopback0, directly connected",
+"L   2001:DB8:FFFF::1/128 [0/0]",
+"     via Loopback0, receive",
+"L   FF00::/8 [0/0]",
+"     via Null0, receive"
+]
+},
+{
+"t": "code",
+"lines": [
+"R-CLARK#show ip route",
+"Gateway of last resort is 192.168.50.197 to network 0.0.0.0",
+"",
+"     192.168.50.0/24 is variably subnetted, 11 subnets, 4 masks",
+"R       192.168.50.0/25 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0",
+"C       192.168.50.128/28 is directly connected, GigabitEthernet0/0",
+"L       192.168.50.129/32 is directly connected, GigabitEthernet0/0",
+"C       192.168.50.144/28 is directly connected, GigabitEthernet0/1",
+"L       192.168.50.145/32 is directly connected, GigabitEthernet0/1",
+"R       192.168.50.160/28 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0",
+"R       192.168.50.176/28 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0",
+"R       192.168.50.192/30 [120/1] via 192.168.50.197, 00:00:07, Serial0/0/0",
+"C       192.168.50.196/30 is directly connected, Serial0/0/0",
+"L       192.168.50.198/32 is directly connected, Serial0/0/0",
+"R       192.168.50.200/30 [120/1] via 192.168.50.197, 00:00:07, Serial0/0/0",
+"R    203.0.113.0/24 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0",
+"R*   0.0.0.0/0 [120/1] via 192.168.50.197, 00:00:07, Serial0/0/0",
+"",
+"R-CLARK#show ipv6 dhcp pool",
+"DHCPv6 pool: CLARK-AGENTS6",
+"  Address allocation prefix: 2001:DB8:ACAD:20::/64 valid 172800 preferred 86400 (220 in use, 0 conflicts)",
+"  DNS server: 2001:DB8:ACAD:10::2",
+"  Domain name: tulay.ph",
+"  Active clients: 10",
+"DHCPv6 pool: CLARK-STAFF6",
+"  Address allocation prefix: 2001:DB8:ACAD:21::/64 valid 172800 preferred 86400 (88 in use, 0 conflicts)",
+"  DNS server: 2001:DB8:ACAD:10::2",
+"  Domain name: tulay.ph",
+"  Active clients: 4"
+]
+},
+{
+"t": "placeholder",
+"text": "[SCREENSHOT TO INSERT: a Simulation-mode event showing the ACL drop of T-13 (AGENT-PC1 → SRV-2), and a ping table from one branch PC]"
+},
+{
+"t": "h2",
+"text": "Appendix G: Group Task Assignments and Contribution Record"
+},
+{
+"t": "p",
+"text": "Table 42 records each member's completed work for Group 1."
+},
+{
+"t": "table",
+"caption": "Contribution record",
+"cols": [
+"Member",
+"Task",
+"Work completed"
+],
+"rows": [
+[
+"Marianito Roble",
+"Network, IPv6, simulation, documentation",
+"VLSM and IPv6 plans; static, RIPv2, EIGRP, floating routes and redistribution; DHCP/DHCPv6; ACLs; 4 .pkt files; tests T-01 to T-25; report assembly"
+],
+[
+"Marchen Viterbo",
+"Research, floor plans",
+"Requirements and BPO profile; Sheets A-1, A-2; room program; Chapters 1–2 and references"
+],
+[
+"Andre Merkel Sepe",
+"Furniture, electrical",
+"Sheets A-3, E-1, E-2; schedule of loads, panel and feeder sizing; furniture and electrical costs"
+],
+[
+"Armanpreet Talwar",
+"Lighting, budget",
+"Sheet L-1; lumen-method check of 24 rooms; lighting cost; consolidated budget and price sources"
+],
+[
+"Francis RJ Velasco",
+"Structured cabling, physical workspace",
+"Sheets C-1, C-2; MDF/IDF/cabinet layout, drop and backbone schedules; 3-tier HQ with patch panels in Packet Tracer; physical workspace placement"
+]
+],
+"widths": [
+2000,
+2600,
+4400
+],
+"right": [],
+"bold_last": false,
+"font": 9
+}
+]

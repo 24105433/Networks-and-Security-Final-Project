@@ -1,0 +1,52 @@
+ISP-CEBU#show ip route
+Gateway of last resort is 0.0.0.0 to network 0.0.0.0
+
+     192.168.50.0/24 is variably subnetted, 11 subnets, 4 masks
+S       192.168.50.0/25 [1/0] via 192.168.50.194
+R       192.168.50.128/28 [120/1] via 192.168.50.198, 00:00:07, Serial0/0/1
+R       192.168.50.144/28 [120/1] via 192.168.50.198, 00:00:07, Serial0/0/1
+D       192.168.50.160/28 [90/2170112] via 192.168.50.202, 00:27:01, Serial0/1/0
+D       192.168.50.176/28 [90/2170112] via 192.168.50.202, 00:27:01, Serial0/1/0
+C       192.168.50.192/30 is directly connected, Serial0/0/0
+L       192.168.50.193/32 is directly connected, Serial0/0/0
+C       192.168.50.196/30 is directly connected, Serial0/0/1
+L       192.168.50.197/32 is directly connected, Serial0/0/1
+C       192.168.50.200/30 is directly connected, Serial0/1/0
+L       192.168.50.201/32 is directly connected, Serial0/1/0
+     203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
+C       203.0.113.0/24 is directly connected, Loopback0
+L       203.0.113.1/32 is directly connected, Loopback0
+S*   0.0.0.0/0 is directly connected, Loopback0
+
+ISP-CEBU#show ipv6 route
+IPv6 Routing Table - 15 entries
+S   ::/0 [1/0]
+     via Loopback0, directly connected
+C   2001:DB8:ACAD:1::/64 [0/0]
+     via Serial0/0/0, directly connected
+L   2001:DB8:ACAD:1::1/128 [0/0]
+     via Serial0/0/0, receive
+C   2001:DB8:ACAD:2::/64 [0/0]
+     via Serial0/0/1, directly connected
+L   2001:DB8:ACAD:2::1/128 [0/0]
+     via Serial0/0/1, receive
+C   2001:DB8:ACAD:3::/64 [0/0]
+     via Serial0/1/0, directly connected
+L   2001:DB8:ACAD:3::1/128 [0/0]
+     via Serial0/1/0, receive
+S   2001:DB8:ACAD:10::/62 [1/0]
+     via 2001:DB8:ACAD:1::2
+R   2001:DB8:ACAD:20::/64 [120/2]
+     via FE80::2, Serial0/0/1
+R   2001:DB8:ACAD:21::/64 [120/2]
+     via FE80::2, Serial0/0/1
+D   2001:DB8:ACAD:30::/64 [90/2170112]
+     via FE80::2, Serial0/1/0
+D   2001:DB8:ACAD:31::/64 [90/2170112]
+     via FE80::2, Serial0/1/0
+C   2001:DB8:FFFF::/64 [0/0]
+     via Loopback0, directly connected
+L   2001:DB8:FFFF::1/128 [0/0]
+     via Loopback0, receive
+L   FF00::/8 [0/0]
+     via Null0, receive

@@ -1,0 +1,22 @@
+item,unit,qty
+"Duplex convenience outlet, 15 A, with plate",pc,49
+Floor box with duplex outlet (desk/table),pc,22
+Extra duplex receptacle in shared floor box,pc,5
+GFCI duplex outlet (pantry counter),pc,3
+"Dedicated outlet, 20 A (copier, UPS, fridge, microwave)",pc,4
+Special purpose outlet / disconnect for AC,set,19
+"Future pod floor box, roughed-in",pc,5
+"Circuit breaker 15AT, 2P, bolt-on",pc,10
+"Circuit breaker 20AT, 2P, bolt-on",pc,32
+"Circuit breaker 30AT, 2P, bolt-on",pc,6
+"Main distribution panel MDP, 230 V 3φ, main 3P 200AT + 3 feeder breakers (3P 30/60/100AT)",set,1
+"Panelboard LP, 230 V 3φ, main 3P 30AT, 20-pole branch",set,1
+"Panelboard PP, 230 V 3φ, main 3P 60AT, 36-pole branch",set,1
+"Panelboard ACP, 230 V 3φ, main 3P 100AT, 40-pole branch",set,1
+THHN Cu wire 3.5 mm² (power branch circuits),m,3841
+THHN Cu wire 5.5 mm² (power branch circuits),m,251
+PVC conduit 20 mm with fittings (power branch),m,1240
+"Feeder MDP→LP: 3-5.5 + 1-5.5G mm² THHN, 20 mm IMC",m,6
+"Feeder MDP→PP: 3-14 + 1-5.5G mm² THHN, 32 mm IMC",m,6
+"Feeder MDP→ACP: 3-30 + 1-8.0G mm² THHN, 40 mm IMC",m,6
+Service feeder riser→MDP: 3-80 + 1-14G mm² THHN,m,10

@@ -1,0 +1,374 @@
+===============================================================================
+ 1 - INITIAL CONFIG                          CLI GUIDE  (Cisco 2901 / 2911)
+===============================================================================
+ Files in this guide
+   1 - Initial Config.txt            <- you are here
+   2 - Interfaces and DHCP.txt
+   3 - Routing and Redistribution.txt
+   4 - ACLs.txt
+
+ In this file
+   A. Exam order (all four files)
+   B. Example network (used in every file)
+   C. Connect with PuTTY
+   D. Reset a used router
+   E. Modes and prompts
+   F. Short forms (type less)
+   G. Initial config - template
+   H. What each line does
+   I. Remote access - SSH / Telnet / both
+   J. Save
+   K. Worked example - all four routers
+   L. Check it works
+   M. Extra hardening (only if the task asks)
+   N. Errors you may see
+
+ How to read this guide
+   <ANGLE BRACKETS> = put your own value there, without the brackets.
+   Lines starting with ! are comments. The router ignores them if pasted.
+   Indented lines (one space) belong to the line above them (interface,
+   line, router or pool mode). The space is optional when you type.
+
+
+===============================================================================
+ A. EXAM ORDER (ALL FOUR FILES)
+===============================================================================
+  1. Cable everything. Write down which router port goes to what.
+  2. Reset every router (section D).
+  3. Initial config on every router ................ this file
+  4. Interfaces, then DHCP ......................... file 2
+       check: show ip interface brief  -> every used port up / up
+  5. Routing (and redistribution) .................. file 3
+       check: show ip route, ping every LAN gateway from every router
+  6. PCs: DHCP (or the static values from your subnet table)
+       check: ipconfig, ping other LANs, ping the "Internet" (8.8.8.8)
+  7. Save every router (section J).
+  8. ACLs LAST, only after every ping works ......... file 4
+       then test them and save again.
+
+  If something stops working after step 8, it is the ACL, not the routing.
+
+
+===============================================================================
+ B. EXAMPLE NETWORK (USED IN EVERY FILE)
+===============================================================================
+ Base block 192.168.10.0/24 (VLSM) + IPv6 2001:db8:acad::/48.
+
+                  [ ISP ]  2901   Lo0 = 8.8.8.8 (the "Internet")
+                    | s0/0/0 (DCE, sets the clock)
+                    |   209.165.200.224/30
+                    | s0/0/0
+   MAIN-LAN ---- [ MAIN ]  2911  (border router)
+   g0/0             |  g0/1          \  g0/2
+   192.168.10.0/26  |                 \
+             192.168.10.128/30     192.168.10.132/30
+                    |  g0/0            \  g0/0
+             [ FIRSTFLOOR ] 2901     [ SECONDFLOOR ] 2901
+                    |  g0/1              |  g0/1
+             FF-LAN 192.168.10.64/27  SF-LAN 192.168.10.96/27
+
+   Router       Routing                  Link-local (every port)
+   ISP          static                   fe80::4
+   MAIN         static + RIP + EIGRP     fe80::1
+   FIRSTFLOOR   RIPv2                    fe80::2
+   SECONDFLOOR  EIGRP 100                fe80::3
+
+   Full addressing table: file 2, section A.
+
+
+===============================================================================
+ C. CONNECT WITH PUTTY
+===============================================================================
+  Cable     Blue console (rollover) cable: router CONSOLE port -> PC
+            (USB-to-serial adapter if the PC has no COM port)
+  COM port  Device Manager > Ports (COM & LPT) > e.g. COM3
+  PuTTY     Connection type: Serial   Serial line: COM3   Speed: 9600
+            Open, then press Enter
+  Paste     Right-click inside PuTTY (or Shift+Insert)
+            Paste a few lines at a time. Long pastes at 9600 baud can
+            lose characters. Scroll up and look for "% Invalid input".
+  Stop      Ctrl+Shift+6 stops a ping, a traceroute, or "Translating..."
+  Nothing?  Press Enter. Check the COM number, speed 9600, and that the
+            cable is in CONSOLE (not AUX).
+
+
+===============================================================================
+ D. RESET A USED ROUTER  (lab routers keep the last group's config)
+===============================================================================
+  You type                Router asks                           Answer
+  ----------------------  ------------------------------------  -------------
+  enable                  Password:  (only if one is set)       old password
+  erase startup-config    Continue? [confirm]                   Enter
+  reload                  System configuration has been
+                          modified. Save? [yes/no]:             no
+                          Proceed with reload? [confirm]        Enter
+  (wait 1-3 minutes)      Would you like to enter the initial
+                          configuration dialog? [yes/no]:       no
+                          Would you like to terminate
+                          autoinstall? [yes]:                   Enter
+                          Press RETURN to get started!          Enter
+
+  Check: show running-config -> no hostname, no IP addresses.
+
+ Old enable password unknown? Password recovery (2901 / 2911):
+  1. Power off/on. Within 60 s send a Break:
+     PuTTY title bar right-click > Special Command > Break
+     You get:  rommon 1 >
+  2. confreg 0x2142        then   reset
+  3. Setup dialog -> no.   enable   (no password asked now)
+  4. configure terminal
+     config-register 0x2102
+     end
+  5. erase startup-config  (Enter)   reload  (no, then Enter)
+
+
+===============================================================================
+ E. MODES AND PROMPTS
+===============================================================================
+  Prompt                       Mode               Get there with
+  ---------------------------  -----------------  ---------------------------
+  Router>                      user EXEC          (start)
+  Router#                      privileged EXEC    enable
+  Router(config)#              global config      configure terminal
+  Router(config-if)#           one interface      interface g0/0
+  Router(config-line)#         console / VTY      line console 0 / line vty 0 15
+  Router(config-router)#       routing protocol   router rip / eigrp 100 / ospf 1
+  Router(dhcp-config)#         DHCP pool          ip dhcp pool NAME
+
+  exit          one level up
+  end / Ctrl+Z  straight back to Router#
+  do <cmd>      run a show/ping/copy from any config mode
+                example:  do show ip interface brief
+
+
+===============================================================================
+ F. SHORT FORMS (TYPE LESS)
+===============================================================================
+  Full command                          Short
+  ------------------------------------  ----------------------
+  enable                                en
+  configure terminal                    conf t
+  interface GigabitEthernet0/0          int g0/0
+  interface Serial0/0/0                 int s0/0/0
+  ip address ...                        ip add ...
+  no shutdown                           no shut
+  show ip interface brief               sh ip int br
+  show running-config                   sh run
+  copy running-config startup-config    copy run start   (or: wr)
+  ?                                     list what you can type here
+  Tab                                   finish the word you started
+  Up arrow                              repeat the last command
+
+
+===============================================================================
+ G. INITIAL CONFIG - TEMPLATE
+===============================================================================
+enable
+configure terminal
+hostname <HOSTNAME>
+no ip domain-lookup
+banner motd #<BANNER TEXT>#
+enable secret <ENABLE-PASSWORD>
+service password-encryption
+ipv6 unicast-routing
+!
+line console 0
+ password <CONSOLE-PASSWORD>
+ login
+ logging synchronous
+ exit
+!
+! --- remote access: add ONE of I1 / I2 / I3 (section I) here ---
+!
+end
+copy running-config startup-config
+                                  (Destination filename [startup-config]?
+                                   -> press Enter)
+
+
+===============================================================================
+ H. WHAT EACH LINE DOES
+===============================================================================
+  hostname MAIN                 Names the router. Prompt becomes MAIN#.
+                                No spaces (use - or _).
+  no ip domain-lookup           A typo is not treated as a hostname to
+                                look up (no 30-second "Translating..." wait).
+  banner motd #...#             Message shown before login. # marks the
+                                start and the end; don't use # inside.
+  enable secret cisco           Password for "enable". Stored encrypted.
+                                (Do NOT use "enable password": it is weak.)
+  service password-encryption   Hides the console/VTY passwords in
+                                show running-config (type 7).
+  ipv6 unicast-routing          Lets the router route IPv6 and send
+                                Router Advertisements (needed for SLAAC).
+                                Only if the task uses IPv6.
+  line console 0                The console port (PuTTY cable).
+   password cisco               Console password.
+   login                        Ask for that password.
+   logging synchronous          Router messages don't break what you type.
+
+
+===============================================================================
+ I. REMOTE ACCESS - SSH / TELNET / BOTH  (pick one)
+===============================================================================
+ I1. SSH only (most common)
+--------------------------------------------------------------------------
+ip domain-name <DOMAIN>
+username <USER> secret <PASSWORD>
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ exit
+
+  ip domain-name lab.local      Needed BEFORE the keys (keys are named
+                                hostname.domain).
+  username admin secret cisco   The login used by "login local".
+  crypto key generate rsa       Makes the SSH keys. Takes a few seconds.
+    modulus 1024                1024 or more is needed for SSH version 2.
+                                Wait for "[OK]" before typing more.
+  ip ssh version 2              Use the secure version of SSH.
+  line vty 0 15                 The 16 remote-login lines (0-15). On real
+                                2901/2911 they exist as 0-4 and 5-15;
+                                "0 15" sets all of them at once. If the
+                                task says "vty 0 4", use that.
+   login local                  Log in with username + secret.
+   transport input ssh          Accept SSH only.
+
+ I2. Telnet only (line password)
+--------------------------------------------------------------------------
+line vty 0 15
+ password <VTY-PASSWORD>
+ login
+ transport input telnet
+ exit
+
+ I3. SSH and Telnet
+--------------------------------------------------------------------------
+ip domain-name <DOMAIN>
+username <USER> secret <PASSWORD>
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input all
+ exit
+  (Telnet then also uses the username + secret.)
+
+ No remote access at all:   line vty 0 15 / transport input none
+
+ Test from a PC (Command Prompt):
+   ssh -l admin 192.168.10.1      (or: ssh admin@192.168.10.1)
+   telnet 192.168.10.1            (Windows: needs the Telnet Client
+                                   feature, or use PuTTY > Telnet)
+
+
+===============================================================================
+ J. SAVE
+===============================================================================
+  copy running-config startup-config
+     Destination filename [startup-config]?   -> press Enter
+     [OK]                                     -> saved
+  or:  write memory   (short: wr)  - same thing, no question asked
+
+  When you PASTE a block, make the save the LAST line and press Enter
+  yourself: otherwise the next pasted line answers the filename question.
+  Save again after every big step (interfaces, routing, ACLs).
+
+
+===============================================================================
+ K. WORKED EXAMPLE - ALL FOUR ROUTERS
+===============================================================================
+ Task said: hostname per router, no domain lookup, banner, enable secret
+ class, console password cisco, SSH and Telnet with admin/cisco, domain
+ lab.local, IPv6 routing on.
+
+! ===== MAIN =====
+enable
+conf t
+hostname MAIN
+no ip domain-lookup
+banner motd #Warning. Unauthorized access is not allowed. Violators will be punished#
+enable secret class
+service password-encryption
+ipv6 unicast-routing
+ip domain-name lab.local
+username admin secret cisco
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line console 0
+ password cisco
+ login
+ logging synchronous
+ exit
+line vty 0 15
+ login local
+ transport input all
+ exit
+end
+copy running-config startup-config
+
+! ===== ISP / FIRSTFLOOR / SECONDFLOOR =====
+! Exactly the same block. Only the hostname line changes:
+!   hostname ISP
+!   hostname FIRSTFLOOR
+!   hostname SECONDFLOOR
+! Tip: if the hostname changes AFTER the keys were made, run
+!   crypto key generate rsa modulus 1024   again (answer yes).
+
+
+===============================================================================
+ L. CHECK IT WORKS
+===============================================================================
+  show running-config               everything you typed (passwords hidden)
+  show running-config | section line    console + VTY settings
+  show ip ssh                       "SSH Enabled - version 2.0"
+  show users                        who is logged in
+  From a PC, after interfaces + routing:
+    ssh -l admin <router IP>        -> asks for the password
+    telnet <router IP>              -> asks for the password (I2 / I3)
+  Log out and back in on the console -> asks for the console password.
+
+
+===============================================================================
+ M. EXTRA HARDENING  (only if the task asks)
+===============================================================================
+security passwords min-length 8
+login block-for 120 attempts 3 within 60
+line console 0
+ exec-timeout 5 0
+ exit
+line vty 0 15
+ exec-timeout 5 0
+ exit
+
+  min-length 8                  Passwords typed after this must be 8+.
+  login block-for 120 ...       3 wrong logins in 60 s = no logins for 120 s.
+  exec-timeout 5 0              Log out after 5 min 0 s of no typing.
+
+
+===============================================================================
+ N. ERRORS YOU MAY SEE
+===============================================================================
+  % Invalid input detected at '^' marker.
+      Typo, or wrong mode. Look at the prompt (Router> / # / (config)#).
+  % Incomplete command.
+      Something is missing at the end of the line.
+  % Ambiguous command: "s"
+      Too few letters. Type more of the word.
+  Translating "xyz"...domain server (255.255.255.255)
+      A typo was taken as a hostname. Ctrl+Shift+6, then
+      no ip domain-lookup.
+  % Please define a domain-name first.
+      Type ip domain-name lab.local, then crypto key generate rsa again.
+  % You already have RSA keys defined ... Do you really want to replace
+  them? [yes/no]:
+      Type yes. (If you pasted, the next line may have answered it: check.)
+  % Login invalid
+      Wrong username or secret (case-sensitive).
+  % Connection refused by remote host
+      VTY does not accept that protocol (transport input), or an ACL
+      blocks you (file 4).
+  Password required, but none set  (Telnet)
+      line vty 0 15 / password cisco / login   (or login local + username)

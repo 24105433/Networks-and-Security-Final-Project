@@ -1,0 +1,480 @@
+===============================================================================
+ 3 - ROUTING AND REDISTRIBUTION              CLI GUIDE  (Cisco 2901 / 2911)
+===============================================================================
+ In this file
+   A. Which protocol, and the numbers to know
+   B. Reading "show ip route"
+   C. Static routes
+   D. RIPv2
+   E. EIGRP
+   F. OSPF (single area)
+   G. Redistribution (border router)
+   H. Worked example - all four routers
+   I. All-static version (if the task says "static only")
+   J. IPv6 routing
+   K. Check it works
+   L. Problems and fixes
+
+ Do this after the interfaces are up/up (file 2). <ANGLE BRACKETS> = your
+ value. Example network and addresses: file 1 section B, file 2 section A.
+
+
+===============================================================================
+ A. WHICH PROTOCOL, AND THE NUMBERS TO KNOW
+===============================================================================
+ Protocol  Type              Metric                 AD   You configure
+ --------  ----------------  ---------------------  ---  ----------------------
+ Connected -                 -                      0    (automatic)
+ Static    typed by hand     -                      1    ip route ...
+ EIGRP     adv. distance vec bandwidth + delay      90   router eigrp <AS>
+ OSPF      link state        cost (bandwidth)       110  router ospf <PID>
+ RIPv2     distance vector   hop count (max 15)     120  router rip
+ EIGRP ext route redistributed INTO EIGRP           170
+
+ AD (administrative distance) = how much the router trusts a source.
+ LOWER wins when two sources know the same network.
+
+ Two routers only exchange routes if they run the SAME protocol on the
+ link between them (same EIGRP AS number / same OSPF area / both RIPv2).
+ A router that runs two protocols must REDISTRIBUTE (section G).
+
+
+===============================================================================
+ B. READING "SHOW IP ROUTE"
+===============================================================================
+  C     connected network (a port of this router)
+  L     local: this router's own IP on that port (/32)
+  S     static route        S*  static default route
+  R     RIP                 R*  default route learned by RIP
+  D     EIGRP               D EX  EIGRP route redistributed from elsewhere
+  O     OSPF                O E2  OSPF route redistributed from elsewhere
+  [120/2]  = [AD/metric]
+  via 192.168.10.129  = next hop    "Gateway of last resort" = default route
+
+  Rule: every router needs a route to every LAN, or a default route
+  pointing toward it. Check each router, not just one.
+
+
+===============================================================================
+ C. STATIC ROUTES
+===============================================================================
+ Template
+ip route <DEST NETWORK> <DEST MASK> <NEXT-HOP IP>
+ip route <DEST NETWORK> <DEST MASK> <EXIT INTERFACE>
+
+  ip route 192.168.10.64 255.255.255.224 192.168.10.130
+        "to reach 192.168.10.64/27, send to 192.168.10.130"
+        destination = network ID + MASK (not wildcard)
+        next hop    = the NEIGHBOR's IP on the shared link
+                      (not your own IP, not the far LAN's gateway)
+
+ Default route (one way out / to the Internet)
+ip route 0.0.0.0 0.0.0.0 <NEXT-HOP IP>
+
+ Summary route (one line covers all subnets of a block)
+ip route 192.168.10.0 255.255.255.0 209.165.200.226
+        used on the ISP: everything inside 192.168.10.0/24 is behind MAIN
+
+ Floating (backup) static route: add an AD higher than the main route
+ip route 0.0.0.0 0.0.0.0 <BACKUP NEXT HOP> 5
+        used only when the main route (AD 1) disappears
+
+ IPv6 static
+ipv6 route <PREFIX>/<LEN> <NEXT-HOP IPV6>
+ipv6 route ::/0 <NEXT-HOP IPV6>                  (IPv6 default route)
+ipv6 route ::/0 s0/0/0 fe80::4                   (link-local next hop
+                                                 needs the exit interface)
+
+ Remove one:  no ip route 192.168.10.64 255.255.255.224 192.168.10.130
+
+
+===============================================================================
+ D. RIPV2
+===============================================================================
+ Template
+router rip
+ version 2
+ no auto-summary
+ network <CLASSFUL NETWORK>
+ passive-interface <LAN PORT>
+ exit
+
+  version 2               RIPv1 doesn't carry masks, so VLSM breaks. Always 2.
+  no auto-summary         don't shrink subnets back to /8 /16 /24.
+  network 192.168.10.0    CLASSFUL network only, no mask:
+                            10.x.x.x   -> network 10.0.0.0
+                            172.16.x.x -> network 172.16.0.0
+                            192.168.10.x -> network 192.168.10.0
+                          One line covers every port in that class.
+  passive-interface g0/1  no RIP updates out of that port (LAN with PCs),
+                          but its network is still advertised.
+
+ Trap: "network 192.168.10.0" turns RIP on for EVERY 192.168.10.x port,
+ including a link that runs EIGRP or OSPF. Make those ports passive too.
+
+ Send a default route to the other RIP routers:
+ default-information originate      (under router rip; this router needs
+                                     its own default route, e.g. static)
+
+
+===============================================================================
+ E. EIGRP
+===============================================================================
+ Template
+router eigrp <AS NUMBER>
+ eigrp router-id <X.X.X.X>          ! optional
+ no auto-summary
+ network <NETWORK> <WILDCARD>
+ passive-interface <LAN PORT>
+ exit
+
+  router eigrp 100          100 = AS number. MUST be the same on neighbors.
+  network 192.168.10.96 0.0.0.31
+                            exact subnet + WILDCARD (not mask):
+                              /26 -> 0.0.0.63    /27 -> 0.0.0.31
+                              /28 -> 0.0.0.15    /30 -> 0.0.0.3
+                              wildcard = 255.255.255.255 - mask
+                            one line per connected network that EIGRP
+                            should use (LAN + links to EIGRP neighbors)
+  no auto-summary           keep subnets as they are
+  passive-interface g0/1    no EIGRP hellos to the PCs' LAN
+  eigrp router-id 3.3.3.3   optional ID (must be different per router)
+
+ Neighbor up message:  %DUAL-5-NBRCHANGE: EIGRP-IPv4 100: Neighbor ... is up
+
+
+===============================================================================
+ F. OSPF (SINGLE AREA)
+===============================================================================
+ Template
+router ospf <PROCESS ID>
+ router-id <X.X.X.X>
+ network <NETWORK> <WILDCARD> area 0
+ passive-interface <LAN PORT>
+ exit
+
+  router ospf 1             process ID: local only, may differ per router
+  router-id 1.1.1.1         unique per router (1.1.1.1, 2.2.2.2, ...)
+  network 192.168.10.0 0.0.0.63 area 0
+                            subnet + wildcard + AREA. Neighbors must use
+                            the same area (area 0 in a single-area task).
+  default-information originate   send this router's default route
+
+ Neighbor up message:  %OSPF-5-ADJCHG: ... from LOADING to FULL
+ Changed the router-id after OSPF started?  clear ip ospf process  (yes)
+
+
+===============================================================================
+ G. REDISTRIBUTION (BORDER ROUTER)
+===============================================================================
+ A BORDER router runs two (or more) routing sources, e.g. RIP on one side
+ and EIGRP on the other, plus a static default to the ISP. Each protocol
+ only knows its own routes, so the border router copies (redistributes)
+ routes from one protocol into the other, BOTH ways.
+
+ Seed metrics (course module "Network Redistribution"):
+   INTO RIP     redistribute <source> metric 2
+   INTO OSPF    redistribute <source> subnets metric 20
+   INTO EIGRP   redistribute <source> metric 10000 100 255 1 1500
+                                         |     |   |  |  |
+                          bandwidth kbps-+     |   |  |  +- MTU
+                          delay (tens of us)---+   |  +---- load
+                                     reliability---+
+ <source> is written as:  static | connected | rip | eigrp 100 | ospf 1
+
+ Templates, typed on the BORDER router only:
+
+ RIP <-> EIGRP
+router rip
+ redistribute eigrp <AS> metric 2
+ redistribute static metric 2
+ default-information originate          ! sends the static default to RIP
+ exit
+router eigrp <AS>
+ redistribute rip metric 10000 100 255 1 1500
+ redistribute static metric 10000 100 255 1 1500   ! includes the default
+ exit
+
+ RIP <-> OSPF
+router rip
+ redistribute ospf <PID> metric 2
+ redistribute static metric 2
+ default-information originate
+ exit
+router ospf <PID>
+ redistribute rip subnets metric 20
+ redistribute static subnets metric 20
+ default-information originate          ! OSPF needs this for the default
+ exit
+
+ EIGRP <-> OSPF
+router eigrp <AS>
+ redistribute ospf <PID> metric 10000 100 255 1 1500
+ exit
+router ospf <PID>
+ redistribute eigrp <AS> subnets metric 20
+ exit
+
+ Notes
+  - "subnets" into OSPF = take the subnetted routes too (without it only
+    classful networks go in).
+  - A static DEFAULT route into RIP or OSPF needs
+    default-information originate. EIGRP takes it with redistribute static.
+  - Optional: redistribute connected metric ...  also advertises ports that
+    no protocol covers (e.g. the ISP link), so other routers can ping it.
+  - Redistribute at ONE border router. Two-way redistribution at two
+    points can make routing loops.
+
+
+===============================================================================
+ H. WORKED EXAMPLE - ALL FOUR ROUTERS
+===============================================================================
+ Task said: ISP and MAIN use static routes to each other. MAIN-FIRSTFLOOR
+ runs RIPv2. MAIN-SECONDFLOOR runs EIGRP 100. MAIN is the border router.
+ Every LAN must reach every LAN and the Internet (8.8.8.8).
+
+! ===== ISP =====
+enable
+conf t
+! one summary route: all of 192.168.10.0/24 is behind MAIN
+ip route 192.168.10.0 255.255.255.0 209.165.200.226
+ipv6 route 2001:db8:acad::/48 2001:db8:acad:6::2
+end
+copy running-config startup-config
+
+! ===== MAIN (border: static + RIP + EIGRP) =====
+enable
+conf t
+! default route to the Internet
+ip route 0.0.0.0 0.0.0.0 209.165.200.225
+!
+router rip
+ version 2
+ no auto-summary
+ network 192.168.10.0
+ ! MAIN-LAN has only PCs
+ passive-interface g0/0
+ ! g0/2 runs EIGRP, but "network 192.168.10.0" also matches it
+ passive-interface g0/2
+ redistribute eigrp 100 metric 2
+ redistribute static metric 2
+ default-information originate
+ exit
+!
+router eigrp 100
+ no auto-summary
+ network 192.168.10.0 0.0.0.63
+ network 192.168.10.132 0.0.0.3
+ passive-interface g0/0
+ redistribute rip metric 10000 100 255 1 1500
+ redistribute static metric 10000 100 255 1 1500
+ exit
+!
+! IPv6 (static, see section J)
+ipv6 route ::/0 2001:db8:acad:6::1
+ipv6 route 2001:db8:acad:2::/64 2001:db8:acad:4::2
+ipv6 route 2001:db8:acad:3::/64 2001:db8:acad:5::2
+end
+copy running-config startup-config
+
+! ===== FIRSTFLOOR (RIPv2) =====
+enable
+conf t
+router rip
+ version 2
+ no auto-summary
+ network 192.168.10.0
+ passive-interface g0/1
+ exit
+ipv6 route ::/0 2001:db8:acad:4::1
+end
+copy running-config startup-config
+
+! ===== SECONDFLOOR (EIGRP 100) =====
+enable
+conf t
+router eigrp 100
+ no auto-summary
+ network 192.168.10.96 0.0.0.31
+ network 192.168.10.132 0.0.0.3
+ passive-interface g0/1
+ exit
+ipv6 route ::/0 2001:db8:acad:5::1
+end
+copy running-config startup-config
+
+ WHAT YOU SHOULD SEE (show ip route)
+ FIRSTFLOOR
+   C    192.168.10.64/27  is directly connected, g0/1
+   C    192.168.10.128/30 is directly connected, g0/0
+   R    192.168.10.0/26   [120/1] via 192.168.10.129
+   R    192.168.10.96/27  [120/n] via 192.168.10.129  <- SF-LAN, came from EIGRP
+   R    192.168.10.132/30 [120/1] via 192.168.10.129
+   R*   0.0.0.0/0         [120/1] via 192.168.10.129  <- default-information
+ SECONDFLOOR
+   C    192.168.10.96/27  is directly connected, g0/1
+   C    192.168.10.132/30 is directly connected, g0/0
+   D    192.168.10.0/26   [90/...]  via 192.168.10.133
+   D EX 192.168.10.64/27  [170/...] via 192.168.10.133 <- FF-LAN, came from RIP
+   D EX 192.168.10.128/30 [170/...] via 192.168.10.133
+   D*EX 0.0.0.0/0         [170/...] via 192.168.10.133 <- static default
+ MAIN
+   S*   0.0.0.0/0 [1/0] via 209.165.200.225
+   R    192.168.10.64/27 [120/1] via 192.168.10.130
+   D    192.168.10.96/27 [90/...] via 192.168.10.134
+ ISP
+   S    192.168.10.0/24 [1/0] via 209.165.200.226
+
+ Ping test (from any PC or router):  every LAN gateway, then 8.8.8.8.
+   FF PC: ping 192.168.10.97 (SF gateway)   ping 8.8.8.8
+ Not reachable by design: the ISP link 209.165.200.224/30 from FF/SF (no
+ protocol carries it). Add "redistribute connected ..." on MAIN if needed.
+
+ OSPF instead of EIGRP on the SecondFloor side (if the task says OSPF):
+! SECONDFLOOR
+router ospf 1
+ router-id 3.3.3.3
+ network 192.168.10.96 0.0.0.31 area 0
+ network 192.168.10.132 0.0.0.3 area 0
+ passive-interface g0/1
+ exit
+! MAIN (replaces its router eigrp block)
+router ospf 1
+ router-id 1.1.1.1
+ network 192.168.10.0 0.0.0.63 area 0
+ network 192.168.10.132 0.0.0.3 area 0
+ passive-interface g0/0
+ redistribute rip subnets metric 20
+ redistribute static subnets metric 20
+ default-information originate
+ exit
+router rip
+ no redistribute eigrp 100
+ redistribute ospf 1 metric 2
+ exit
+
+
+===============================================================================
+ I. ALL-STATIC VERSION  (if the task says "static routing only")
+===============================================================================
+ Each router needs a route to every network it is NOT connected to.
+ A router with only one way out (stub) just needs a default route.
+
+! FIRSTFLOOR (stub)
+ip route 0.0.0.0 0.0.0.0 192.168.10.129
+! SECONDFLOOR (stub)
+ip route 0.0.0.0 0.0.0.0 192.168.10.133
+! MAIN
+ip route 192.168.10.64 255.255.255.224 192.168.10.130
+ip route 192.168.10.96 255.255.255.224 192.168.10.134
+ip route 0.0.0.0 0.0.0.0 209.165.200.225
+! ISP
+ip route 192.168.10.0 255.255.255.0 209.165.200.226
+
+ Without default routes you need one line per far network, e.g. on
+ FIRSTFLOOR: 192.168.10.0/26, 192.168.10.96/27, 192.168.10.132/30 and
+ 8.8.8.8/32, all via 192.168.10.129.
+
+
+===============================================================================
+ J. IPV6 ROUTING
+===============================================================================
+ Needs ipv6 unicast-routing (file 1).
+
+ J1. Static (simplest, used in the worked example)
+   Stub routers: ipv6 route ::/0 <MAIN's IPv6 on the shared link>
+   MAIN: one route per far LAN + ::/0 to the ISP. ISP: one /48 back.
+
+ J2. RIPng (follows the RIP side)
+ipv6 router rip <NAME>
+ exit
+interface <EACH PORT IN RIPNG>
+ ipv6 rip <NAME> enable
+ exit
+   Default route to RIPng neighbors (on the border router's RIPng port):
+   ipv6 rip <NAME> default-information originate
+
+ J3. EIGRP for IPv6 (follows the EIGRP side)
+ipv6 router eigrp <AS>
+ eigrp router-id <X.X.X.X>
+ no shutdown
+ passive-interface <LAN PORT>
+ exit
+interface <EACH PORT IN EIGRP>
+ ipv6 eigrp <AS>
+ exit
+
+ J4. OSPFv3 (follows the OSPF side)
+ipv6 router ospf <PID>
+ router-id <X.X.X.X>
+ passive-interface <LAN PORT>
+ exit
+interface <EACH PORT IN OSPF>
+ ipv6 ospf <PID> area 0
+ exit
+
+  IPv6 uses "enable on the port" instead of network lines.
+  router-id is required when the router has no IPv4 address; set it
+  anyway (1.1.1.1 / 2.2.2.2 / 3.3.3.3).
+
+ J5. IPv6 redistribution on the border router (same seed metrics, no
+     "subnets" in OSPFv3). IPv6 leaves the connected ports out, so add
+     redistribute connected too:
+ipv6 router rip <NAME>
+ redistribute eigrp <AS> metric 2
+ redistribute static metric 2
+ redistribute connected metric 2
+ exit
+ipv6 router eigrp <AS>
+ redistribute rip <NAME> metric 10000 100 255 1 1500
+ redistribute static metric 10000 100 255 1 1500
+ redistribute connected metric 10000 100 255 1 1500
+ exit
+
+
+===============================================================================
+ K. CHECK IT WORKS
+===============================================================================
+  show ip route                    full table (see section B for codes)
+  show ip route rip | eigrp | ospf | static     one source only
+  show ip protocols                which protocols run, networks, passive
+                                   ports, redistribution, neighbors
+  show ip rip database             RIP routes
+  show ip eigrp neighbors          EIGRP neighbors (must list each peer)
+  show ip eigrp topology           EIGRP routes and their metrics
+  show ip ospf neighbor            OSPF neighbors (state FULL)
+  show ip ospf interface brief     which ports run OSPF, area
+  show ipv6 route                  IPv6 table
+  show ipv6 protocols              IPv6 routing protocols
+  ping <IP>                        from the router
+  traceroute <IP>                  shows each hop; stops where routing ends
+  debug ip rip   ...  undebug all  watch RIP updates (stop with undebug all)
+  Stuck ping/traceroute: Ctrl+Shift+6
+
+
+===============================================================================
+ L. PROBLEMS AND FIXES
+===============================================================================
+  A LAN is missing from a router's table
+      - is the LAN's router advertising it? (network line / ipv6 ... enable)
+      - border router: is the other protocol redistributed into this one?
+  No EIGRP neighbor       same AS number both ends? network line covers the
+                          link? link not passive?
+  No OSPF neighbor        same area and same subnet/mask both ends? network
+                          line covers the link? link not passive? router IDs
+                          different?
+  RIP routes missing      version 2 on both? no auto-summary? classful
+                          network line? port not passive on the link?
+  Ping works one way only a router on the way back has no route (check
+                          each router's table, not just the first one).
+  PCs reach other LANs but not 8.8.8.8
+                          default route on MAIN? default sent to the others
+                          (default-information originate / redistribute
+                          static)? ISP has a route back (summary)?
+  Static route not used   next hop wrong (must be the neighbor's IP on the
+                          shared link) or that port is down.
+  % Invalid input after "network 192.168.10.0 0.0.0.31" in RIP
+                          RIP takes no wildcard: network 192.168.10.0
+  Remove a protocol       no router rip / no router eigrp 100 /
+                          no router ospf 1
+  Remove one line         router rip / no network 10.0.0.0

@@ -1,0 +1,485 @@
+===============================================================================
+ 2 - INTERFACES AND DHCP                     CLI GUIDE  (Cisco 2901 / 2911)
+===============================================================================
+ In this file
+   A. Example addressing table
+   B. Interface names
+   C. Ethernet port - template
+   D. Serial port (router to router)
+   E. IPv6 on a port
+   F. Loopback
+   G. Worked example - interfaces, all four routers
+   H. DHCPv4 on the router - template
+   I. DHCP relay (one router serves another router's LAN)
+   J. DHCPv6 - SLAAC / stateless / stateful
+   K. Worked example - DHCP
+   L. PC side (Windows)
+   M. Check it works
+   N. Problems and fixes
+
+ Do the interfaces first, check them, THEN add DHCP.
+ <ANGLE BRACKETS> = your value. ! = comment.
+
+
+===============================================================================
+ A. EXAMPLE ADDRESSING TABLE
+===============================================================================
+ VLSM from 192.168.10.0/24, biggest first:
+   MAIN-LAN 50 hosts -> /26   FF-LAN 25 -> /27   SF-LAN 25 -> /27
+   two router-to-router links -> /30 each.  ISP link = given by the ISP.
+
+ Subnet            Network            Mask              Gateway / hosts
+ ----------------  -----------------  ----------------  ----------------------
+ MAIN-LAN          192.168.10.0/26    255.255.255.192   .1   hosts .2 - .62
+ FF-LAN            192.168.10.64/27   255.255.255.224   .65  hosts .66 - .94
+ SF-LAN            192.168.10.96/27   255.255.255.224   .97  hosts .98 - .126
+ MAIN-FIRSTFLOOR   192.168.10.128/30  255.255.255.252   MAIN .129  FF .130
+ MAIN-SECONDFLOOR  192.168.10.132/30  255.255.255.252   MAIN .133  SF .134
+ MAIN-ISP          209.165.200.224/30 255.255.255.252   ISP .225   MAIN .226
+ ISP Loopback0     8.8.8.8/32         255.255.255.255   (the "Internet")
+
+ Device       Port    IPv4               IPv6                       Link-local
+ -----------  ------  -----------------  -------------------------  ----------
+ MAIN         g0/0    192.168.10.1/26    2001:db8:acad:1::1/64      fe80::1
+ MAIN         g0/1    192.168.10.129/30  2001:db8:acad:4::1/64      fe80::1
+ MAIN         g0/2    192.168.10.133/30  2001:db8:acad:5::1/64      fe80::1
+ MAIN         s0/0/0  209.165.200.226/30 2001:db8:acad:6::2/64      fe80::1
+ FIRSTFLOOR   g0/0    192.168.10.130/30  2001:db8:acad:4::2/64      fe80::2
+ FIRSTFLOOR   g0/1    192.168.10.65/27   2001:db8:acad:2::1/64      fe80::2
+ SECONDFLOOR  g0/0    192.168.10.134/30  2001:db8:acad:5::2/64      fe80::3
+ SECONDFLOOR  g0/1    192.168.10.97/27   2001:db8:acad:3::1/64      fe80::3
+ ISP          s0/0/0  209.165.200.225/30 2001:db8:acad:6::1/64      fe80::4
+ ISP          lo0     8.8.8.8/32         2001:4860:4860::8888/128   -
+ Server       NIC     192.168.10.2/26    gateway 192.168.10.1  (static)
+ Admin PC     NIC     192.168.10.10/26   gateway 192.168.10.1  (static)
+
+ Rule of thumb: the router (gateway) gets the FIRST usable address of each
+ LAN. On a /30 link the two routers get the two usable addresses.
+
+
+===============================================================================
+ B. INTERFACE NAMES
+===============================================================================
+  Short     Full name               On 2901          On 2911
+  --------  ----------------------  ---------------  ---------------
+  g0/0      GigabitEthernet0/0      g0/0, g0/1       g0/0, g0/1, g0/2
+  s0/0/0    Serial0/0/0             only with an HWIC-2T card:
+            Serial0/0/1               s0/0/0, s0/0/1 (slot 0)
+            Serial0/1/0               s0/1/0, s0/1/1 (slot 1)
+  lo0       Loopback0               virtual, any number (lo0, lo1 ...)
+
+  show ip interface brief   lists the real port names on THIS router.
+
+
+===============================================================================
+ C. ETHERNET PORT - TEMPLATE
+===============================================================================
+interface <PORT>
+ description <WHAT IT CONNECTS TO>
+ ip address <IP> <SUBNET MASK>
+ no shutdown
+ exit
+
+  interface g0/0            go into the port
+  description MAIN-LAN      a label (shows in show interfaces / sh run)
+  ip address 192.168.10.1 255.255.255.192
+                            the port's IP + mask (MASK, not /26 and not
+                            the wildcard)
+  no shutdown               turn the port on (router ports start OFF)
+
+  The port only shows up/up when a cable to a working device is plugged in.
+
+
+===============================================================================
+ D. SERIAL PORT (ROUTER TO ROUTER)
+===============================================================================
+interface <s0/0/0>
+ description <WHAT IT CONNECTS TO>
+ ip address <IP> <MASK>
+ clock rate 64000          ! only on the DCE end of the serial cable
+ no shutdown
+ exit
+
+  Which end is DCE?  show controllers s0/0/0  -> "DCE V.35, clock rate ..."
+  The DCE end sets the speed with clock rate. Typing it on the DTE end is
+  harmless (it is ignored or gives a short message).
+  No clock rate on the DCE end = the link stays up/down.
+
+
+===============================================================================
+ E. IPV6 ON A PORT
+===============================================================================
+interface <PORT>
+ ipv6 address <PREFIX>::<HOST>/64
+ ipv6 address <fe80::N> link-local
+ no shutdown
+ exit
+
+  ipv6 address 2001:db8:acad:1::1/64      global address (/64 for LANs and
+                                          links)
+  ipv6 address fe80::1 link-local         link-local: ONE per router, used
+                                          on all its ports (MAIN fe80::1,
+                                          FIRSTFLOOR fe80::2, ...). Then the
+                                          two ends of every link differ.
+  ipv6 unicast-routing (global, file 1)   needed for routing and for SLAAC
+
+  Link-local without a global address:  ipv6 enable
+  Must start with fe80. Two routers on the same link must NOT share one.
+
+
+===============================================================================
+ F. LOOPBACK
+===============================================================================
+interface loopback <N>
+ description <WHAT IT IS FOR>
+ ip address <IP> 255.255.255.255
+ ipv6 address <IPV6>/128
+ exit
+
+  Always up (no cable). Uses: router ID, or a fake "Internet" address on
+  the ISP router to ping (8.8.8.8). No "no shutdown" needed.
+
+
+===============================================================================
+ G. WORKED EXAMPLE - INTERFACES, ALL FOUR ROUTERS
+===============================================================================
+! ===== MAIN (2911) =====
+enable
+conf t
+int g0/0
+ description MAIN-LAN
+ ip add 192.168.10.1 255.255.255.192
+ ipv6 add 2001:db8:acad:1::1/64
+ ipv6 add fe80::1 link-local
+ no shut
+ exit
+int g0/1
+ description to FIRSTFLOOR g0/0
+ ip add 192.168.10.129 255.255.255.252
+ ipv6 add 2001:db8:acad:4::1/64
+ ipv6 add fe80::1 link-local
+ no shut
+ exit
+int g0/2
+ description to SECONDFLOOR g0/0
+ ip add 192.168.10.133 255.255.255.252
+ ipv6 add 2001:db8:acad:5::1/64
+ ipv6 add fe80::1 link-local
+ no shut
+ exit
+int s0/0/0
+ description to ISP s0/0/0
+ ip add 209.165.200.226 255.255.255.252
+ ipv6 add 2001:db8:acad:6::2/64
+ ipv6 add fe80::1 link-local
+ no shut
+ exit
+end
+copy running-config startup-config
+
+! ===== ISP (2901 + HWIC-2T, DCE end of the serial cable) =====
+enable
+conf t
+int s0/0/0
+ description to MAIN s0/0/0
+ ip add 209.165.200.225 255.255.255.252
+ ipv6 add 2001:db8:acad:6::1/64
+ ipv6 add fe80::4 link-local
+ clock rate 64000
+ no shut
+ exit
+int lo0
+ description Internet test address
+ ip add 8.8.8.8 255.255.255.255
+ ipv6 add 2001:4860:4860::8888/128
+ exit
+end
+copy running-config startup-config
+
+! ===== FIRSTFLOOR (2901) =====
+enable
+conf t
+int g0/0
+ description to MAIN g0/1
+ ip add 192.168.10.130 255.255.255.252
+ ipv6 add 2001:db8:acad:4::2/64
+ ipv6 add fe80::2 link-local
+ no shut
+ exit
+int g0/1
+ description FF-LAN
+ ip add 192.168.10.65 255.255.255.224
+ ipv6 add 2001:db8:acad:2::1/64
+ ipv6 add fe80::2 link-local
+ no shut
+ exit
+end
+copy running-config startup-config
+
+! ===== SECONDFLOOR (2901) =====
+enable
+conf t
+int g0/0
+ description to MAIN g0/2
+ ip add 192.168.10.134 255.255.255.252
+ ipv6 add 2001:db8:acad:5::2/64
+ ipv6 add fe80::3 link-local
+ no shut
+ exit
+int g0/1
+ description SF-LAN
+ ip add 192.168.10.97 255.255.255.224
+ ipv6 add 2001:db8:acad:3::1/64
+ ipv6 add fe80::3 link-local
+ no shut
+ exit
+end
+copy running-config startup-config
+
+ CHECK NOW: show ip interface brief   -> used ports "up up"
+            ping the other end of each link:
+              MAIN# ping 192.168.10.130   ping 192.168.10.134   ping 209.165.200.225
+            (pings to other LANs need routing first: file 3)
+
+
+===============================================================================
+ H. DHCPV4 ON THE ROUTER - TEMPLATE
+===============================================================================
+ip dhcp excluded-address <FIRST-IP> <LAST-IP>
+ip dhcp pool <POOL-NAME>
+ network <NETWORK> <MASK>
+ default-router <GATEWAY IP>
+ dns-server <DNS IP>
+ domain-name <DOMAIN>          ! optional
+ lease <DAYS>                  ! optional (default 1 day)
+ exit
+
+  ip dhcp excluded-address 192.168.10.1 192.168.10.10
+        never hand these out (gateway, servers, printers, admin PC).
+        One address only:  ip dhcp excluded-address 192.168.10.1
+        Type it BEFORE the pool, or a PC may grab .1 first.
+  ip dhcp pool MAIN-LAN       pool name, any word (no spaces)
+   network 192.168.10.0 255.255.255.192
+                              the LAN's network ID + MASK
+   default-router 192.168.10.1
+                              the gateway PCs will use = router's LAN IP
+   dns-server 8.8.8.8         DNS server for the PCs (two: 8.8.8.8 8.8.4.4)
+   domain-name lab.local      optional
+   lease 7                    optional, days
+
+  The pool works on the router port whose IP is inside "network".
+
+
+===============================================================================
+ I. DHCP RELAY (ONE ROUTER SERVES ANOTHER ROUTER'S LAN)
+===============================================================================
+ Pool lives on the central router; the LAN's own router forwards requests.
+
+ On the CENTRAL router (has the pool):
+ip dhcp excluded-address <FIRST-IP> <LAST-IP>     ! of the REMOTE LAN
+ip dhcp pool <REMOTE-LAN-NAME>
+ network <REMOTE NETWORK> <MASK>
+ default-router <REMOTE LAN'S GATEWAY>             ! the OTHER router's LAN IP
+ dns-server <DNS IP>
+ exit
+
+ On the LAN's OWN router (no pool), on the LAN port:
+interface <LAN PORT>
+ ip helper-address <IP OF THE CENTRAL ROUTER>
+ exit
+
+  ip helper-address 192.168.10.133
+        Forward the PCs' DHCP broadcasts to that router. Use an address of
+        the central router that this router can reach (usually the link IP).
+  Relay only works AFTER routing works (the central router must have a
+  route back to the remote LAN). Do it after file 3, or test it then.
+
+
+===============================================================================
+ J. DHCPV6 - SLAAC / STATELESS / STATEFUL
+===============================================================================
+ Needs:  ipv6 unicast-routing   (file 1)  + the port's IPv6 address (E).
+
+ Mode        PC gets its address from     PC gets DNS from   Router flags
+ ----------  ---------------------------  -----------------  ----------------
+ SLAAC       itself (router's prefix)     nobody             (none - default)
+ Stateless   itself (SLAAC)               DHCPv6 pool        other-config-flag
+ Stateful    DHCPv6 pool                  DHCPv6 pool        managed-config-flag
+
+ J1. SLAAC only:  nothing to add. ipv6 unicast-routing + ipv6 address on
+     the LAN port is enough.
+
+ J2. Stateless (SLAAC + DNS from DHCPv6)
+ipv6 dhcp pool <POOL-NAME>
+ dns-server <IPV6 DNS>
+ domain-name <DOMAIN>
+ exit
+interface <LAN PORT>
+ no ipv6 nd managed-config-flag      ! only if it was stateful before
+ ipv6 nd other-config-flag
+ ipv6 dhcp server <POOL-NAME>
+ exit
+
+ J3. Stateful (DHCPv6 gives the address)
+ipv6 dhcp pool <POOL-NAME>
+ address prefix <PREFIX>/64
+ dns-server <IPV6 DNS>
+ domain-name <DOMAIN>
+ exit
+interface <LAN PORT>
+ no ipv6 nd other-config-flag        ! only if it was stateless before
+ ipv6 nd managed-config-flag
+ ipv6 dhcp server <POOL-NAME>
+ exit
+
+  ipv6 dhcp pool X              DHCPv6 pool (no network line: it uses
+                                "address prefix" for stateful only)
+  ipv6 nd other-config-flag     tells PCs: "get extra info (DNS) by DHCPv6"
+  ipv6 nd managed-config-flag   tells PCs: "get your ADDRESS by DHCPv6"
+  ipv6 dhcp server X            this port answers DHCPv6 with pool X
+  Each LAN port gets its own pool, on its own router.
+
+
+===============================================================================
+ K. WORKED EXAMPLE - DHCP
+===============================================================================
+ Task said: MAIN serves its own LAN and the SecondFloor LAN (relay).
+ FirstFloor serves its own LAN. Keep the first 10 addresses of each LAN.
+ DNS 8.8.8.8 / 2001:4860:4860::8888. IPv6: MAIN-LAN stateful,
+ FF-LAN stateless, SF-LAN SLAAC only.
+
+! ===== MAIN =====
+enable
+conf t
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.10.97 192.168.10.106
+ip dhcp pool MAIN-LAN
+ network 192.168.10.0 255.255.255.192
+ default-router 192.168.10.1
+ dns-server 8.8.8.8
+ domain-name lab.local
+ exit
+! pool for the SecondFloor LAN (reached through ip helper-address)
+ip dhcp pool SF-LAN
+ network 192.168.10.96 255.255.255.224
+ default-router 192.168.10.97
+ dns-server 8.8.8.8
+ domain-name lab.local
+ exit
+! stateful DHCPv6 for MAIN-LAN
+ipv6 dhcp pool MAIN-STATEFUL
+ address prefix 2001:db8:acad:1::/64
+ dns-server 2001:4860:4860::8888
+ domain-name lab.local
+ exit
+int g0/0
+ ipv6 nd managed-config-flag
+ ipv6 dhcp server MAIN-STATEFUL
+ exit
+end
+copy running-config startup-config
+
+! ===== FIRSTFLOOR =====
+enable
+conf t
+ip dhcp excluded-address 192.168.10.65 192.168.10.74
+ip dhcp pool FF-LAN
+ network 192.168.10.64 255.255.255.224
+ default-router 192.168.10.65
+ dns-server 8.8.8.8
+ domain-name lab.local
+ exit
+! stateless DHCPv6 for FF-LAN
+ipv6 dhcp pool FF-STATELESS
+ dns-server 2001:4860:4860::8888
+ domain-name lab.local
+ exit
+int g0/1
+ ipv6 nd other-config-flag
+ ipv6 dhcp server FF-STATELESS
+ exit
+end
+copy running-config startup-config
+
+! ===== SECONDFLOOR =====
+! No pool here: the LAN port forwards DHCP to MAIN. IPv6 = SLAAC only.
+enable
+conf t
+int g0/1
+ ip helper-address 192.168.10.133
+ exit
+end
+copy running-config startup-config
+
+
+===============================================================================
+ L. PC SIDE (WINDOWS)
+===============================================================================
+  DHCP    Win+R > ncpa.cpl > Ethernet > Properties >
+          Internet Protocol Version 4 > Obtain an IP address automatically
+          + Obtain DNS server address automatically.
+          Same for Version 6 (IPv6).
+  Static  Same window > Use the following IP address:
+          IP 192.168.10.2   Mask 255.255.255.192   Gateway 192.168.10.1
+          DNS 8.8.8.8
+  Commands (Command Prompt):
+          ipconfig /all          address, mask, gateway, DNS, DHCP server
+          ipconfig /release      then
+          ipconfig /renew        ask DHCP again (IPv4)
+          ipconfig /renew6       ask DHCPv6 again
+  169.254.x.x = DHCP failed (the PC made up an address). See section N.
+
+
+===============================================================================
+ M. CHECK IT WORKS
+===============================================================================
+  show ip interface brief         IP per port, Status / Protocol
+  show ipv6 interface brief       IPv6 + link-local per port
+  show interfaces g0/0            details: up/down, errors, description
+  show controllers s0/0/0         DCE or DTE, clock rate
+  show running-config interface g0/0      that port's config
+  show ip dhcp pool               pools, how many addresses leased
+  show ip dhcp binding            which PC (MAC) got which IP
+  show ip dhcp conflict           addresses already in use (static PCs)
+  show ipv6 dhcp pool             DHCPv6 pools, active clients
+  show ipv6 dhcp binding          stateful DHCPv6 leases
+  show ipv6 interface g0/0        look for:
+     "Hosts use DHCP to obtain routable addresses"  = stateful
+     "Hosts use DHCP to obtain other configuration" = stateless
+
+  Reading show ip interface brief
+    up / up                         working
+    administratively down / down    no "no shutdown" yet
+    down / down                     no cable / wrong port / other end off
+    up / down                       serial: clock rate missing on the DCE
+                                    end, or the other end not configured
+    IP-Address unassigned           you configured a different port
+
+
+===============================================================================
+ N. PROBLEMS AND FIXES
+===============================================================================
+  % ... overlaps with GigabitEthernet0/1
+      Two ports in the same subnet. Recheck your subnet table.
+  % Bad mask /27 for address 192.168.10.64
+      You typed the network ID (or broadcast) as the port IP.
+      Use a usable address: 192.168.10.65.
+  PC gets 169.254.x.x
+      - port no shutdown? pool "network" = the LAN's network?
+      - excluded range not covering the whole pool?
+      - relay: ip helper-address on the LAN port + routing working?
+      - PC set to "Obtain automatically"? ipconfig /renew
+  PC got an address but can't ping its gateway
+      PC and router port in different subnets, or the cable PC-switch.
+  DHCP gives the wrong gateway
+      default-router in the pool must be THAT LAN's router IP.
+  %DHCPD-4-PING_CONFLICT
+      A static device already uses an address in the pool. Exclude it.
+  IPv6: PC has only fe80:: addresses
+      ipv6 unicast-routing missing, or no global ipv6 address on the port.
+  IPv6 stateful: PC still uses SLAAC too
+      Normal on many PCs: they keep both. The DHCPv6 address shows in
+      ipconfig /all and in show ipv6 dhcp binding.
+  To remove a pool:     no ip dhcp pool <NAME>
+  To change a port:     interface g0/0 / no ip address / ip add <new>
+  To start a port over: default interface g0/0   (global config)

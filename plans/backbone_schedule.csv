@@ -1,0 +1,5 @@
+from,to,switch,runs,length_m
+IDF-1,MDF,DSW-1,2,29.6
+IDF-2,MDF,DSW-2,2,23.1
+CAB-P,IDF-1,SW-PRD,2,35.3
+CAB-T,IDF-2,SW-TRN,2,16.7

@@ -1,0 +1,45 @@
+drop,room,device,patch_port,switch,port,length_m
+D01,Production,Agent PC 1,PP-P-01,SW-PRD,Fa0/1,21.2
+D02,Production,Agent PC 2,PP-P-02,SW-PRD,Fa0/2,19.9
+D03,Production,Agent PC 3,PP-P-03,SW-PRD,Fa0/3,18.5
+D04,Production,Agent PC 4,PP-P-04,SW-PRD,Fa0/4,17.2
+D05,Production,Agent PC 5,PP-P-05,SW-PRD,Fa0/5,15.9
+D06,Production,Agent PC 6,PP-P-06,SW-PRD,Fa0/6,20.7
+D07,Production,Agent PC 7,PP-P-07,SW-PRD,Fa0/7,19.4
+D08,Production,Agent PC 8,PP-P-08,SW-PRD,Fa0/8,18.1
+D09,Production,Agent PC 9,PP-P-09,SW-PRD,Fa0/9,16.8
+D10,Production,Agent PC 10,PP-P-10,SW-PRD,Fa0/10,15.5
+D11,Production,Team leader PC 1,PP-P-11,SW-PRD,Fa0/11,16.8
+D12,Production,Team leader PC 2,PP-P-12,SW-PRD,Fa0/12,14.4
+D13,Production,Copier / printer,PP-P-13,SW-PRD,Fa0/13,22.4
+D14,QA room,QA analyst PC,PP-1-01,SW-QC,Fa0/1,16.9
+D15,QA room,Call-recording station,PP-1-02,SW-QC,Fa0/2,14.9
+D16,Conference,Table data 1,PP-1-03,SW-QC,Fa0/3,24.4
+D17,Conference,Table data 2,PP-1-04,SW-QC,Fa0/4,21.8
+D18,Conference,Smart TV,PP-1-05,SW-QC,Fa0/5,27.2
+D19,Training,Trainee PC 1,PP-T-01,SW-TRN,Fa0/1,18.8
+D20,Training,Trainee PC 2,PP-T-02,SW-TRN,Fa0/2,17.5
+D21,Training,Trainee PC 3,PP-T-03,SW-TRN,Fa0/3,16.2
+D22,Training,Trainee PC 4,PP-T-04,SW-TRN,Fa0/4,14.8
+D23,Training,Trainee PC 5,PP-T-05,SW-TRN,Fa0/5,13.5
+D24,Training,Trainee PC 6,PP-T-06,SW-TRN,Fa0/6,16.6
+D25,Training,Trainee PC 7,PP-T-07,SW-TRN,Fa0/7,15.3
+D26,Training,Trainee PC 8,PP-T-08,SW-TRN,Fa0/8,14.0
+D27,Training,Trainee PC 9,PP-T-09,SW-TRN,Fa0/9,12.6
+D28,Training,Trainee PC 10,PP-T-10,SW-TRN,Fa0/10,11.3
+D29,Training,Trainer PC,PP-T-11,SW-TRN,Fa0/11,18.0
+D30,IT office,IT PC,PP-2-01,SW-OFC,Fa0/1,12.5
+D31,IT office,Test bench,PP-2-02,SW-OFC,Fa0/2,11.6
+D32,Ops manager,Ops manager PC,PP-2-03,SW-OFC,Fa0/3,20.8
+D33,HR / admin,HR PC,PP-2-04,SW-OFC,Fa0/4,35.1
+D34,Clinic,Clinic PC,PP-2-05,SW-OFC,Fa0/5,26.5
+D35,Huddle room,Smart TV,PP-2-06,SW-OFC,Fa0/6,25.7
+D36,Reception,Reception PC,PP-2-07,SW-OFC,Fa0/7,32.9
+D37,Production,AP1,PP-M-01,SW-CORE,Gi1/0/1,39.8
+D38,Production,AP2,PP-M-02,SW-CORE,Gi1/0/2,29.9
+D39,Training,AP3,PP-M-03,SW-CORE,Gi1/0/3,19.7
+D40,Conference,AP4,PP-M-04,SW-CORE,Gi1/0/4,32.3
+D41,North corridor,AP5,PP-M-05,SW-CORE,Gi1/0/5,34.1
+D42,Pantry,AP6,PP-M-06,SW-CORE,Gi1/0/6,41.2
+D43,Reception,AP7,PP-M-07,SW-CORE,Gi1/0/7,32.1
+D44,Lounge,AP8,PP-M-08,SW-CORE,Gi1/0/8,26.6

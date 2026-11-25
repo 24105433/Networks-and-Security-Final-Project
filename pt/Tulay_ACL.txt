@@ -1,0 +1,148 @@
+! Tulay Contact Solutions - ACLs (paste AFTER connectivity is verified)
+! Console: cisco, then enable / cisco. 'Destination filename [startup-config]?' -> press Enter.
+!
+! Objectives
+!  1. Only the IT workstations may SSH (manage) any router.
+!  2. Among wired routed subnets, only QA-PC, REC-PC and IT-PC may reach SRV-2 (call recordings).
+!     (Wi-Fi laptops share SRV-2's /26, so no router ACL sees their traffic: see the Wi-Fi note below.)
+!  3. Branch agents cannot reach their branch STAFF LAN (HR, site lead).
+!  4. Agent / operations LANs: no FTP to SRV-1; web and DNS stay open.
+!
+! ACL 10  standard, VTY access-class, every router
+! ACL 101 extended, OPERATIONS / AGENTS LAN inbound (R-CEBU Gi0/1, R-CLARK Gi0/0, R-DAVAO Gi0/0)
+! ACL 102 extended, TRAINING and OFFICES LAN inbound (R-CEBU Gi0/2)
+! ACL 103 extended, WAN inbound (R-CEBU Se0/0/0): the branches
+! All inbound: PT 9 skips an 'out' ACL on a router that already permitted the packet 'in'.
+! Wi-Fi laptops share the server LAN, so no router ACL can filter them (same subnet).
+! Check each rule in Simulation mode (the event list names the ACL line that matched).
+! If a rule does nothing, re-enter on that interface: no ip access-group N in / ip access-group N in.
+!
+! Hosts named by the ACLs get FIXED addresses first (Desktop > IP Configuration > Static, DNS 192.168.50.2),
+! then power the PC off and on (Physical tab) so PT really uses the new address:
+!   QA-PC      192.168.50.66   255.255.255.224  gateway 192.168.50.65
+!   REC-PC     192.168.50.67   255.255.255.224  gateway 192.168.50.65
+!   IT-PC      192.168.50.98   255.255.255.224  gateway 192.168.50.97
+!   CLK-IT-PC  192.168.50.158  255.255.255.240  gateway 192.168.50.145
+!   DVO-IT-PC  192.168.50.190  255.255.255.240  gateway 192.168.50.177
+!
+! ===== R-CEBU =====
+enable
+configure terminal
+! --- Objective 1 ---
+no access-list 10
+access-list 10 remark Obj 1: only the IT workstations may SSH this router
+access-list 10 permit host 192.168.50.98
+access-list 10 permit host 192.168.50.158
+access-list 10 permit host 192.168.50.190
+line vty 0 15
+ access-class 10 in
+ exit
+! --- ACL 101, GigabitEthernet0/1 inbound ---
+no access-list 101
+access-list 101 remark Obj 2+4: OPERATIONS LAN, SRV-2 only for QA-PC and REC-PC; no FTP to SRV-1
+access-list 101 permit ip host 192.168.50.66 host 192.168.50.3
+access-list 101 permit ip host 192.168.50.67 host 192.168.50.3
+access-list 101 deny ip 192.168.50.64 0.0.0.31 host 192.168.50.3
+access-list 101 deny tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq 21
+access-list 101 permit tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq 80
+access-list 101 permit udp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq 53
+access-list 101 permit ip any any
+interface GigabitEthernet0/1
+ no ip access-group 101 in
+ ip access-group 101 in
+ exit
+! --- ACL 102, GigabitEthernet0/2 inbound ---
+no access-list 102
+access-list 102 remark Obj 2: TRAINING and OFFICES LAN, SRV-2 only for IT-PC
+access-list 102 permit ip host 192.168.50.98 host 192.168.50.3
+access-list 102 deny ip 192.168.50.96 0.0.0.31 host 192.168.50.3
+access-list 102 permit ip any any
+interface GigabitEthernet0/2
+ no ip access-group 102 in
+ ip access-group 102 in
+ exit
+! --- ACL 103, Serial0/0/0 inbound ---
+no access-list 103
+access-list 103 remark Obj 2: no other site may reach SRV-2
+access-list 103 deny ip any host 192.168.50.3
+access-list 103 permit ip any any
+interface Serial0/0/0
+ no ip access-group 103 in
+ ip access-group 103 in
+ exit
+end
+copy running-config startup-config
+
+! ===== R-CLARK =====
+enable
+configure terminal
+! --- keep the IT PC's fixed address out of the DHCP pool ---
+ip dhcp excluded-address 192.168.50.158
+! --- Objective 1 ---
+no access-list 10
+access-list 10 remark Obj 1: only the IT workstations may SSH this router
+access-list 10 permit host 192.168.50.98
+access-list 10 permit host 192.168.50.158
+access-list 10 permit host 192.168.50.190
+line vty 0 15
+ access-class 10 in
+ exit
+! --- ACL 101, GigabitEthernet0/0 inbound ---
+no access-list 101
+access-list 101 remark Obj 3+4: AGENTS, no STAFF LAN, no FTP to SRV-1; web and DNS allowed
+access-list 101 deny ip 192.168.50.128 0.0.0.15 192.168.50.144 0.0.0.15
+access-list 101 deny tcp 192.168.50.128 0.0.0.15 host 192.168.50.2 eq 21
+access-list 101 permit tcp 192.168.50.128 0.0.0.15 host 192.168.50.2 eq 80
+access-list 101 permit udp 192.168.50.128 0.0.0.15 host 192.168.50.2 eq 53
+access-list 101 permit ip any any
+interface GigabitEthernet0/0
+ no ip access-group 101 in
+ ip access-group 101 in
+ exit
+end
+copy running-config startup-config
+
+! ===== R-DAVAO =====
+enable
+configure terminal
+! --- keep the IT PC's fixed address out of the DHCP pool ---
+ip dhcp excluded-address 192.168.50.190
+! --- Objective 1 ---
+no access-list 10
+access-list 10 remark Obj 1: only the IT workstations may SSH this router
+access-list 10 permit host 192.168.50.98
+access-list 10 permit host 192.168.50.158
+access-list 10 permit host 192.168.50.190
+line vty 0 15
+ access-class 10 in
+ exit
+! --- ACL 101, GigabitEthernet0/0 inbound ---
+no access-list 101
+access-list 101 remark Obj 3+4: AGENTS, no STAFF LAN, no FTP to SRV-1; web and DNS allowed
+access-list 101 deny ip 192.168.50.160 0.0.0.15 192.168.50.176 0.0.0.15
+access-list 101 deny tcp 192.168.50.160 0.0.0.15 host 192.168.50.2 eq 21
+access-list 101 permit tcp 192.168.50.160 0.0.0.15 host 192.168.50.2 eq 80
+access-list 101 permit udp 192.168.50.160 0.0.0.15 host 192.168.50.2 eq 53
+access-list 101 permit ip any any
+interface GigabitEthernet0/0
+ no ip access-group 101 in
+ ip access-group 101 in
+ exit
+end
+copy running-config startup-config
+
+! ===== ISP-CEBU =====
+enable
+configure terminal
+! --- Objective 1 ---
+no access-list 10
+access-list 10 remark Obj 1: only the IT workstations may SSH this router
+access-list 10 permit host 192.168.50.98
+access-list 10 permit host 192.168.50.158
+access-list 10 permit host 192.168.50.190
+line vty 0 15
+ access-class 10 in
+ exit
+end
+copy running-config startup-config
+

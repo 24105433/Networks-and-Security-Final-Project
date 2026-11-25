@@ -1,0 +1,33 @@
+group,item,unit,qty
+passive,"Cat6 U/UTP cable, CMR, 305 m box",box,4
+passive,"Cat6 RJ45 keystone jack (T568B), incl. 8 in AP surface-mount boxes",pc,44
+passive,Faceplate 1-port with label window (wall outlets),pc,10
+passive,"Floor-box data insert, 1-port (shares power floor box)",pc,26
+passive,Surface/ceiling mount box for AP drop,pc,8
+passive,"Patch panel 24-port Cat6, 1U (PP-M, PP-1, PP-2, PP-P, PP-T, PP2 servers)",pc,6
+passive,Cat6 patch cord 1 m (rack side),pc,66
+passive,Cat6 patch cord 3 m (user side),pc,36
+passive,Cat6 patch cord 1 m (AP to ceiling surface-mount box),pc,8
+passive,Horizontal cable manager 1U,pc,7
+passive,42U floor-standing rack 600×1000 with fans (MDF),pc,2
+passive,"Wall-mount cabinet 12U, locking, with fan (IDF-1, IDF-2)",pc,2
+passive,"Wall-mount cabinet 9U, locking (CAB-P, CAB-T)",pc,2
+passive,Wire-basket cable tray 100×50 mm with supports,m,79
+passive,PVC conduit 20 mm for data drops,m,295
+passive,"Velcro ties, labels (TIA-606)",lot,1
+passive,"Telecom main grounding busbar TMGB, MDF (TIA-607-D)",pc,1
+passive,"Telecom grounding busbar TGB, IDF-1 and IDF-2 (TIA-607-D)",pc,2
+passive,"Bonding conductor 14 mm² green THHN, TMGB→TGBs + rack/cabinet bonds",m,75
+active,Router Cisco ISR 4331 (PT: 2911),pc,1
+active,Core PoE switch SW-CORE Cisco Catalyst 3650-24PS (servers + APs),pc,1
+active,"Distribution switch Cisco Catalyst 2960-24TT (DSW-1, DSW-2)",pc,2
+active,"Access switch Cisco Catalyst 2960-24TT (SW-PRD, SW-QC, SW-TRN, SW-OFC)",pc,4
+active,"Wi-Fi access point, PoE, ceiling (Cisco Catalyst 9105AXI)",pc,8
+active,"Server, 1U (DNS/Web/DHCP)",pc,1
+active,"Server, 2U (call recording / file)",pc,1
+active,KVM switch with LCD drawer,pc,1
+active,"UPS 3 kVA online, rack-mount",pc,1
+active,"UPS 1 kVA line-interactive, cabinet (IDF / room)",pc,4
+active,PDU 8-outlet rack-mount,pc,2
+install,"Termination, labeling and Cat6 certification per drop (labor)",drop,44
+install,Backbone link termination and certification (labor),link,8

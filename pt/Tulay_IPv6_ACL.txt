@@ -1,0 +1,90 @@
+! Tulay Contact Solutions - IPv6 ACLs (paste AFTER IPv6 pings work). Mirror of Tulay_ACL.txt:
+! without them, IPv4 objectives 1, 3 and 4 could be bypassed over IPv6. Objective 2 needs none:
+! SRV-2 has no IPv6 address. All filters inbound, as in IPv4.
+
+! ===== R-CEBU =====
+enable
+configure terminal
+! --- Objective 1: only the IT workstations may SSH ---
+ipv6 access-list SSH-IT6
+ permit ipv6 host 2001:DB8:ACAD:12::98 any
+ permit ipv6 host 2001:DB8:ACAD:21::158 any
+ permit ipv6 host 2001:DB8:ACAD:31::190 any
+ exit
+line vty 0 15
+ ipv6 access-class SSH-IT6 in
+ exit
+! --- Objective 4: OPERATIONS LAN, no FTP to SRV-1; web and DNS allowed ---
+ipv6 access-list OPS6
+ deny tcp 2001:DB8:ACAD:11::/64 host 2001:DB8:ACAD:10::2 eq 21
+ permit ipv6 any any
+ exit
+interface GigabitEthernet0/1
+ ipv6 traffic-filter OPS6 in
+ exit
+end
+copy running-config startup-config
+
+! ===== R-CLARK =====
+enable
+configure terminal
+! --- Objective 1: only the IT workstations may SSH ---
+ipv6 access-list SSH-IT6
+ permit ipv6 host 2001:DB8:ACAD:12::98 any
+ permit ipv6 host 2001:DB8:ACAD:21::158 any
+ permit ipv6 host 2001:DB8:ACAD:31::190 any
+ exit
+line vty 0 15
+ ipv6 access-class SSH-IT6 in
+ exit
+! --- Objectives 3 + 4: AGENTS, no STAFF LAN, no FTP to SRV-1; web and DNS allowed ---
+ipv6 access-list AGENTS6
+ deny ipv6 2001:DB8:ACAD:20::/64 2001:DB8:ACAD:21::/64
+ deny tcp 2001:DB8:ACAD:20::/64 host 2001:DB8:ACAD:10::2 eq 21
+ permit ipv6 any any
+ exit
+interface GigabitEthernet0/0
+ ipv6 traffic-filter AGENTS6 in
+ exit
+end
+copy running-config startup-config
+
+! ===== R-DAVAO =====
+enable
+configure terminal
+! --- Objective 1: only the IT workstations may SSH ---
+ipv6 access-list SSH-IT6
+ permit ipv6 host 2001:DB8:ACAD:12::98 any
+ permit ipv6 host 2001:DB8:ACAD:21::158 any
+ permit ipv6 host 2001:DB8:ACAD:31::190 any
+ exit
+line vty 0 15
+ ipv6 access-class SSH-IT6 in
+ exit
+! --- Objectives 3 + 4: AGENTS, no STAFF LAN, no FTP to SRV-1; web and DNS allowed ---
+ipv6 access-list AGENTS6
+ deny ipv6 2001:DB8:ACAD:30::/64 2001:DB8:ACAD:31::/64
+ deny tcp 2001:DB8:ACAD:30::/64 host 2001:DB8:ACAD:10::2 eq 21
+ permit ipv6 any any
+ exit
+interface GigabitEthernet0/0
+ ipv6 traffic-filter AGENTS6 in
+ exit
+end
+copy running-config startup-config
+
+! ===== ISP-CEBU =====
+enable
+configure terminal
+! --- Objective 1: only the IT workstations may SSH ---
+ipv6 access-list SSH-IT6
+ permit ipv6 host 2001:DB8:ACAD:12::98 any
+ permit ipv6 host 2001:DB8:ACAD:21::158 any
+ permit ipv6 host 2001:DB8:ACAD:31::190 any
+ exit
+line vty 0 15
+ ipv6 access-class SSH-IT6 in
+ exit
+end
+copy running-config startup-config
+

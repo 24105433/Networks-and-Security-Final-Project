@@ -1,0 +1,1931 @@
+{
+ "name": "tulay_network",
+ "devices": [
+  {
+   "name": "ISP-CEBU",
+   "model": "2911",
+   "category": "router",
+   "role": "core_router",
+   "x": 1200,
+   "y": 40,
+   "interfaces": {
+    "Serial0/0/0": "192.168.50.193/30",
+    "Serial0/0/1": "192.168.50.197/30",
+    "Serial0/1/0": "192.168.50.201/30"
+   },
+   "gateway": ""
+  },
+  {
+   "name": "R-CEBU",
+   "model": "2911",
+   "category": "router",
+   "role": "edge_router",
+   "x": 1200,
+   "y": 170,
+   "interfaces": {
+    "Serial0/0/0": "192.168.50.194/30",
+    "GigabitEthernet0/0": "192.168.50.1/26",
+    "GigabitEthernet0/1": "192.168.50.65/27",
+    "GigabitEthernet0/2": "192.168.50.97/27"
+   },
+   "gateway": ""
+  },
+  {
+   "name": "R-CLARK",
+   "model": "2911",
+   "category": "router",
+   "role": "branch_router",
+   "x": 300,
+   "y": 170,
+   "interfaces": {
+    "Serial0/0/0": "192.168.50.198/30",
+    "GigabitEthernet0/0": "192.168.50.129/28",
+    "GigabitEthernet0/1": "192.168.50.145/28"
+   },
+   "gateway": ""
+  },
+  {
+   "name": "R-DAVAO",
+   "model": "2911",
+   "category": "router",
+   "role": "branch_router",
+   "x": 2200,
+   "y": 170,
+   "interfaces": {
+    "Serial0/0/0": "192.168.50.202/30",
+    "GigabitEthernet0/0": "192.168.50.161/28",
+    "GigabitEthernet0/1": "192.168.50.177/28"
+   },
+   "gateway": ""
+  },
+  {
+   "name": "SW-CORE",
+   "model": "3650-24PS",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 760,
+   "y": 300,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "DSW-1",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 1160,
+   "y": 280,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "DSW-2",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 1560,
+   "y": 280,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "SW-PRD",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 1060,
+   "y": 370,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "SW-QC",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 1260,
+   "y": 370,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "SW-TRN",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 1460,
+   "y": 370,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "SW-OFC",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 1660,
+   "y": 370,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "SRV-1",
+   "model": "Server-PT",
+   "category": "server",
+   "role": "end_host",
+   "x": 600,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.2/26"
+   },
+   "gateway": "192.168.50.1"
+  },
+  {
+   "name": "SRV-2",
+   "model": "Server-PT",
+   "category": "server",
+   "role": "end_host",
+   "x": 680,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.3/26"
+   },
+   "gateway": "192.168.50.1"
+  },
+  {
+   "name": "AP1",
+   "model": "AccessPoint-PT",
+   "category": "accesspoint",
+   "role": "end_host",
+   "x": 760,
+   "y": 430,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AP2",
+   "model": "AccessPoint-PT",
+   "category": "accesspoint",
+   "role": "end_host",
+   "x": 840,
+   "y": 430,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AP3",
+   "model": "AccessPoint-PT",
+   "category": "accesspoint",
+   "role": "end_host",
+   "x": 600,
+   "y": 505,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AP4",
+   "model": "AccessPoint-PT",
+   "category": "accesspoint",
+   "role": "end_host",
+   "x": 680,
+   "y": 505,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AP5",
+   "model": "AccessPoint-PT",
+   "category": "accesspoint",
+   "role": "end_host",
+   "x": 760,
+   "y": 505,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AP6",
+   "model": "AccessPoint-PT",
+   "category": "accesspoint",
+   "role": "end_host",
+   "x": 840,
+   "y": 505,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AP7",
+   "model": "AccessPoint-PT",
+   "category": "accesspoint",
+   "role": "end_host",
+   "x": 600,
+   "y": 580,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AP8",
+   "model": "AccessPoint-PT",
+   "category": "accesspoint",
+   "role": "end_host",
+   "x": 680,
+   "y": 580,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "WIFI-LT1",
+   "model": "Laptop-PT",
+   "category": "laptop",
+   "role": "end_host",
+   "x": 600,
+   "y": 660,
+   "interfaces": {},
+   "gateway": "",
+   "wireless": true,
+   "ap": "AP1"
+  },
+  {
+   "name": "WIFI-LT2",
+   "model": "Laptop-PT",
+   "category": "laptop",
+   "role": "end_host",
+   "x": 760,
+   "y": 660,
+   "interfaces": {},
+   "gateway": "",
+   "wireless": true,
+   "ap": "AP7"
+  },
+  {
+   "name": "AGENT-PC1",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 980,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AGENT-PC2",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1040,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AGENT-PC3",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1100,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AGENT-PC4",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 980,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AGENT-PC5",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1040,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AGENT-PC6",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1100,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AGENT-PC7",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 980,
+   "y": 600,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AGENT-PC8",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1040,
+   "y": 600,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AGENT-PC9",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1100,
+   "y": 600,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "AGENT-PC10",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 980,
+   "y": 670,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TL-PC1",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1040,
+   "y": 670,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TL-PC2",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1100,
+   "y": 670,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "COPIER",
+   "model": "Printer-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 980,
+   "y": 740,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.94/27"
+   },
+   "gateway": "192.168.50.65"
+  },
+  {
+   "name": "QA-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1180,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "REC-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1240,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "CONF-LT1",
+   "model": "Laptop-PT",
+   "category": "laptop",
+   "role": "end_host",
+   "x": 1300,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "CONF-LT2",
+   "model": "Laptop-PT",
+   "category": "laptop",
+   "role": "end_host",
+   "x": 1180,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "CONF-TV",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1240,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINEE-PC1",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1380,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINEE-PC2",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1440,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINEE-PC3",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1500,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINEE-PC4",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1380,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINEE-PC5",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1440,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINEE-PC6",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1500,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINEE-PC7",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1380,
+   "y": 600,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINEE-PC8",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1440,
+   "y": 600,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINEE-PC9",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1500,
+   "y": 600,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINEE-PC10",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1380,
+   "y": 670,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "TRAINER-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1440,
+   "y": 670,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "IT-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1580,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "IT-BENCH",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1640,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "OPS-MGR-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1700,
+   "y": 460,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "HR-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1580,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "CLINIC-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1640,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "HUDDLE-TV",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1700,
+   "y": 530,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "RECEPTION-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1580,
+   "y": 600,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "CLK-SW-AGENTS",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 150,
+   "y": 300,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "CLK-AGENT-PC1",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 40,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.130/28"
+   },
+   "gateway": "192.168.50.129"
+  },
+  {
+   "name": "CLK-AGENT-PC2",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 120,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.131/28"
+   },
+   "gateway": "192.168.50.129"
+  },
+  {
+   "name": "CLK-AGENT-PC3",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 200,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.132/28"
+   },
+   "gateway": "192.168.50.129"
+  },
+  {
+   "name": "CLK-AGENT-PC4",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 280,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.133/28"
+   },
+   "gateway": "192.168.50.129"
+  },
+  {
+   "name": "CLK-AGENT-PC5",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 40,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.134/28"
+   },
+   "gateway": "192.168.50.129"
+  },
+  {
+   "name": "CLK-AGENT-PC6",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 120,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.135/28"
+   },
+   "gateway": "192.168.50.129"
+  },
+  {
+   "name": "CLK-AGENT-PC7",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 200,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.136/28"
+   },
+   "gateway": "192.168.50.129"
+  },
+  {
+   "name": "CLK-AGENT-PC8",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 280,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.137/28"
+   },
+   "gateway": "192.168.50.129"
+  },
+  {
+   "name": "CLK-AGENT-PC9",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 40,
+   "y": 580,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.138/28"
+   },
+   "gateway": "192.168.50.129"
+  },
+  {
+   "name": "CLK-AGENT-PC10",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 120,
+   "y": 580,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.139/28"
+   },
+   "gateway": "192.168.50.129"
+  },
+  {
+   "name": "CLK-SW-STAFF",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 450,
+   "y": 300,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "CLK-LEAD-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 380,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.146/28"
+   },
+   "gateway": "192.168.50.145"
+  },
+  {
+   "name": "CLK-TL-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 460,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.147/28"
+   },
+   "gateway": "192.168.50.145"
+  },
+  {
+   "name": "CLK-QA-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 540,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.148/28"
+   },
+   "gateway": "192.168.50.145"
+  },
+  {
+   "name": "CLK-HR-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 380,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.149/28"
+   },
+   "gateway": "192.168.50.145"
+  },
+  {
+   "name": "CLK-IT-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 460,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.150/28"
+   },
+   "gateway": "192.168.50.145"
+  },
+  {
+   "name": "DVO-SW-AGENTS",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 2050,
+   "y": 300,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "DVO-AGENT-PC1",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1940,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.162/28"
+   },
+   "gateway": "192.168.50.161"
+  },
+  {
+   "name": "DVO-AGENT-PC2",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2020,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.163/28"
+   },
+   "gateway": "192.168.50.161"
+  },
+  {
+   "name": "DVO-AGENT-PC3",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2100,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.164/28"
+   },
+   "gateway": "192.168.50.161"
+  },
+  {
+   "name": "DVO-AGENT-PC4",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2180,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.165/28"
+   },
+   "gateway": "192.168.50.161"
+  },
+  {
+   "name": "DVO-AGENT-PC5",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1940,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.166/28"
+   },
+   "gateway": "192.168.50.161"
+  },
+  {
+   "name": "DVO-AGENT-PC6",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2020,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.167/28"
+   },
+   "gateway": "192.168.50.161"
+  },
+  {
+   "name": "DVO-AGENT-PC7",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2100,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.168/28"
+   },
+   "gateway": "192.168.50.161"
+  },
+  {
+   "name": "DVO-AGENT-PC8",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2180,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.169/28"
+   },
+   "gateway": "192.168.50.161"
+  },
+  {
+   "name": "DVO-AGENT-PC9",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1940,
+   "y": 580,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.170/28"
+   },
+   "gateway": "192.168.50.161"
+  },
+  {
+   "name": "DVO-AGENT-PC10",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2020,
+   "y": 580,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.171/28"
+   },
+   "gateway": "192.168.50.161"
+  },
+  {
+   "name": "DVO-SW-STAFF",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 2350,
+   "y": 300,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "DVO-LEAD-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2280,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.178/28"
+   },
+   "gateway": "192.168.50.177"
+  },
+  {
+   "name": "DVO-TL-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2360,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.179/28"
+   },
+   "gateway": "192.168.50.177"
+  },
+  {
+   "name": "DVO-QA-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2440,
+   "y": 430,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.180/28"
+   },
+   "gateway": "192.168.50.177"
+  },
+  {
+   "name": "DVO-HR-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2280,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.181/28"
+   },
+   "gateway": "192.168.50.177"
+  },
+  {
+   "name": "DVO-IT-PC",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 2360,
+   "y": 505,
+   "interfaces": {
+    "FastEthernet0": "192.168.50.182/28"
+   },
+   "gateway": "192.168.50.177"
+  }
+ ],
+ "modules": [
+  {
+   "device": "ISP-CEBU",
+   "slot": "0/0",
+   "module": "HWIC-2T"
+  },
+  {
+   "device": "ISP-CEBU",
+   "slot": "0/1",
+   "module": "HWIC-2T"
+  },
+  {
+   "device": "R-CEBU",
+   "slot": "0/0",
+   "module": "HWIC-2T"
+  },
+  {
+   "device": "R-CLARK",
+   "slot": "0/0",
+   "module": "HWIC-2T"
+  },
+  {
+   "device": "R-DAVAO",
+   "slot": "0/0",
+   "module": "HWIC-2T"
+  }
+ ],
+ "links": [
+  {
+   "device_a": "ISP-CEBU",
+   "port_a": "Serial0/0/0",
+   "device_b": "R-CEBU",
+   "port_b": "Serial0/0/0",
+   "cable": "serial"
+  },
+  {
+   "device_a": "ISP-CEBU",
+   "port_a": "Serial0/0/1",
+   "device_b": "R-CLARK",
+   "port_b": "Serial0/0/0",
+   "cable": "serial"
+  },
+  {
+   "device_a": "ISP-CEBU",
+   "port_a": "Serial0/1/0",
+   "device_b": "R-DAVAO",
+   "port_b": "Serial0/0/0",
+   "cable": "serial"
+  },
+  {
+   "device_a": "R-CEBU",
+   "port_a": "GigabitEthernet0/0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/24",
+   "cable": "straight"
+  },
+  {
+   "device_a": "R-CEBU",
+   "port_a": "GigabitEthernet0/1",
+   "device_b": "DSW-1",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "R-CEBU",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "DSW-2",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DSW-1",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "SW-PRD",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "DSW-1",
+   "port_a": "FastEthernet0/24",
+   "device_b": "SW-QC",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "DSW-2",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "SW-TRN",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "DSW-2",
+   "port_a": "FastEthernet0/24",
+   "device_b": "SW-OFC",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "SRV-1",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/9",
+   "cable": "straight"
+  },
+  {
+   "device_a": "SRV-2",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/10",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AP1",
+   "port_a": "Port 0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AP2",
+   "port_a": "Port 0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/2",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AP3",
+   "port_a": "Port 0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/3",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AP4",
+   "port_a": "Port 0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/4",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AP5",
+   "port_a": "Port 0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/5",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AP6",
+   "port_a": "Port 0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/6",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AP7",
+   "port_a": "Port 0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/7",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AP8",
+   "port_a": "Port 0",
+   "device_b": "SW-CORE",
+   "port_b": "GigabitEthernet1/0/8",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AGENT-PC1",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AGENT-PC2",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/2",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AGENT-PC3",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/3",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AGENT-PC4",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/4",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AGENT-PC5",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/5",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AGENT-PC6",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/6",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AGENT-PC7",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/7",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AGENT-PC8",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/8",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AGENT-PC9",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/9",
+   "cable": "straight"
+  },
+  {
+   "device_a": "AGENT-PC10",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/10",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TL-PC1",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/11",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TL-PC2",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/12",
+   "cable": "straight"
+  },
+  {
+   "device_a": "COPIER",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-PRD",
+   "port_b": "FastEthernet0/13",
+   "cable": "straight"
+  },
+  {
+   "device_a": "QA-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-QC",
+   "port_b": "FastEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "REC-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-QC",
+   "port_b": "FastEthernet0/2",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CONF-LT1",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-QC",
+   "port_b": "FastEthernet0/3",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CONF-LT2",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-QC",
+   "port_b": "FastEthernet0/4",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CONF-TV",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-QC",
+   "port_b": "FastEthernet0/5",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINEE-PC1",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINEE-PC2",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/2",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINEE-PC3",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/3",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINEE-PC4",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/4",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINEE-PC5",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/5",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINEE-PC6",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/6",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINEE-PC7",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/7",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINEE-PC8",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/8",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINEE-PC9",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/9",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINEE-PC10",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/10",
+   "cable": "straight"
+  },
+  {
+   "device_a": "TRAINER-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-TRN",
+   "port_b": "FastEthernet0/11",
+   "cable": "straight"
+  },
+  {
+   "device_a": "IT-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-OFC",
+   "port_b": "FastEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "IT-BENCH",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-OFC",
+   "port_b": "FastEthernet0/2",
+   "cable": "straight"
+  },
+  {
+   "device_a": "OPS-MGR-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-OFC",
+   "port_b": "FastEthernet0/3",
+   "cable": "straight"
+  },
+  {
+   "device_a": "HR-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-OFC",
+   "port_b": "FastEthernet0/4",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLINIC-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-OFC",
+   "port_b": "FastEthernet0/5",
+   "cable": "straight"
+  },
+  {
+   "device_a": "HUDDLE-TV",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-OFC",
+   "port_b": "FastEthernet0/6",
+   "cable": "straight"
+  },
+  {
+   "device_a": "RECEPTION-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "SW-OFC",
+   "port_b": "FastEthernet0/7",
+   "cable": "straight"
+  },
+  {
+   "device_a": "R-CLARK",
+   "port_a": "GigabitEthernet0/0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-AGENT-PC1",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "FastEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-AGENT-PC2",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "FastEthernet0/2",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-AGENT-PC3",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "FastEthernet0/3",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-AGENT-PC4",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "FastEthernet0/4",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-AGENT-PC5",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "FastEthernet0/5",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-AGENT-PC6",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "FastEthernet0/6",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-AGENT-PC7",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "FastEthernet0/7",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-AGENT-PC8",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "FastEthernet0/8",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-AGENT-PC9",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "FastEthernet0/9",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-AGENT-PC10",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "FastEthernet0/10",
+   "cable": "straight"
+  },
+  {
+   "device_a": "R-CLARK",
+   "port_a": "GigabitEthernet0/1",
+   "device_b": "CLK-SW-STAFF",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-LEAD-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-STAFF",
+   "port_b": "FastEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-TL-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-STAFF",
+   "port_b": "FastEthernet0/2",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-QA-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-STAFF",
+   "port_b": "FastEthernet0/3",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-HR-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-STAFF",
+   "port_b": "FastEthernet0/4",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-IT-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "CLK-SW-STAFF",
+   "port_b": "FastEthernet0/5",
+   "cable": "straight"
+  },
+  {
+   "device_a": "R-DAVAO",
+   "port_a": "GigabitEthernet0/0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-AGENT-PC1",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "FastEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-AGENT-PC2",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "FastEthernet0/2",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-AGENT-PC3",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "FastEthernet0/3",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-AGENT-PC4",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "FastEthernet0/4",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-AGENT-PC5",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "FastEthernet0/5",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-AGENT-PC6",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "FastEthernet0/6",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-AGENT-PC7",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "FastEthernet0/7",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-AGENT-PC8",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "FastEthernet0/8",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-AGENT-PC9",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "FastEthernet0/9",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-AGENT-PC10",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "FastEthernet0/10",
+   "cable": "straight"
+  },
+  {
+   "device_a": "R-DAVAO",
+   "port_a": "GigabitEthernet0/1",
+   "device_b": "DVO-SW-STAFF",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-LEAD-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-STAFF",
+   "port_b": "FastEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-TL-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-STAFF",
+   "port_b": "FastEthernet0/2",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-QA-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-STAFF",
+   "port_b": "FastEthernet0/3",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-HR-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-STAFF",
+   "port_b": "FastEthernet0/4",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-IT-PC",
+   "port_a": "FastEthernet0",
+   "device_b": "DVO-SW-STAFF",
+   "port_b": "FastEthernet0/5",
+   "cable": "straight"
+  }
+ ],
+ "dhcp_pools": [
+  {
+   "router": "R-CLARK",
+   "pool_name": "CLARK-AGENTS",
+   "network": "192.168.50.128",
+   "mask": "255.255.255.240",
+   "gateway": "192.168.50.129",
+   "dns": "192.168.50.2",
+   "excluded_start": "192.168.50.129",
+   "excluded_end": "192.168.50.129"
+  },
+  {
+   "router": "R-CLARK",
+   "pool_name": "CLARK-STAFF",
+   "network": "192.168.50.144",
+   "mask": "255.255.255.240",
+   "gateway": "192.168.50.145",
+   "dns": "192.168.50.2",
+   "excluded_start": "192.168.50.145",
+   "excluded_end": "192.168.50.145"
+  },
+  {
+   "router": "R-DAVAO",
+   "pool_name": "DAVAO-AGENTS",
+   "network": "192.168.50.160",
+   "mask": "255.255.255.240",
+   "gateway": "192.168.50.161",
+   "dns": "192.168.50.2",
+   "excluded_start": "192.168.50.161",
+   "excluded_end": "192.168.50.161"
+  },
+  {
+   "router": "R-DAVAO",
+   "pool_name": "DAVAO-STAFF",
+   "network": "192.168.50.176",
+   "mask": "255.255.255.240",
+   "gateway": "192.168.50.177",
+   "dns": "192.168.50.2",
+   "excluded_start": "192.168.50.177",
+   "excluded_end": "192.168.50.177"
+  }
+ ],
+ "static_routes": [
+  {
+   "router": "R-CEBU",
+   "destination": "0.0.0.0",
+   "mask": "0.0.0.0",
+   "next_hop": "192.168.50.193"
+  },
+  {
+   "router": "ISP-CEBU",
+   "destination": "192.168.50.0",
+   "mask": "255.255.255.128",
+   "next_hop": "192.168.50.194"
+  }
+ ],
+ "rip_configs": [
+  {
+   "router": "R-CLARK",
+   "version": 2,
+   "networks": [
+    "192.168.50.0"
+   ]
+  },
+  {
+   "router": "ISP-CEBU",
+   "version": 2,
+   "networks": [
+    "192.168.50.0"
+   ]
+  }
+ ],
+ "eigrp_configs": [
+  {
+   "router": "R-DAVAO",
+   "as_number": 100,
+   "networks": [
+    {
+     "network": "192.168.50.160",
+     "wildcard": "0.0.0.15"
+    },
+    {
+     "network": "192.168.50.176",
+     "wildcard": "0.0.0.15"
+    },
+    {
+     "network": "192.168.50.200",
+     "wildcard": "0.0.0.3"
+    }
+   ]
+  },
+  {
+   "router": "ISP-CEBU",
+   "as_number": 100,
+   "networks": [
+    {
+     "network": "192.168.50.200",
+     "wildcard": "0.0.0.3"
+    }
+   ]
+  }
+ ],
+ "extra_cli": {
+  "ISP-CEBU": [
+   "username admin password cisco",
+   "ip domain-name tulay.ph",
+   "banner motd &WARNING!!! Access to this device is strictly prohibited, anybody caught will be dealt with the full extent of the law!&",
+   "enable secret cisco",
+   "service password-encryption",
+   "line console 0",
+   "password cisco",
+   "login",
+   "exit",
+   "line vty 0 15",
+   "password cisco",
+   "login local",
+   "transport input ssh",
+   "exit",
+   "interface Serial0/0/0",
+   "description WAN to R-CEBU (Cebu HQ)",
+   "clock rate 64000",
+   "exit",
+   "interface Serial0/0/1",
+   "description WAN to R-CLARK (Luzon)",
+   "clock rate 64000",
+   "exit",
+   "interface Serial0/1/0",
+   "description WAN to R-DAVAO (Mindanao)",
+   "clock rate 64000",
+   "exit",
+   "interface Loopback0",
+   "description Simulated Internet (TEST-NET-3)",
+   "ip address 203.0.113.1 255.255.255.0",
+   "exit",
+   "router rip",
+   "passive-interface Serial0/0/0",
+   "passive-interface Serial0/1/0",
+   "redistribute static metric 2",
+   "redistribute eigrp 100 metric 2",
+   "redistribute connected metric 2",
+   "exit",
+   "router eigrp 100",
+   "redistribute static metric 10000 100 255 1 1500",
+   "redistribute rip metric 10000 100 255 1 1500",
+   "redistribute connected metric 10000 100 255 1 1500",
+   "exit",
+   "ip route 0.0.0.0 0.0.0.0 Loopback0",
+   "router rip",
+   "default-information originate",
+   "exit",
+   "ip route 192.168.50.128 255.255.255.240 192.168.50.198 130",
+   "ip route 192.168.50.144 255.255.255.240 192.168.50.198 130",
+   "ip route 192.168.50.160 255.255.255.240 192.168.50.202 180",
+   "ip route 192.168.50.176 255.255.255.240 192.168.50.202 180",
+   "crypto key generate rsa general-keys modulus 2048"
+  ],
+  "R-CEBU": [
+   "username admin password cisco",
+   "ip domain-name tulay.ph",
+   "banner motd &WARNING!!! Access to this device is strictly prohibited, anybody caught will be dealt with the full extent of the law!&",
+   "enable secret cisco",
+   "service password-encryption",
+   "line console 0",
+   "password cisco",
+   "login",
+   "exit",
+   "line vty 0 15",
+   "password cisco",
+   "login local",
+   "transport input ssh",
+   "exit",
+   "interface Serial0/0/0",
+   "description WAN to ISP-CEBU",
+   "exit",
+   "interface GigabitEthernet0/0",
+   "description SERVERS and WI-FI LAN (SW-CORE)",
+   "exit",
+   "interface GigabitEthernet0/1",
+   "description OPERATIONS LAN (DSW-1)",
+   "ip helper-address 192.168.50.2",
+   "exit",
+   "interface GigabitEthernet0/2",
+   "description TRAINING and OFFICES LAN (DSW-2)",
+   "ip helper-address 192.168.50.2",
+   "exit",
+   "crypto key generate rsa general-keys modulus 2048"
+  ],
+  "R-CLARK": [
+   "username admin password cisco",
+   "ip domain-name tulay.ph",
+   "banner motd &WARNING!!! Access to this device is strictly prohibited, anybody caught will be dealt with the full extent of the law!&",
+   "enable secret cisco",
+   "service password-encryption",
+   "line console 0",
+   "password cisco",
+   "login",
+   "exit",
+   "line vty 0 15",
+   "password cisco",
+   "login local",
+   "transport input ssh",
+   "exit",
+   "interface Serial0/0/0",
+   "description WAN to ISP-CEBU",
+   "exit",
+   "interface GigabitEthernet0/0",
+   "description AGENTS LAN",
+   "exit",
+   "interface GigabitEthernet0/1",
+   "description STAFF LAN",
+   "exit",
+   "router rip",
+   "passive-interface GigabitEthernet0/0",
+   "passive-interface GigabitEthernet0/1",
+   "exit",
+   "ip route 0.0.0.0 0.0.0.0 192.168.50.197 130",
+   "crypto key generate rsa general-keys modulus 2048"
+  ],
+  "R-DAVAO": [
+   "username admin password cisco",
+   "ip domain-name tulay.ph",
+   "banner motd &WARNING!!! Access to this device is strictly prohibited, anybody caught will be dealt with the full extent of the law!&",
+   "enable secret cisco",
+   "service password-encryption",
+   "line console 0",
+   "password cisco",
+   "login",
+   "exit",
+   "line vty 0 15",
+   "password cisco",
+   "login local",
+   "transport input ssh",
+   "exit",
+   "interface Serial0/0/0",
+   "description WAN to ISP-CEBU",
+   "exit",
+   "interface GigabitEthernet0/0",
+   "description AGENTS LAN",
+   "exit",
+   "interface GigabitEthernet0/1",
+   "description STAFF LAN",
+   "exit",
+   "router eigrp 100",
+   "passive-interface GigabitEthernet0/0",
+   "passive-interface GigabitEthernet0/1",
+   "exit",
+   "ip route 0.0.0.0 0.0.0.0 192.168.50.201 180",
+   "crypto key generate rsa general-keys modulus 2048"
+  ]
+ }
+}

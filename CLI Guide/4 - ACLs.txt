@@ -1,0 +1,509 @@
+===============================================================================
+ 4 - ACLs (ACCESS CONTROL LISTS)             CLI GUIDE  (Cisco 2901 / 2911)
+===============================================================================
+ In this file
+   A. The 10 rules to remember
+   B. Standard vs extended
+   C. Wildcard masks
+   D. Where to put it: router, port, in or out
+   E. From the task sentence to the ACL (worksheet)
+   F. Templates: numbered, named, VTY, apply, remove
+   G. Ports and protocols
+   H. Worked example: objectives (a)-(e)
+   I. Test matrix + proof for the instructor
+   J. Editing an ACL
+   K. Advanced: "can't START connections in" (return traffic)
+   L. Check it works
+   M. If something breaks
+   N. Common mistakes
+
+ Paste/type ACLs LAST, only after every ping, DHCP and web test passes.
+ Example network: file 1 section B, file 2 section A.
+
+
+===============================================================================
+ A. THE 10 RULES TO REMEMBER
+===============================================================================
+  1. An ACL is a list of permit / deny lines, checked from the TOP.
+  2. The FIRST line that matches decides. The rest are skipped.
+  3. Invisible last line: deny any. No match = dropped.
+     So end with  permit any  (standard) / permit ip any any  (extended)
+     unless the task wants "only X allowed".
+  4. An ACL does nothing until applied:
+       interface:  ip access-group <ID> in|out
+       VTY lines:  access-class <ID> in
+  5. One ACL per port, per direction (in / out). All rules for that spot
+     go into the same ACL.
+  6. Standard = checks the SOURCE only -> put it near the DESTINATION.
+  7. Extended = source + destination + protocol + port -> put it near
+     the SOURCE.
+  8. in = packets ENTERING the router through that port.
+     out = packets LEAVING the router through that port.
+  9. Wildcard, not subnet mask: /24 = 0.0.0.255 (section C).
+ 10. Specific lines first (one host), general lines after (whole LAN).
+
+
+===============================================================================
+ B. STANDARD VS EXTENDED
+===============================================================================
+               Standard                       Extended
+  -----------  -----------------------------  -------------------------------
+  Checks       source address only            protocol, source, destination,
+                                              port
+  Numbers      1-99, 1300-1999                100-199, 2000-2699
+  Named        ip access-list standard NAME   ip access-list extended NAME
+  Place it     near the DESTINATION (out)     near the SOURCE (in)
+  Line         access-list 10 deny            access-list 100 deny tcp
+                 192.168.10.64 0.0.0.31         192.168.10.64 0.0.0.31
+                                                host 192.168.10.2 eq 80
+
+  Why: a standard ACL can't see where a packet is going. Near the source it
+  would block that source from EVERY network. Extended can see the
+  destination, so put it close to the sender and stop the traffic early.
+
+  Task says "use a standard ACL" -> standard, even if extended fits better.
+  Task names a service (web, FTP, ping, Telnet) or a destination host ->
+  extended. Router login (SSH/Telnet TO the router) -> standard on VTY.
+
+
+===============================================================================
+ C. WILDCARD MASKS
+===============================================================================
+  wildcard = 255.255.255.255 - subnet mask
+  0 = this part must match      255 = any value
+
+  Prefix  Subnet mask        Wildcard    Block of
+  ------  -----------------  ----------  --------
+  /24     255.255.255.0      0.0.0.255   256
+  /25     255.255.255.128    0.0.0.127   128
+  /26     255.255.255.192    0.0.0.63    64
+  /27     255.255.255.224    0.0.0.31    32
+  /28     255.255.255.240    0.0.0.15    16
+  /29     255.255.255.248    0.0.0.7     8
+  /30     255.255.255.252    0.0.0.3     4
+  /21     255.255.248.0      0.0.7.255   8 x 256
+  /32     one host           0.0.0.0  -> write:  host 192.168.10.2
+  /0      everyone           255.255.255.255 -> write:  any
+
+  The address before the wildcard = the NETWORK ID (192.168.10.64 for the
+  /27 that holds .65-.94), not a host in it.
+
+  Example network:
+    MAIN-LAN  192.168.10.0   0.0.0.63
+    FF-LAN    192.168.10.64  0.0.0.31
+    SF-LAN    192.168.10.96  0.0.0.31
+    Server    host 192.168.10.2         Admin PC  host 192.168.10.10
+
+
+===============================================================================
+ D. WHERE TO PUT IT: ROUTER, PORT, IN OR OUT
+===============================================================================
+     PC in LAN A --> [g0/1 IN]  ROUTER  [g0/0 OUT] --> LAN B
+
+  Think from the ROUTER's point of view:
+    in  = the packet comes INTO the router through this port
+    out = the packet goes OUT of the router through this port
+
+  Extended (near the source)
+    router: the one the SENDER's LAN plugs into
+    port:   the sender's LAN port
+    dir:    in
+  Standard (near the destination)
+    router: the one the RECEIVER's LAN plugs into
+    port:   the receiver's LAN port
+    dir:    out
+  Router login (VTY)
+    every router named in the task:  line vty 0 15 / access-class <ID> in
+
+  Source is "any" / the Internet?  Put it near the destination (out on the
+  protected LAN's port), even if it is extended.
+
+
+===============================================================================
+ E. FROM THE TASK SENTENCE TO THE ACL (WORKSHEET)
+===============================================================================
+  Answer these 6 questions for each objective, then write the line.
+
+  1. Block or allow?                 -> deny / permit
+  2. FROM who? (source)              -> LAN / one host / any
+  3. TO what? (destination)          -> LAN / one host / any / the router
+  4. WHAT traffic?                   -> all (ip) / web / FTP / ping / ...
+  5. Standard or extended?           -> task says? service/destination named?
+  6. Router + port + in/out?         -> section D
+
+  Then:
+   - write the specific lines first (exceptions: "only PC X may ...")
+   - end with permit any / permit ip any any (unless "only X allowed")
+   - one remark per objective, e.g.  access-list 110 remark (c) ...
+   - start the block with  no access-list <N>  (safe to re-type/re-paste)
+   - apply it, test it (section I)
+
+  Translating common task words
+  ---------------------------------------------------------------------------
+  "cannot access / reach"            deny ip <src> <dst>
+  "cannot browse / open websites"    deny tcp <src> <dst> eq 80  (+ eq 443)
+  "cannot ping"                      deny icmp <src> <dst> echo
+  "cannot FTP"                       deny tcp <src> <dst> eq 21  (+ eq 20)
+  "cannot Telnet / SSH to a PC"      deny tcp <src> <dst> eq 23 / eq 22
+  "cannot send email"                deny tcp <src> <dst> eq 25
+  "only X may ..."                   permit X ... first, then deny the rest
+  "only X may SSH/Telnet the router" VTY ACL: permit X, access-class in
+  "everything else is allowed"       permit ip any any  (last line)
+
+
+===============================================================================
+ F. TEMPLATES: NUMBERED, NAMED, VTY, APPLY, REMOVE
+===============================================================================
+ F1. Standard, numbered
+no access-list <1-99>
+access-list <N> remark <WHAT IT DOES>
+access-list <N> deny <SOURCE NETWORK> <WILDCARD>
+access-list <N> deny host <SOURCE IP>
+access-list <N> permit any
+interface <PORT NEAR THE DESTINATION>
+ ip access-group <N> out
+ exit
+
+ F2. Extended, numbered
+no access-list <100-199>
+access-list <N> remark <WHAT IT DOES>
+access-list <N> deny <PROTOCOL> <SOURCE> <SRC WILDCARD> <DEST> <DST WILDCARD> eq <PORT>
+access-list <N> permit ip any any
+interface <PORT NEAR THE SOURCE>
+ ip access-group <N> in
+ exit
+
+   <PROTOCOL>  ip (everything) | tcp | udp | icmp
+   <SOURCE> / <DEST>:  network + wildcard  |  host <IP>  |  any
+   eq <PORT> (tcp/udp only, after the DESTINATION = destination port)
+   icmp: put "echo" at the end to match ping requests only
+
+ F3. Named (same rules, lines go inside the ACL)
+ip access-list extended <NAME>
+ remark <WHAT IT DOES>
+ deny tcp <SOURCE> <SRC WILDCARD> host <DEST IP> eq <PORT>
+ permit ip any any
+ exit
+interface <PORT>
+ ip access-group <NAME> in
+ exit
+   standard:  ip access-list standard <NAME>  /  deny <SOURCE> <WILDCARD>
+   Remove the whole named ACL:  no ip access-list extended <NAME>
+
+ F4. Router login (VTY) - always standard, always access-class
+no access-list <N>
+access-list <N> remark only <WHO> may SSH/Telnet this router
+access-list <N> permit host <ADMIN PC IP>
+line vty 0 15
+ access-class <N> in
+ exit
+   Everyone not permitted is refused (invisible deny any).
+   Don't lock yourself out: your own PC must be in the permit lines
+   (the console always still works).
+
+ F5. Take an ACL off / put it back (without deleting it)
+interface <PORT>
+ no ip access-group <ID> <in|out>
+ exit
+interface <PORT>
+ ip access-group <ID> <in|out>
+ exit
+
+
+===============================================================================
+ G. PORTS AND PROTOCOLS
+===============================================================================
+  Service        Protocol  Port      ACL keyword you can type
+  -------------  --------  --------  -----------------------------
+  FTP            tcp       20, 21    eq ftp-data / eq ftp
+  SSH            tcp       22        eq 22
+  Telnet         tcp       23        eq telnet
+  Email SMTP     tcp       25        eq smtp
+  DNS            udp       53        eq domain   (udp)
+  DHCP           udp       67 / 68   eq bootps / eq bootpc
+  Web HTTP       tcp       80        eq www
+  Email POP3     tcp       110       eq pop3
+  Web HTTPS      tcp       443       eq 443
+  Ping           icmp      -         echo (request), echo-reply (answer)
+  Everything     ip        -         (no port)
+
+  Numbers always work (eq 80). Websites usually need both 80 and 443.
+
+
+===============================================================================
+ H. WORKED EXAMPLE: OBJECTIVES (a)-(e)
+===============================================================================
+ Example network (file 2 section A). Static hosts: Server 192.168.10.2 and
+ Admin PC 192.168.10.10 in MAIN-LAN; PC 192.168.10.100 in SF-LAN.
+
+ The task said:
+  (a) Use a STANDARD ACL: hosts in FF-LAN must not reach the SF-LAN.
+  (b) Only the Admin PC may SSH/Telnet into the routers.
+  (c) SF-LAN must not open web pages on the Server. Everything else allowed.
+  (d) FF-LAN must not ping the MAIN-LAN. Everything else allowed.
+  (e) Only PC 192.168.10.100 in SF-LAN may ping the Server; the rest of
+      SF-LAN may not.
+
+ WHERE EACH RULE LIVES
+ ---------------------------------------------------------------------------
+  Rule  Objective                                ACL  Type  Router       Where
+  (a)   FF-LAN cannot reach SF-LAN                20  std   SECONDFLOOR  g0/1 out
+  (b)   only Admin PC may log in to routers       10  std   all four     line vty 0 15
+  (c)   SF-LAN: no web pages from the Server     110  ext   SECONDFLOOR  g0/1 in
+  (d)   FF-LAN cannot ping MAIN-LAN              100  ext   FIRSTFLOOR   g0/1 in
+  (e)   only PC .100 of SF-LAN may ping Server   110  ext   SECONDFLOOR  g0/1 in
+ ---------------------------------------------------------------------------
+  (c) and (e) start at the same place (SF-LAN entering SECONDFLOOR g0/1),
+  so they share ACL 110: one ACL per port per direction. (e) goes first
+  because "only PC .100" is the exception to "the rest of SF-LAN".
+
+ WHY STANDARD VS EXTENDED
+  (a) the task asks for standard -> near the destination: SF-LAN's port, out.
+  (b) traffic TO the router itself -> standard on the VTY lines.
+  (c)(d)(e) name a service or a destination host -> extended, near the
+      source: the sender's LAN port, in.
+
+! ============================================================================
+! ===== SECONDFLOOR   ACL 20, 110, 10 =====
+! ============================================================================
+enable
+conf t
+!
+! --- ACL 20 : out on g0/1 (SF-LAN) - who may enter the SF-LAN -------------
+no access-list 20
+access-list 20 remark (a) FF-LAN may not reach the SF-LAN
+access-list 20 deny 192.168.10.64 0.0.0.31
+access-list 20 remark everyone else may still reach the SF-LAN
+access-list 20 permit any
+!
+! --- ACL 110 : in on g0/1 (SF-LAN) - what the SF-LAN may send -------------
+no access-list 110
+access-list 110 remark (e) only PC .100 may ping the Server - exception first
+access-list 110 permit icmp host 192.168.10.100 host 192.168.10.2 echo
+access-list 110 deny icmp 192.168.10.96 0.0.0.31 host 192.168.10.2 echo
+access-list 110 remark (c) no web pages from the Server
+access-list 110 deny tcp 192.168.10.96 0.0.0.31 host 192.168.10.2 eq 80
+access-list 110 deny tcp 192.168.10.96 0.0.0.31 host 192.168.10.2 eq 443
+access-list 110 remark keep DHCP, DNS and everything else working
+access-list 110 permit ip any any
+!
+! --- ACL 10 : router login ------------------------------------------------
+no access-list 10
+access-list 10 remark (b) only the Admin PC may SSH/Telnet this router
+access-list 10 permit host 192.168.10.10
+!
+! --- apply them -----------------------------------------------------------
+interface g0/1
+ ip access-group 20 out
+ ip access-group 110 in
+ exit
+line vty 0 15
+ access-class 10 in
+ exit
+end
+copy running-config startup-config
+
+! ============================================================================
+! ===== FIRSTFLOOR   ACL 100, 10 =====
+! ============================================================================
+enable
+conf t
+!
+! --- ACL 100 : in on g0/1 (FF-LAN) - what the FF-LAN may send -------------
+no access-list 100
+access-list 100 remark (d) FF-LAN may not ping the MAIN-LAN
+access-list 100 deny icmp 192.168.10.64 0.0.0.31 192.168.10.0 0.0.0.63 echo
+access-list 100 remark everything else is allowed
+access-list 100 permit ip any any
+!
+no access-list 10
+access-list 10 remark (b) only the Admin PC may SSH/Telnet this router
+access-list 10 permit host 192.168.10.10
+!
+interface g0/1
+ ip access-group 100 in
+ exit
+line vty 0 15
+ access-class 10 in
+ exit
+end
+copy running-config startup-config
+
+! ============================================================================
+! ===== MAIN and ISP   ACL 10 only =====
+! ============================================================================
+enable
+conf t
+no access-list 10
+access-list 10 remark (b) only the Admin PC may SSH/Telnet this router
+access-list 10 permit host 192.168.10.10
+line vty 0 15
+ access-class 10 in
+ exit
+end
+copy running-config startup-config
+
+ Named version of ACL 110 (if the task wants names):
+ip access-list extended SF-LAN-IN
+ remark (e) only PC .100 may ping the Server
+ permit icmp host 192.168.10.100 host 192.168.10.2 echo
+ deny icmp 192.168.10.96 0.0.0.31 host 192.168.10.2 echo
+ remark (c) no web pages from the Server
+ deny tcp 192.168.10.96 0.0.0.31 host 192.168.10.2 eq 80
+ deny tcp 192.168.10.96 0.0.0.31 host 192.168.10.2 eq 443
+ permit ip any any
+ exit
+interface g0/1
+ ip access-group SF-LAN-IN in
+ exit
+
+
+===============================================================================
+ I. TEST MATRIX + PROOF FOR THE INSTRUCTOR
+===============================================================================
+ Rule  From                Command on the device             Expected
+ ---------------------------------------------------------------------------
+ (a)   FF PC (.75)         ping 192.168.10.107 (SF PC)       fails
+ (a)   MAIN PC (.11)       ping 192.168.10.107 (SF PC)       replies
+ (a)   SF PC (.107)        ping 192.168.10.75 (FF PC)        fails (*)
+ (b)   Admin PC (.10)      ssh -l admin 192.168.10.97        Password:
+ (b)   FF PC (.75)         ssh -l admin 192.168.10.65        refused
+ (c)   SF PC (.107)        browser http://192.168.10.2       fails
+ (c)   FF PC (.75)         browser http://192.168.10.2       loads
+ (d)   FF PC (.75)         ping 192.168.10.2                 fails
+ (d)   MAIN PC (.11)       ping 192.168.10.75 (FF PC)        replies (**)
+ (e)   PC .100 (SF)        ping 192.168.10.2                 replies
+ (e)   SF PC (.107)        ping 192.168.10.2                 fails
+ ---------------------------------------------------------------------------
+ (*)  side effect of a STANDARD ACL: the SF PC's ping reaches the FF PC,
+      but the FF PC's reply is dropped by ACL 20 on its way into the
+      SF-LAN. Say this to the instructor; it is normal.
+ (**) ACL 100 blocks "echo" (ping requests) only, so the FF PC's
+      echo-reply still gets out. Blocking one direction of ping is fine.
+
+ Before testing: real Windows PCs block incoming ping in their firewall.
+ Allow it on every test PC (Command Prompt as administrator):
+   netsh advfirewall firewall add rule name="Allow ICMPv4" protocol=icmpv4:8,any dir=in action=allow
+ Otherwise a "fails" may be the PC's firewall, not your ACL. Test every
+ ping once BEFORE adding the ACLs: it must work then.
+
+ What "fails" looks like:
+   Destination host unreachable / Destination net unreachable
+       = the router dropped it with an ACL (good)
+   Request timed out
+       = the reply was blocked, or routing is broken (check without ACLs)
+   refused: "% Connection refused" / PuTTY "Network error: Connection
+       refused"  = VTY ACL (access-class) said no
+
+ PROOF FOR THE INSTRUCTOR
+   clear access-list counters         (on the router, before the test)
+   <run the test from the PC>
+   show access-lists                  -> the matching line's counter went up
+                                         e.g. "20 deny icmp ... (4 matches)"
+   show ip interface g0/1             -> "Inbound  access list is 110"
+                                         "Outgoing access list is 20"
+   show running-config | section line vty   -> "access-class 10 in"
+
+
+===============================================================================
+ J. EDITING AN ACL
+===============================================================================
+ Numbered ACL: you can't safely change one line by typing it again
+ (it is added at the END). Re-type the whole list:
+   no access-list 110        <- deletes the WHOLE list
+   access-list 110 ...       <- every line again, in order
+ Note: "no access-list 110 deny tcp ..." ALSO deletes the whole list.
+
+ Named ACL (or a numbered one opened as named): edit by line number
+   show access-lists 110               -> lines are numbered 10, 20, 30 ...
+   ip access-list extended 110         (works for numbered lists too)
+    no 30                              -> remove line 30
+    25 deny tcp host 192.168.10.98 host 192.168.10.2 eq 21
+                                       -> insert between 20 and 30
+    exit
+
+ While you edit, take it off the port first (F5), then put it back.
+
+
+===============================================================================
+ K. ADVANCED: "CAN'T START CONNECTIONS IN" (RETURN TRAFFIC)
+===============================================================================
+ Task: "Other LANs must not access the MAIN-LAN, but the MAIN-LAN can still
+ reach everything." A plain deny would also drop the REPLIES coming back
+ to MAIN-LAN. Allow replies, deny new connections - out on MAIN-LAN's port:
+
+no access-list 120
+access-list 120 remark replies to connections the MAIN-LAN started
+access-list 120 permit tcp any 192.168.10.0 0.0.0.63 established
+access-list 120 permit icmp any 192.168.10.0 0.0.0.63 echo-reply
+access-list 120 permit udp any eq 53 192.168.10.0 0.0.0.63
+access-list 120 remark nobody else may start a connection into the MAIN-LAN
+access-list 120 deny ip any 192.168.10.0 0.0.0.63
+access-list 120 permit ip any any
+interface g0/0
+ ip access-group 120 out
+ exit
+
+  established   = TCP replies (packets of a connection already open)
+  echo-reply    = answers to pings the MAIN-LAN sent
+  udp eq 53     = DNS answers (from port 53)
+  DHCP from this same router is not affected (router's own traffic is not
+  filtered by its outbound ACL).
+
+
+===============================================================================
+ L. CHECK IT WORKS
+===============================================================================
+  show access-lists                 every ACL, numbered lines, match counts
+  show access-lists 110             one ACL
+  show ip interface g0/1            "Inbound/Outgoing access list is ..."
+  show running-config | include access      ACL lines + where applied
+  show running-config | section line vty    access-class on the VTY lines
+  clear access-list counters        reset counts before a test
+
+
+===============================================================================
+ M. IF SOMETHING BREAKS
+===============================================================================
+  Whole LAN dies, PCs get 169.254.x.x
+      An ACL on that LAN's port has no permit at the end. Quick fix:
+      interface g0/1 / no ip access-group 110 in   then correct the list.
+  Rule seems ignored
+      Wrong port or direction, or a broader permit sits ABOVE the deny
+      (first match wins). show ip interface <port> + show access-lists.
+  Everyone can still SSH
+      access-class missing, or put on 0 4 while people use 5-15:
+      use line vty 0 15. (ip access-group on an interface does NOT
+      protect the VTY lines.)
+  Nobody can SSH, not even the admin
+      Admin PC's IP not permitted (check its real IP with ipconfig), or
+      it is a DHCP address that changed. Use the console to fix.
+  Pings fail one way only
+      Normal for standard ACLs and "echo" rules (section I notes), or the
+      reply is blocked: test both directions.
+  A whole ACL vanished
+      "no access-list 110 ..." deleted all of it. Re-type the block.
+
+
+===============================================================================
+ N. COMMON MISTAKES
+===============================================================================
+  Mistake                              What happens        Fix
+  -----------------------------------  ------------------  ------------------
+  subnet mask instead of wildcard      wrong addresses     0.0.0.255 not
+  (192.168.10.0 255.255.255.0)         matched             255.255.255.0
+  no permit at the end                 everything else     permit ip any any
+                                       blocked
+  wrong direction (in/out)             never matches       router's view:
+                                                           in = entering
+  standard ACL near the source         source loses every  near destination
+                                       network
+  exception below the block            never matches       specific first
+  ACL written but not applied          nothing happens     ip access-group /
+                                                           access-class
+  host IP that is the network ID       matches nothing     host .2, or the
+  (host 192.168.10.64)                 useful              network + wildcard
+  "eq 80" on a standard ACL            % Invalid input     use extended
+  port before the destination          wrong match         ... <dst> eq 80
+  ACL on the WAN port by mistake       blocks routing      LAN port, unless
+                                       updates too         the task says so

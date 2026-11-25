@@ -1,0 +1,41 @@
+code,item,qty
+F1,"Agent workstation 1.2×0.7 m, 1.2 m partition",10
+F2,Ergonomic task chair,30
+F3,Team leader desk 1.4×0.7 m,2
+F4,Training desk 1.2×0.6 m,10
+F5,Trainer desk 1.4×0.7 m,1
+F6,Conference table 4.8×1.2 m,1
+F7,"Conference chair, mid-back",14
+F8,Office desk 1.2–1.6 m,6
+F9,Visitor / meeting chair,11
+F10,Filing / storage cabinet,5
+F11,"Steel shelving 1.2 m, 5-tier",7
+F12,"Meeting table (QA, huddle)",2
+F13,Cafeteria table 1.2×0.8 m,6
+F14,Cafeteria chair,24
+F15,Pantry counter 5 m w/ sink,1
+F16,Refrigerator,2
+F17,Reception counter 3.0 m,1
+F18,"Sofa, 3-seater",4
+F19,Armchair,3
+F20,Coffee / side table,3
+F21,Single bed w/ foam (nap),6
+F22,"Steel locker, 3-door",8
+F23,Locker bench 2.0 m,1
+F24,55-inch TV display,3
+F25,Projector screen + whiteboard,1
+F26,Multifunction printer/copier,1
+F27,Water dispenser,2
+F28,Clinic examination bed,1
+F29,Medicine cabinet,1
+F30,42U server rack (in cabling cost),2
+F31,Fire extinguisher ABC 10 lb,4
+F32,Fire extinguisher CO2 (MDF),1
+F33,Indoor plant,3
+F34,"Microwave oven 25 L, 1,200 W",1
+AC-1,Ceiling cassette 3.0 TR,5
+AC-2,Ceiling cassette 2.0 TR,2
+AC-3,"Wall split 2.5 HP, inverter",1
+AC-4,"Wall split 2.0 HP, inverter",3
+AC-5,"Wall split 1.5 HP, inverter",2
+AC-6,"Wall split 1.0 HP, inverter",6

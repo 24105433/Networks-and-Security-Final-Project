@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import floorplan_gen as fp  # noqa: E402
 from cabling import DROPS, CABINETS  # noqa: E402
+import pt_branch3tier as b3  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "pt", "backgrounds")
@@ -314,16 +315,23 @@ def hq_devices():
     return d
 
 
+BRANCH_STAFF_XY = {"TL-PC": (4.7, 6.65, ("S", 0.6)), "QA-PC": (27.1, 0.8, ("S", 0.6)),
+                   "LEAD-PC": (29.8, 11.95, ("N", 0.55)), "HR-PC": (29.8, 14.35, ("S", 0.6)),
+                   "IT-PC": (26.25, 11.0, ("W", 0.5))}
+
+
 def branch_devices(tag):
+    """PCs at their drops; 'sp' = full patch path from pt_branch3tier (wall jack -> patch panel -> switch port)."""
     d = []
-    for i in range(10):
-        d.append((f"{tag}-AGENT-PC{i + 1}", *AGENT_XY[i], "AGT", f"D{i + 1:02d}", f"Fa0/{i + 1}",
-                  pod_label(i)))
-    staff = [("TL-PC", 4.7, 6.65, ("S", 0.6)), ("QA-PC", 27.1, 0.8, ("S", 0.6)),
-             ("LEAD-PC", 29.8, 11.95, ("N", 0.55)), ("HR-PC", 29.8, 14.35, ("S", 0.6)),
-             ("IT-PC", 26.25, 11.0, ("W", 0.5))]
-    for k, (n, x, y, lab) in enumerate(staff, 1):
-        d.append((f"{tag}-{n}", x, y, "STF", f"D{10 + k:02d}", f"Fa0/{k}", lab))
+    short = lambda s: s.split("-", 1)[1]   # noqa: E731  drop the site tag
+    for k, (pc, wj, jack, pp, n, sw, port) in enumerate(b3.drops(tag), 1):
+        path = f"{short(wj)} J{jack} → {short(pp)}-{n} → {short(sw)} Fa0/{port}"
+        if "AGENT" in pc:
+            i = int(pc.split("PC")[-1]) - 1
+            d.append((pc, *AGENT_XY[i], "AGT", f"D{k:02d}", path, pod_label(i)))
+        else:
+            x, y, lab = BRANCH_STAFF_XY[short(pc)]
+            d.append((pc, x, y, "STF", f"D{k:02d}", path, lab))
     return d
 
 
@@ -340,8 +348,8 @@ def floor(site):
     hq = site == "hq"
     tag = {"clark": "CLK", "davao": "DVO"}.get(site)
     lans = LAN if hq else {
-        "AGT": ("#1971C2", f"AGENTS LAN · {tag}-SW-AGENTS · 192.168.50.{128 if tag == 'CLK' else 160}/28"),
-        "STF": ("#2B8A3E", f"STAFF LAN · {tag}-SW-STAFF · 192.168.50.{144 if tag == 'CLK' else 176}/28")}
+        "AGT": ("#1971C2", f"AGENTS LAN .{128 if tag == 'CLK' else 160}/28 · DSW-1 → SW-AGENTS (CAB-P)"),
+        "STF": ("#2B8A3E", f"STAFF LAN .{144 if tag == 'CLK' else 176}/28 · DSW-2 → SW-STAFF (IDF-2)")}
     devs = hq_devices() if hq else branch_devices(tag)
     over = {} if hq else {"PRD": "PRODUCTION FLOOR\n10 agents + 1 team leader", "OPS": "SITE LEAD",
                           "MDF": "MDF", "TRN": "TRAINING ROOM"}
@@ -373,14 +381,23 @@ def floor(site):
     b.append(f'<rect x="{fx(x)}" y="{fy(y)}" width="{w * S}" height="{h * S}" fill="none" stroke="#ADB5BD" '
              f'stroke-width="3" stroke-dasharray="14 8"/>')
     b.append(t(fx(x + w / 2), fy(y + h / 2) + 9, "future pod (10 seats)", 24, "#ADB5BD", "middle"))
-    if hq:   # IDF and room cabinets (PT: wiring closets / racks)
-        for cab, (room, cx, cy, size, sws, up) in CABINETS.items():
-            b.append(f'<rect x="{fx(cx) - 22}" y="{fy(cy) - 16}" width="44" height="32" fill="#C92A2A" '
-                     f'stroke="#FFFFFF" stroke-width="3"/>')
-            b.append(t(fx(cx), fy(cy) + (44 if cab == "IDF-2" else -26), f"{cab}: {', '.join(sws)}", 22, "#C92A2A", "middle", "bold",
-                       'paint-order="stroke" stroke="#FFFFFF" stroke-width="6"'))
+    # IDF and room cabinets (PT: wiring closets / racks); branches use the same wall positions as HQ
+    cab_list = ({c: v[4] for c, v in CABINETS.items()} if hq else
+                {c: sws + ["PP-A" if "SW-AGENTS" in sws else "PP-S"] if c != "IDF-1" else sws
+                 for c, (room, sws) in b3.CABINETS.items()})
+    for cab, sws in cab_list.items():
+        cx, cy = CABINETS[cab][1], CABINETS[cab][2]
+        b.append(f'<rect x="{fx(cx) - 22}" y="{fy(cy) - 16}" width="44" height="32" fill="#C92A2A" '
+                 f'stroke="#FFFFFF" stroke-width="3"/>')
+        halo = 'paint-order="stroke" stroke="#FFFFFF" stroke-width="6"'
+        if cab == "IDF-2" and not hq:   # 3 items: two lines above the cabinet, inside the IT office
+            b.append(t(fx(cx), fy(cy) - 56, f"{cab}: {sws[0]},", 22, "#C92A2A", "middle", "bold", halo))
+            b.append(t(fx(cx), fy(cy) - 28, ", ".join(sws[1:]), 22, "#C92A2A", "middle", "bold", halo))
+        else:
+            b.append(t(fx(cx), fy(cy) + (44 if cab == "IDF-2" else -26), f"{cab}: {', '.join(sws)}", 22, "#C92A2A",
+                       "middle", "bold", halo))
     rack = (["R1: R-CEBU, SW-CORE", "R2: SRV-1, SRV-2", "(core)"] if hq else
-            [f"R1: R-{'CLARK' if tag == 'CLK' else 'DAVAO'},", f"{tag}-SW-AGENTS,", f"{tag}-SW-STAFF"])
+            [f"R1: R-{'CLARK' if tag == 'CLK' else 'DAVAO'}", "(core)"])
     for k, line in enumerate(rack):
         b.append(t(fx(19.3), fy(14.0) + k * 30, line, 22, "#5F3DC4", weight="bold"))
     if not CLEAN:   # PT hint only on the pt/backgrounds copies, not the report figures
@@ -412,7 +429,7 @@ def floor(site):
                  "davao": "DAVAO BRANCH (Mindanao)"}[site]
     b.append(t(OX, 70, f"TULAY CONTACT SOLUTIONS · {site_name}", 48, "#212529", weight="bold"))
     sub = ("Floor plan with every PT device at its drop · 40 × 26 m = 1,040 sqm" if hq else
-           "Standard Tulay floor plate (same as Cebu HQ) · 15 PT devices at their drops · 40 × 26 m")
+           "Same floor plate as Cebu HQ · 3-tier: MDF → IDF-1, IDF-2 → CAB-P · 15 PCs at their drops · 40 × 26 m")
     b.append(t(OX, 120, sub, 28, "#495057"))
     sx, sy = fx(30), 110
     b.append(f'<rect x="{sx}" y="{sy - 12}" width="{5 * S}" height="12" fill="#212529"/>'
@@ -439,13 +456,18 @@ def floor(site):
         y += 30
         b.append(t(px, y, f"On the plan, names omit '{tag}-'", 19, "#6C757D"))
     y += 52
-    b.append(t(px, y, "DROP · PT DEVICE · SWITCH PORT", 21, "#212529", weight="bold"))
+    b.append(t(px, y, "DROP · PT DEVICE · SWITCH PORT" if hq else "DROP · PC · PATCH PATH", 21,
+               "#212529", weight="bold"))
     y += 34
-    size = 17 if hq else 20
+    size = 17 if hq else 19
     for name, x, yy, lan, dno, sp, _ in devs:
-        b.append(t(px, y, f"{dno}  {name}", size, lans[lan][0], weight="bold"))
-        b.append(t(OX + 40 * S + 34 + 368 - 6, y, sp, size - 2, "#495057", "end"))
-        y += size + (12 if hq else 16)
+        b.append(t(px, y, f"{dno}  {name if hq else name.split('-', 1)[1]}", size, lans[lan][0], weight="bold"))
+        if hq:
+            b.append(t(OX + 40 * S + 34 + 368 - 6, y, sp, size - 2, "#495057", "end"))
+            y += size + 12
+        else:   # branch: the patch path on its own line under the PC
+            b.append(t(px + 14, y + 24, sp, 15, "#495057"))
+            y += 58
     y += 20
     for s in (() if CLEAN else ("PT: Building > Set Background >", "this file. Drag each device to", "its marker.")):
         b.append(t(px, y, s, 20, "#6C757D"))

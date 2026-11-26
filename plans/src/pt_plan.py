@@ -139,20 +139,26 @@ for r in drops:
     dev(name, model, cat, x, y, ifs, gw)
     link(name, "FastEthernet0", sw, "FastEthernet0/" + r["port"].split("/")[-1])
 
-# ------------------------------------------------------------------ branches: one LAN per router port
-STAFF = ["LEAD-PC", "TL-PC", "QA-PC", "HR-PC", "IT-PC"]
+# ------------------------------------------------------------------ branches: 3-tier like HQ (pt_branch3tier.py)
+# R Gi0/0 -> DSW-1 (IDF-1) -> SW-AGENTS (CAB-P); R Gi0/1 -> DSW-2 (IDF-2) -> SW-STAFF. No PC on a DSW.
+# Wall mounts and patch panels are added live (pt/branch3tier.json), as for HQ.
+import pt_branch3tier as b3   # noqa: E402
+
 for site, tag, rtr, sx in ((CLK, "CLK", "R-CLARK", 150), (DVO, "DVO", "R-DAVAO", 2050)):
-    for lan, port, names, swx, cols in (
-            ("AGENTS LAN", "GigabitEthernet0/0", [f"AGENT-PC{i}" for i in range(1, 11)], sx, 4),
-            ("STAFF LAN", "GigabitEthernet0/1", STAFF, sx + 300, 3)):
-        sw = f"{tag}-SW-{lan.split()[0]}"
-        dev(sw, "2960-24TT", "switch", swx, 300, role="access_switch")
-        link(rtr, port, sw, "GigabitEthernet0/1")
-        for i, n in enumerate(names):
-            x, y = grid(swx - 110 if cols == 4 else swx - 70, 430, i, cols)
-            # address inside the router pool (.2 onward, never the broadcast) -> the deploy puts the host on DHCP
-            dev(f"{tag}-{n}", "PC-PT", "pc", x, y, {"FastEthernet0": addr(site, lan, 2 + i)}, ip(site, lan, 1))
-            link(f"{tag}-{n}", "FastEthernet0", sw, f"FastEthernet0/{i + 1}")
+    for sw, x, y, role in ((f"{tag}-DSW-1", sx, 250, "distribution_switch"),
+                           (f"{tag}-DSW-2", sx + 300, 250, "distribution_switch"),
+                           (f"{tag}-SW-AGENTS", sx, 330, "access_switch"),
+                           (f"{tag}-SW-STAFF", sx + 300, 330, "access_switch")):
+        dev(sw, "2960-24TT", "switch", x, y, role=role)
+    for a, pa, b, pb, cable in b3.uplinks(tag):
+        link(a, pa, b, pb, cable)
+    for i, (pc, _, _, _, _, sw, port) in enumerate(b3.drops(tag)):
+        lan = "AGENTS LAN" if sw.endswith("AGENTS") else "STAFF LAN"
+        k = port - 1   # host index inside its LAN
+        x, y = grid(sx - 110, 430, i, 4) if lan == "AGENTS LAN" else grid(sx + 230, 430, k, 3)
+        # address inside the router pool (.2 onward, never the broadcast) -> the deploy puts the host on DHCP
+        dev(pc, "PC-PT", "pc", x, y, {"FastEthernet0": addr(site, lan, 2 + k)}, ip(site, lan, 1))
+        link(pc, "FastEthernet0", sw, f"FastEthernet0/{port}")
 
 # ------------------------------------------------------------------ router DHCP pools (branches)
 pools = []

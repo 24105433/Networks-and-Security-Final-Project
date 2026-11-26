@@ -619,12 +619,42 @@
    "gateway": ""
   },
   {
+   "name": "CLK-DSW-1",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 150,
+   "y": 250,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "CLK-DSW-2",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 450,
+   "y": 250,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
    "name": "CLK-SW-AGENTS",
    "model": "2960-24TT",
    "category": "switch",
    "role": "access_switch",
    "x": 150,
-   "y": 300,
+   "y": 330,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "CLK-SW-STAFF",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 450,
+   "y": 330,
    "interfaces": {},
    "gateway": ""
   },
@@ -749,16 +779,6 @@
    "gateway": "192.168.50.129"
   },
   {
-   "name": "CLK-SW-STAFF",
-   "model": "2960-24TT",
-   "category": "switch",
-   "role": "access_switch",
-   "x": 450,
-   "y": 300,
-   "interfaces": {},
-   "gateway": ""
-  },
-  {
    "name": "CLK-LEAD-PC",
    "model": "PC-PT",
    "category": "pc",
@@ -819,12 +839,42 @@
    "gateway": "192.168.50.145"
   },
   {
+   "name": "DVO-DSW-1",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 2050,
+   "y": 250,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "DVO-DSW-2",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 2350,
+   "y": 250,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
    "name": "DVO-SW-AGENTS",
    "model": "2960-24TT",
    "category": "switch",
    "role": "access_switch",
    "x": 2050,
-   "y": 300,
+   "y": 330,
+   "interfaces": {},
+   "gateway": ""
+  },
+  {
+   "name": "DVO-SW-STAFF",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 2350,
+   "y": 330,
    "interfaces": {},
    "gateway": ""
   },
@@ -947,16 +997,6 @@
     "FastEthernet0": "192.168.50.171/28"
    },
    "gateway": "192.168.50.161"
-  },
-  {
-   "name": "DVO-SW-STAFF",
-   "model": "2960-24TT",
-   "category": "switch",
-   "role": "access_switch",
-   "x": 2350,
-   "y": 300,
-   "interfaces": {},
-   "gateway": ""
   },
   {
    "name": "DVO-LEAD-PC",
@@ -1442,9 +1482,30 @@
   {
    "device_a": "R-CLARK",
    "port_a": "GigabitEthernet0/0",
-   "device_b": "CLK-SW-AGENTS",
+   "device_b": "CLK-DSW-1",
    "port_b": "GigabitEthernet0/1",
    "cable": "straight"
+  },
+  {
+   "device_a": "R-CLARK",
+   "port_a": "GigabitEthernet0/1",
+   "device_b": "CLK-DSW-2",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "CLK-DSW-1",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "CLK-SW-AGENTS",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "CLK-DSW-2",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "CLK-SW-STAFF",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
   },
   {
    "device_a": "CLK-AGENT-PC1",
@@ -1517,13 +1578,6 @@
    "cable": "straight"
   },
   {
-   "device_a": "R-CLARK",
-   "port_a": "GigabitEthernet0/1",
-   "device_b": "CLK-SW-STAFF",
-   "port_b": "GigabitEthernet0/1",
-   "cable": "straight"
-  },
-  {
    "device_a": "CLK-LEAD-PC",
    "port_a": "FastEthernet0",
    "device_b": "CLK-SW-STAFF",
@@ -1561,9 +1615,30 @@
   {
    "device_a": "R-DAVAO",
    "port_a": "GigabitEthernet0/0",
-   "device_b": "DVO-SW-AGENTS",
+   "device_b": "DVO-DSW-1",
    "port_b": "GigabitEthernet0/1",
    "cable": "straight"
+  },
+  {
+   "device_a": "R-DAVAO",
+   "port_a": "GigabitEthernet0/1",
+   "device_b": "DVO-DSW-2",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "DVO-DSW-1",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "DVO-SW-AGENTS",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "DVO-DSW-2",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "DVO-SW-STAFF",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
   },
   {
    "device_a": "DVO-AGENT-PC1",
@@ -1633,13 +1708,6 @@
    "port_a": "FastEthernet0",
    "device_b": "DVO-SW-AGENTS",
    "port_b": "FastEthernet0/10",
-   "cable": "straight"
-  },
-  {
-   "device_a": "R-DAVAO",
-   "port_a": "GigabitEthernet0/1",
-   "device_b": "DVO-SW-STAFF",
-   "port_b": "GigabitEthernet0/1",
    "cable": "straight"
   },
   {

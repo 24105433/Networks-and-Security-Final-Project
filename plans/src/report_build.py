@@ -211,15 +211,18 @@ def topology_png():
     node(740, 960, 320, 200, "SRV-1 .2 · SRV-2 .3", ["DNS · Web · DHCP", "AP1–AP8, 2 Wi-Fi laptops"], P_)
     node(1140, 960, 320, 200, "SW-PRD · SW-QC", ["access: 13 + 5 drops", "agents, TL, QA, conference"], P_)
     node(1540, 960, 320, 200, "SW-TRN · SW-OFC", ["access: 11 + 7 drops", "training, offices, reception"], P_)
-    # branch switch boxes: 320 wide, title capped at 26 px so the all-caps names keep a margin
-    line(300, 560, 180, 700, "Gi0/0", C)
-    line(300, 560, 520, 700, "Gi0/1", C)
-    node(20, 700, 320, 170, "CLK-SW-AGENTS", ["10 agent PCs", ".128/28"], C, 26)
-    node(360, 700, 320, 170, "CLK-SW-STAFF", ["5 staff PCs", ".144/28"], C, 26)
-    line(2300, 560, 2080, 700, "Gi0/0", D)
-    line(2300, 560, 2420, 700, "Gi0/1", D)
-    node(1920, 700, 320, 170, "DVO-SW-AGENTS", ["10 agent PCs", ".160/28"], D, 26)
-    node(2260, 700, 320, 170, "DVO-SW-STAFF", ["5 staff PCs", ".176/28"], D, 26)
+    # branches, 3-tier like HQ: router -> DSW-1/DSW-2 (IDF) -> SW-AGENTS (CAB-P) / SW-STAFF (IDF-2)
+    # boxes 320 wide, titles capped at 26 px so the all-caps names keep a margin
+    for tag, rx, x1, x2, col, a_net, s_net in (("CLK", 300, 20, 360, C, ".128/28", ".144/28"),
+                                                ("DVO", 2300, 1920, 2260, D, ".160/28", ".176/28")):
+        line(rx, 560, x1 + 160, 700, "Gi0/0", col)
+        line(rx, 560, x2 + 160, 700, "Gi0/1", col)
+        node(x1, 700, 320, 170, f"{tag}-DSW-1", ["IDF-1 · AGENTS LAN", a_net], col, 26)
+        node(x2, 700, 320, 170, f"{tag}-DSW-2", ["IDF-2 · STAFF LAN", s_net], col, 26)
+        for x in (x1 + 160, x2 + 160):
+            line(x, 870, x, 960, color=col)
+        node(x1, 960, 320, 200, f"{tag}-SW-AGENTS", ["CAB-P · PP-A", "10 agent PCs"], col, 26)
+        node(x2, 960, 320, 200, f"{tag}-SW-STAFF", ["IDF-2 · PP-S", "5 staff PCs"], col, 26)
     box.append(t(40, 1220, "IPv4 192.168.50.x; IPv6 2001:DB8:ACAD:x::/64, stateful DHCPv6. Serial WAN: ISP end = DCE. "
                  "One LAN per router port.", 26, "#6C757D"))
     out = os.path.join(REP, "figs")
@@ -265,7 +268,7 @@ P("Tulay Contact Solutions, Inc. is a proposed voice BPO (outsourced customer su
 B(["Communication: Cat6 drops for VoIP softphones, PoE Wi-Fi, DNS and an intranet.",
    "Scalability: the HQ operations LAN (192.168.50.64/27) holds a 10-seat future pod; branch /28s have 3 spare "
    "addresses, so branch seat growth takes the reserved, unused 192.168.50.224/27 block.",
-   "Reliability: short TIA-compliant links, 3-tier MDF/IDF layout at HQ, separated power and data, UPS.",
+   "Reliability: short TIA-compliant links, 3-tier MDF/IDF layout at all three sites, separated power and data, UPS.",
    "Management: labeled cabling, SSH-only router access, DHCP, ACLs."])
 H2("1.2 Problem Statement")
 N([f"How can a 1,040 sqm floor be laid out, powered, lit and cabled for the HQ's {HQ_USERS} users within code?",
@@ -358,7 +361,7 @@ P("EN 12464-1 (European Committee for Standardization [CEN], 2021) recommends ma
 H2("2.5 Network Cabling, Devices, and Infrastructure")
 P("Cisco Networking Academy (2020a, 2020b) describes the three-layer hierarchy: core, distribution and access; "
   "access switches serve end devices, distribution switches aggregate them, PoE switches power access points, and "
-  "routers join networks. Small sites may collapse the core and distribution layers into one device.")
+  "routers join networks.")
 H2("2.6 IP Addressing, VLSM, Routing, and Network Protocols")
 P("RFC 1918 reserves 192.168.0.0/16 for private use (Rekhter et al., 1996). VLSM and CIDR assign subnets "
   "largest-first so each site summarizes (Fuller & Li, 2006). DHCP relays across routers (Droms, 1997). RIPv2 is "
@@ -376,10 +379,9 @@ P("Cisco Packet Tracer 9.0.1 (Cisco Systems, 2026) provides logical and physical
   "lighting, and some IOS features behave differently from real routers (§4.9).")
 H2("2.8 Synthesis and Application to the Proposed Project")
 P("The sources point to one design: short Cat6 links to a central MDF, code-based power and lighting, a summarizable "
-  "VLSM plan, mixed routing joined at one redistribution point, and inbound ACLs. The HQ applies the full three "
-  "tiers (MDF core, two IDFs, room access switches). Clark and Davao, each 15 users on one floor zone, use a "
-  "collapsed core: the branch router and its two LAN switches combine the core and distribution roles, the allowance "
-  "the instructor gave for small sites. The gap the sources leave, a costed three-site BPO design verified end to "
+  "VLSM plan, mixed routing joined at one redistribution point, and inbound ACLs. All three sites apply the full "
+  "three tiers (MDF core, two IDFs, room access switches); without VLANs, each distribution switch carries one router "
+  "LAN and no PC plugs into it. The gap the sources leave, a costed three-site BPO design verified end to "
   f"end, is what this project fills. Table {nt()} maps each source to its use here.")
 T("Source evaluation", ["Category", "Author / organization and year", "Key finding or recommendation",
                         "Application to this project"], [
@@ -393,8 +395,8 @@ T("Source evaluation", ["Category", "Author / organization and year", "Key findi
      "2001:DB8:ACAD::/48, router DHCPv6 pools"],
     ["Routing", "Malkin (1998); Malkin & Minnear (1997); Savage et al. (2016); Odom (2020)",
      "RIPv2, RIPng, EIGRP, seed metrics", "ISP-CEBU redistribution"],
-    ["Hierarchy", "Cisco Networking Academy (2020a, 2020b)", "Core–distribution–access; collapsed core for small sites",
-     "3-tier HQ; collapsed-core branches"],
+    ["Hierarchy", "Cisco Networking Academy (2020a, 2020b)", "Core–distribution–access layers",
+     "3-tier at all three sites; no PC on a distribution switch"],
     ["Security", "Cisco Networking Academy (2020c)", "ACL placement, access-class", "ACL 10, 101–103"]],
   [1500, 2600, 2600, 2300], font=9)
 
@@ -503,8 +505,9 @@ B(["Switches beside each room's entry door, latch side, 1.2 m above floor: S sin
 plan_cost("Lighting", "Lighting")
 H2("3.9 Structured Cabling Plan and Cost Analysis")
 P("Sheet C-1 (Appendix C) shows outlets, trays, cabinets and backbone; Sheet C-2 shows the racks, cabinets, drop "
-  "and backbone schedules. The HQ follows the required 3-tier hierarchy; without VLANs, each distribution switch "
-  f"serves one router LAN, and no PC connects to it. Table {nt()} summarizes the design and Table {nt() + 1} its cost.")
+  "and backbone schedules. All three sites follow the required 3-tier hierarchy (HQ here; branches in §3.11); "
+  "without VLANs, each distribution switch serves one router LAN, and no PC connects to it. "
+  f"Table {nt()} summarizes the design and Table {nt() + 1} its cost.")
 T("Cabling design summary", ["Item", "Design"], [
     ["Hierarchy", "Core: MDF (R-CEBU, SW-CORE) → distribution: IDF-1 in QA room (DSW-1), IDF-2 in IT office "
      "(DSW-2) → access: SW-PRD, SW-QC under DSW-1; SW-TRN, SW-OFC under DSW-2"],
@@ -530,20 +533,22 @@ P(f"Sheet A-3 (Appendix C): {sum(float(f['qty']) for f in F_ITEMS):.0f} furnitur
 plan_cost("Furniture and fixtures", "Furniture and fixtures", 7)
 H2("3.11 Network Topology and Device Selection")
 FIG_TOPO = nf()
-P(f"Figure {FIG_TOPO} shows the logical topology and Table {nt()} the devices. The HQ is three-tier; Clark and Davao "
-  "(15 users each) use a collapsed core, where the branch router and its two LAN switches carry the core and "
-  "distribution roles together, as allowed for small sites.")
+P(f"Figure {FIG_TOPO} shows the logical topology and Table {nt()} the devices. All three sites are three-tier. "
+  "Clark and Davao (15 users each, same floor plate) mirror the HQ: router in the MDF; DSW-1 in IDF-1 (QA room) "
+  "carries the agents LAN to SW-AGENTS in production cabinet CAB-P; DSW-2 in IDF-2 (IT office) carries the staff LAN "
+  "to SW-STAFF below it. Every branch PC runs wall jack → patch panel (PP-A or PP-S) → access switch → distribution "
+  "switch → router (floor figures, Appendix B).")
 F(TOPO, "Logical topology: three sites through ISP-CEBU", 5.6)
 T("Network devices (Packet Tracer models)", ["Device", "Model", "Qty", "Role"], [
     ["ISP-CEBU", "2911 + 2 HWIC-2T", 1, "ISP router, redistribution, WAN DCE"],
     ["R-CEBU, R-CLARK, R-DAVAO", "2911 + HWIC-2T", 3, "Site routers (real: ISR 4331)"],
     ["SW-CORE", "3650-24PS", 1, "Core PoE switch (MDF): servers, 8 APs"],
-    ["DSW-1, DSW-2", "2960-24TT", 2, "Distribution switches (IDF-1, IDF-2)"],
-    ["SW-PRD, SW-QC, SW-TRN, SW-OFC, 4 branch", "2960-24TT", 8, "Access switches"],
+    ["DSW-1, DSW-2; CLK- and DVO-DSW-1, DSW-2", "2960-24TT", 6, "Distribution switches (IDF-1, IDF-2 per site)"],
+    ["SW-PRD, SW-QC, SW-TRN, SW-OFC; CLK-, DVO-SW-AGENTS, SW-STAFF", "2960-24TT", 8, "Access switches"],
     ["SRV-1, SRV-2", "Server-PT", 2, "DNS/web/DHCP; call recordings"],
     ["AP1–AP8", "AccessPoint-PT", 8, "Wi-Fi (PoE)"],
-    ["PP-M, PP-P, PP-1, PP-T, PP-2", "Copper Patch Panel", 5, "Patch panels (MDF, cabinets)"],
-    ["WJ-* (15), CB-1, CB-2", "Copper Wall Mount", 17, "Wall jacks; AP ceiling surface-mount boxes"],
+    ["PP-M, PP-P, PP-1, PP-T, PP-2; CLK-, DVO-PP-A, PP-S", "Copper Patch Panel", 9, "Patch panels (MDF, IDFs, cabinets)"],
+    ["WJ-* (15 HQ + 8 per branch), CB-1, CB-2", "Copper Wall Mount", 33, "Wall jacks; AP ceiling surface-mount boxes"],
     ["End devices", "PC-PT, Laptop-PT, Printer-PT", 68, "36 HQ drops + 2 Wi-Fi + 30 branch PCs"]],
   [3400, 2200, 600, 2800], right=[2], font=9)
 H2("3.12 VLSM Addressing Scheme")
@@ -616,15 +621,19 @@ T("Tools", ["Tool", "Version / model", "Use"], [
     ["Files", "tulay_network.pkt (all sites); tulay_cebu_hq_visayas, tulay_clark_luzon, tulay_davao_mindanao", "Deliverables"]],
   [2200, 3800, 3000], font=9)
 for n, (bname, file, closet) in enumerate([
-        ("Building 1 (Clark, Luzon)", "tulay_clark_luzon.pkt", "R-CLARK and its two LAN switches (collapsed core)"),
+        ("Building 1 (Clark, Luzon)", "tulay_clark_luzon.pkt",
+         "R-CLARK (MDF); IDF-1: CLK-DSW-1; IDF-2: CLK-DSW-2, CLK-SW-STAFF, CLK-PP-S; CAB-P: CLK-SW-AGENTS, CLK-PP-A; "
+         "every PC runs PC → wall jack → patch panel → access switch → distribution switch"),
         ("Building 2 (Cebu HQ, Visayas)", "tulay_cebu_hq_visayas.pkt",
          "R-CEBU, SW-CORE, PP-M, SRV-1, SRV-2 (MDF); IDF-1, IDF-2, CAB-P and CAB-T hold the other 6 switches and 4 "
          "patch panels; every PC runs PC → wall jack → patch panel → access switch, and each AP runs through a "
          "ceiling box (CB-1, CB-2) to PP-M"),
-        ("Building 3 (Davao, Mindanao)", "tulay_davao_mindanao.pkt", "R-DAVAO and its two LAN switches (collapsed core)")],
+        ("Building 3 (Davao, Mindanao)", "tulay_davao_mindanao.pkt",
+         "R-DAVAO (MDF); IDF-1: DVO-DSW-1; IDF-2: DVO-DSW-2, DVO-SW-STAFF, DVO-PP-S; CAB-P: DVO-SW-AGENTS, DVO-PP-A; "
+         "every PC runs PC → wall jack → patch panel → access switch → distribution switch")],
         2):
     H2(f"4.{n} Physical Workspace Representation of {bname.split(' (')[0]}")
-    P(f"File {file}. City and building backgrounds come from the plan; the wiring closet holds {closet}. Cable lengths "
+    P(f"File {file}. City and building backgrounds come from the plan; the closets hold {closet}. Cable lengths "
       "will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well "
       "under the 100 m limit, so no repeater).")
     PH(f"[SCREENSHOT TO INSERT: Physical workspace, {bname}: building view on the floor-plan background, with "
@@ -676,7 +685,7 @@ TESTS = [
     ("DVO-LEAD-PC", "SRV-1", "ping", "Reply", "4/4 replies"),
     ("TRAINEE-PC1", "203.0.113.1", "ping (default route)", "Reply", "4/4 replies"),
     ("WIFI-LT1", "CLK-AGENT-PC1", "ping", "Reply", "4/4 replies"),
-    ("CLK-AGENT-PC1", "www.tulay.ph", "nslookup", "192.168.50.2", "192.168.50.2"),
+    ("CLK-AGENT-PC1", "www.tulay.ph", "nslookup", "SRV-1 address", "2001:DB8:ACAD:10::2 (SRV-1, IPv6 DNS)"),
     ("DVO-AGENT-PC1", "http://www.tulay.ph", "web browser", "Tulay page", "Page loaded"),
     ("All hosts", "DHCP", "health check", "Address, no duplicates", "All leased, 0 duplicates"),
     ("IT-PC", "R-CEBU", "ssh -l admin", "Login (ACL 10)", "R-CEBU> prompt"),
@@ -724,6 +733,9 @@ T("Troubleshooting log", ["Issue / symptom", "Diagnostic procedure", "Root cause
      "outbound path", "Floating statics on ISP to branch /28s", "4/4 replies"],
     ["DHCPv6 hosts could not leave the LAN", "ipv6config: gateway ::", "PT host takes no gateway from the RA",
      "IPv6 gateway FE80::1 on every host", "4/4 IPv6 replies"],
+    ["Branch PCs on SLAAC after 3-tier re-cabling", "show run | include managed: empty; DHCPv6 lease unused",
+     "PT drops ipv6 nd managed-config-flag when a link is deleted", "M flag re-entered on R-CLARK, R-DAVAO Gi0/0–0/1; "
+     "ipv6config /renew", "63 DHCPv6 leases; T-21 to T-25 pass"],
     ["IT-PC SSH over IPv6 closed", "Removed each VTY ACL in turn", "PT applies IPv4 access-class 10 to IPv6 too",
      "Keep both ACLs; IT manages over IPv4", "IPv4 SSH login; others refused"]], [1900, 1800, 1900, 1900, 1000], font=8)
 H2("4.10 Implementation Summary")
@@ -738,8 +750,8 @@ T("Requirement status", ["Requirement", "Status"], [
     ["DHCP, DNS, web, SSH, ACLs", "Done, tested"],
     ["Floating static routes", f"Done, failover tested (T-{len(TESTS) - 2:02d} to T-{len(TESTS):02d})"],
     ["IPv6 dual stack, stateful DHCPv6, IPv6 ACLs", f"Done, tested (T-{T6[0]:02d} to T-{T6[1]:02d})"],
-    ["3-tier HQ, wall jack → patch panel → switch", "Done in tulay_network.pkt and tulay_cebu_hq_visayas.pkt"],
-    ["Collapsed-core branches", "Done in tulay_clark_luzon.pkt and tulay_davao_mindanao.pkt"],
+    ["3-tier at all 3 sites; wall jack → patch panel → access → distribution switch",
+     "Done in all 4 .pkt files; no PC on a distribution switch; T-01 to T-17 and T-21 to T-25 rerun and passed"],
     ["Physical workspace per building", "Logical build done; pending: place devices on the floor plans, measure "
                                         "cable lengths, take §4.2–4.7 screenshots"]], [5200, 3800], font=9)
 
@@ -749,7 +761,8 @@ H2("5.1 Summary of the Proposed Project")
 P(f"Tulay Contact Solutions links an HQ in Cebu IT Park and branches in Clark and Davao through ISP-CEBU. The HQ has "
   f"full floor, furniture, electrical, lighting and cabling plans costing {peso(GRAND)}, under the client target. One "
   "/24 block, three routing methods and four ACLs were built and tested in Packet Tracer; IPv6 with stateful DHCPv6 "
-  "is built and tested too.")
+  "is built and tested too. All three sites are three-tier, with every PC on a wall jack → patch panel → access "
+  "switch path.")
 H2("5.2 Conclusions Based on the Objectives")
 P(f"Table {nt()} ties each specific objective to its evidence.")
 T("Objectives", ["Objective", "Result", "Evidence"], [
@@ -783,7 +796,8 @@ P(f"Table {nt()} lists the spare capacity left for growth.")
 T("Spare capacity", ["Resource", "Spare"], [
     ["Seats", "HQ: 10-seat future pod, addressed from the .64/27; branches: seats beyond 3 per /28 take the .224/27"],
     ["Addresses", "192.168.50.204/30, .208/28, .224/27 unused; IPv6 /48 leaves 65,526 spare /64s"],
-    ["Switch ports", "Access (24 Fa each, uplink on Gi0/1): SW-PRD 11, SW-TRN 13, SW-QC 19, SW-OFC 17; SW-CORE 13"],
+    ["Switch ports", "Access (24 Fa each, uplink on Gi0/1): SW-PRD 11, SW-TRN 13, SW-QC 19, SW-OFC 17; SW-CORE 13; "
+     "each branch SW-AGENTS 14, SW-STAFF 19"],
     ["Patch panel / circuits", "Cabinet patch panels 9+ free ports each; panel PP 2 spare breakers"],
     ["Maintenance", "Yearly link test, quarterly config backup, UPS battery check"]], [2600, 6400], font=9)
 

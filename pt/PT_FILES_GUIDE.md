@@ -4,10 +4,10 @@
 
 | File | Holds | Multiuser role |
 |---|---|---|
-| `tulay_network.pkt` | All 3 sites + ISP, HQ 3-tier with wall jacks and patch panels, works alone | None (full demo) |
+| `tulay_network.pkt` | All 3 sites + ISP, all 3-tier with wall jacks and patch panels (141 devices), works alone | None (full demo) |
 | `tulay_cebu_hq_visayas.pkt` | ISP-CEBU, R-CEBU, SW-CORE, 3-tier HQ (DSW-1/2, 4 access switches, patch panels, wall jacks), SRV-1, SRV-2, AP1–AP8, 38 end devices | **Listens** |
-| `tulay_clark_luzon.pkt` | R-CLARK, 2 switches, 15 PCs | Connects to HQ |
-| `tulay_davao_mindanao.pkt` | R-DAVAO, 2 switches, 15 PCs | Connects to HQ |
+| `tulay_clark_luzon.pkt` | R-CLARK, 3-tier: CLK-DSW-1/2, CLK-SW-AGENTS/STAFF, 2 patch panels, 8 wall mounts, 15 PCs | Connects to HQ |
+| `tulay_davao_mindanao.pkt` | R-DAVAO, 3-tier: DVO-DSW-1/2, DVO-SW-AGENTS/STAFF, 2 patch panels, 8 wall mounts, 15 PCs | Connects to HQ |
 
 Logins: console `cisco`, then `enable` / `cisco`. SSH: `admin` / `cisco`.
 
@@ -39,6 +39,23 @@ Cable each drop with **copper straight-through**, keeping the same number end to
 Tested: a PC behind a wall mount and patch panel got its DHCP lease and pinged Davao 4/4; simulation shows Jack1 → PunchDown1 → PunchDown1 → Jack1 → switch. (The MCP catalog lists these ports as FastEthernet0…: wrong, use the Jack/PunchDown names.)
 
 APs (added Nov 25, 2026, both HQ files): `APn Port 0 → CB-1/CB-2 Jack` (ceiling surface-mount box: AP1–4 on CB-1, AP5–8 on CB-2) · `CB PunchDown → PP-M PunchDownn` · `PP-M Jackn → SW-CORE Gi1/0/n`. 24 straight links; WIFI-LT1 pinged SRV-1, Clark and Davao after the change. Servers stay on SW-CORE inside the MDF rack (patch cords only).
+
+## 3-tier branches (Nov 26, 2026): done in `tulay_network.pkt`, `tulay_clark_luzon.pkt`, `tulay_davao_mindanao.pkt`
+
+Data: `plans/src/pt_branch3tier.py` → `pt/branch3tier.json` (also feeds `tulay_plan.json` and `backgrounds/floor_clark.png`, `floor_davao.png`). Same for Clark (`CLK-`) and Davao (`DVO-`); addresses, pools, routing and ACLs unchanged. Before-copies: `backup/*_before_branch3tier.pkt`.
+
+| Tier | Device | Where | Uplink |
+|---|---|---|---|
+| Core | R-CLARK / R-DAVAO | MDF rack R1 | ISP (Se0/0/0) |
+| Distribution | DSW-1 (AGENTS LAN) | IDF-1, QA room | R Gi0/0 → DSW-1 Gi0/1, straight |
+| Distribution | DSW-2 (STAFF LAN) | IDF-2, IT office | R Gi0/1 → DSW-2 Gi0/1, straight |
+| Access | SW-AGENTS + PP-A, 10 agents (WJ-PRD1–3) | CAB-P, production | DSW-1 Gi0/2 → Gi0/1, cross |
+| Access | SW-STAFF + PP-S, 5 staff (WJ-LEAD, WJ-PRD-TL, WJ-QA, WJ-HR, WJ-IT) | IDF-2, below DSW-2 | DSW-2 Gi0/2 → Gi0/1, cross |
+
+Ports kept: agents Fa0/1–10; staff LEAD, TL, QA, HR, IT on Fa0/1–5; PP port = switch port. No PC on a DSW.
+Retested in `tulay_network.pkt` after re-cabling and after reopening: 68/68 IPv4, 67 IPv6 (63 DHCPv6 + 4 static; SRV-2 is IPv4-only), no duplicates; T-01 to T-17 and T-21 to T-25 rerun and pass (failover T-18 to T-20 not rerun; routing config unchanged). Building files: LAN tests pass (gateway, staff ↔ staff IPv4 and IPv6, agent → staff blocked).
+
+**PT trap (measured 3 times):** deleting a router port's link removes `ipv6 nd managed-config-flag` from that interface. PCs then fall back to SLAAC. After any re-cabling, re-enter it on R-CLARK and R-DAVAO Gi0/0 and Gi0/1, then `ipv6config /renew` on the PCs. Don't use `clear ipv6 dhcp binding`: in a building file it left the pools giving no addresses until the file was reopened.
 
 Also applied to all 4 files (Nov 25, 2026): `line vty 5 15` = `vty 0 4` (`login local`, `transport input ssh`, same access-class) on every router; `passive-interface Gi0/0, Gi0/1` under `router rip` on R-CLARK and under `router eigrp 100` + `ipv6 router eigrp 100` on R-DAVAO. Before-copies: `backup/*_before_audit.pkt`.
 
@@ -75,13 +92,15 @@ Notes:
 
 Right after opening, some PCs may show `0.0.0.0` (they asked for DHCP while the routers were still booting). Click **Fast Forward Time** 2–3 times; if a PC is still empty, Desktop > IP Configuration > **Static**, then **DHCP**.
 
+`tulay_network.pkt` (141 devices) is slower: measured Nov 26, it took about 5 rounds of Fast Forward + `ipconfig /renew` / `ipv6config /renew` before all 68 hosts had addresses. Then check for duplicates: if two PCs share an address, `ipconfig /release` then `/renew` on one. If a branch PC keeps getting `DHCP request failed` while the pool has free addresses, recreate that router's pool with the same lines (`no ip dhcp pool X`, then re-enter `network`, `default-router`, `dns-server`).
+
 ## Background images (`backgrounds/`)
 
 | File | Use in PT (Physical > Set Background) | Size (px) |
 |---|---|---|
 | `intercity_3_sites.png` | Intercity: Philippines, 3 sites, WAN links | 2226 × 1382 |
 | `city_cebu.png`, `city_clark.png`, `city_davao.png` | Each city | 1685 × 1043 |
-| `floor_hq.png`, `floor_clark.png`, `floor_davao.png` | Each building: every PT device at its drop, drop/port table | 3444 × 2157 |
+| `floor_hq.png`, `floor_clark.png`, `floor_davao.png` | Each building: every PT device at its drop, IDF/cabinet positions, drop/port table (branches: jack → patch → switch) | 3444 × 2157 |
 
 Made by `plans/src/pt_backgrounds.py`. Branches use the HQ floor plate (standard Tulay site). Coastline: Natural Earth 1:50m (public domain).
 
@@ -163,11 +182,22 @@ Default: Intercity > Home City > Corporate Office > Main Wiring Closet. Routers 
 | Clark | `Clark Freeport` | `Tulay Clark` | `MDF` |
 | Davao | `Davao City` | `Tulay Davao` | `MDF` |
 
-1. Shift+P. Rename city, building and closet (table).
+1. Shift+P. Rename city, building and closet (table). Then inside the building make the other closets (Shift+J) and drag their devices out of the MDF:
+
+   | Closet | HQ | Clark / Davao (`CLK-` / `DVO-`) |
+   |---|---|---|
+   | `MDF` | R-CEBU, SW-CORE, PP-M; SRV-1, SRV-2 | R-CLARK / R-DAVAO |
+   | `IDF-1` (QA room) | DSW-1, SW-QC, PP-1 | DSW-1 |
+   | `IDF-2` (IT office) | DSW-2, SW-OFC, PP-2 | DSW-2, SW-STAFF, PP-S |
+   | `CAB-P` (production) | SW-PRD, PP-P | SW-AGENTS, PP-A |
+   | `CAB-T` (training) | SW-TRN, PP-T | n/a |
+
+   Wall mounts (`WJ-*`, HQ `CB-1`, `CB-2`) go on the building next to the PCs they serve, at the drops shown on `floor_*.png`.
 2. **HQ only:** in Cebu City, new building `ISP Exchange`, inside it new closet `ISP POP`. Navigation: drag **ISP-CEBU** into `ISP POP`.
 3. **HQ only:** Navigation: drag **SRV-1, SRV-2** into `MDF` (rack R2, plan C-2).
 4. Navigation: drag every PC, laptop, copier and AP onto the **building**. They land top-left; drag each to its room.
    - **HQ:** building > Set Background > floor plan PNG (draw.io page **C-1**: File > Export as > PNG), then place by drop number (D01–D44, `plans/drop_schedule.csv`).
+   - **Clark, Davao:** building > Set Background > `backgrounds/floor_clark.png` / `floor_davao.png`; place by drop number D01–D15 (the table on the image gives each PC's wall jack, patch-panel port and switch port).
 5. Wi-Fi: keep **WIFI-LT1** near **AP1** (Production) and **WIFI-LT2** near **AP7** (Reception). Out of range = no link.
 6. Back to Intercity and check every city and building. Save.
 7. Options > Preferences > Interface: tick **Enable Cable Length Effects** again, Fast Forward Time, and check every link is green. A red link = that cable is drawn longer than 100 m: move the device nearer its jack. `length_m` in `plans/drop_schedule.csv` is the planned route length; report a measured length only from what PT or a site survey actually shows. Save.

@@ -49,7 +49,7 @@
 "items": [
 "Communication: Cat6 drops for VoIP softphones, PoE Wi-Fi, DNS and an intranet.",
 "Scalability: the HQ operations LAN (192.168.50.64/27) holds a 10-seat future pod; branch /28s have 3 spare addresses, so branch seat growth takes the reserved, unused 192.168.50.224/27 block.",
-"Reliability: short TIA-compliant links, 3-tier MDF/IDF layout at HQ, separated power and data, UPS.",
+"Reliability: short TIA-compliant links, 3-tier MDF/IDF layout at all three sites, separated power and data, UPS.",
 "Management: labeled cabling, SSH-only router access, DHCP, ACLs."
 ]
 },
@@ -407,7 +407,7 @@
 },
 {
 "t": "p",
-"text": "Cisco Networking Academy (2020a, 2020b) describes the three-layer hierarchy: core, distribution and access; access switches serve end devices, distribution switches aggregate them, PoE switches power access points, and routers join networks. Small sites may collapse the core and distribution layers into one device."
+"text": "Cisco Networking Academy (2020a, 2020b) describes the three-layer hierarchy: core, distribution and access; access switches serve end devices, distribution switches aggregate them, PoE switches power access points, and routers join networks."
 },
 {
 "t": "h2",
@@ -431,7 +431,7 @@
 },
 {
 "t": "p",
-"text": "The sources point to one design: short Cat6 links to a central MDF, code-based power and lighting, a summarizable VLSM plan, mixed routing joined at one redistribution point, and inbound ACLs. The HQ applies the full three tiers (MDF core, two IDFs, room access switches). Clark and Davao, each 15 users on one floor zone, use a collapsed core: the branch router and its two LAN switches combine the core and distribution roles, the allowance the instructor gave for small sites. The gap the sources leave, a costed three-site BPO design verified end to end, is what this project fills. Table 6 maps each source to its use here."
+"text": "The sources point to one design: short Cat6 links to a central MDF, code-based power and lighting, a summarizable VLSM plan, mixed routing joined at one redistribution point, and inbound ACLs. All three sites apply the full three tiers (MDF core, two IDFs, room access switches); without VLANs, each distribution switch carries one router LAN and no PC plugs into it. The gap the sources leave, a costed three-site BPO design verified end to end, is what this project fills. Table 6 maps each source to its use here."
 },
 {
 "t": "table",
@@ -494,8 +494,8 @@
 [
 "Hierarchy",
 "Cisco Networking Academy (2020a, 2020b)",
-"Core–distribution–access; collapsed core for small sites",
-"3-tier HQ; collapsed-core branches"
+"Core–distribution–access layers",
+"3-tier at all three sites; no PC on a distribution switch"
 ],
 [
 "Security",
@@ -1507,7 +1507,7 @@
 },
 {
 "t": "p",
-"text": "Sheet C-1 (Appendix C) shows outlets, trays, cabinets and backbone; Sheet C-2 shows the racks, cabinets, drop and backbone schedules. The HQ follows the required 3-tier hierarchy; without VLANs, each distribution switch serves one router LAN, and no PC connects to it. Table 15 summarizes the design and Table 16 its cost."
+"text": "Sheet C-1 (Appendix C) shows outlets, trays, cabinets and backbone; Sheet C-2 shows the racks, cabinets, drop and backbone schedules. All three sites follow the required 3-tier hierarchy (HQ here; branches in §3.11); without VLANs, each distribution switch serves one router LAN, and no PC connects to it. Table 15 summarizes the design and Table 16 its cost."
 },
 {
 "t": "table",
@@ -1786,7 +1786,7 @@
 },
 {
 "t": "p",
-"text": "Figure 3 shows the logical topology and Table 18 the devices. The HQ is three-tier; Clark and Davao (15 users each) use a collapsed core, where the branch router and its two LAN switches carry the core and distribution roles together, as allowed for small sites."
+"text": "Figure 3 shows the logical topology and Table 18 the devices. All three sites are three-tier. Clark and Davao (15 users each, same floor plate) mirror the HQ: router in the MDF; DSW-1 in IDF-1 (QA room) carries the agents LAN to SW-AGENTS in production cabinet CAB-P; DSW-2 in IDF-2 (IT office) carries the staff LAN to SW-STAFF below it. Every branch PC runs wall jack → patch panel (PP-A or PP-S) → access switch → distribution switch → router (floor figures, Appendix B)."
 },
 {
 "t": "figure",
@@ -1823,13 +1823,13 @@
 "Core PoE switch (MDF): servers, 8 APs"
 ],
 [
-"DSW-1, DSW-2",
+"DSW-1, DSW-2; CLK- and DVO-DSW-1, DSW-2",
 "2960-24TT",
-"2",
-"Distribution switches (IDF-1, IDF-2)"
+"6",
+"Distribution switches (IDF-1, IDF-2 per site)"
 ],
 [
-"SW-PRD, SW-QC, SW-TRN, SW-OFC, 4 branch",
+"SW-PRD, SW-QC, SW-TRN, SW-OFC; CLK-, DVO-SW-AGENTS, SW-STAFF",
 "2960-24TT",
 "8",
 "Access switches"
@@ -1847,15 +1847,15 @@
 "Wi-Fi (PoE)"
 ],
 [
-"PP-M, PP-P, PP-1, PP-T, PP-2",
+"PP-M, PP-P, PP-1, PP-T, PP-2; CLK-, DVO-PP-A, PP-S",
 "Copper Patch Panel",
-"5",
-"Patch panels (MDF, cabinets)"
+"9",
+"Patch panels (MDF, IDFs, cabinets)"
 ],
 [
-"WJ-* (15), CB-1, CB-2",
+"WJ-* (15 HQ + 8 per branch), CB-1, CB-2",
 "Copper Wall Mount",
-"17",
+"33",
 "Wall jacks; AP ceiling surface-mount boxes"
 ],
 [
@@ -2368,7 +2368,7 @@
 },
 {
 "t": "p",
-"text": "File tulay_clark_luzon.pkt. City and building backgrounds come from the plan; the wiring closet holds R-CLARK and its two LAN switches (collapsed core). Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
+"text": "File tulay_clark_luzon.pkt. City and building backgrounds come from the plan; the closets hold R-CLARK (MDF); IDF-1: CLK-DSW-1; IDF-2: CLK-DSW-2, CLK-SW-STAFF, CLK-PP-S; CAB-P: CLK-SW-AGENTS, CLK-PP-A; every PC runs PC → wall jack → patch panel → access switch → distribution switch. Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
 },
 {
 "t": "placeholder",
@@ -2380,7 +2380,7 @@
 },
 {
 "t": "p",
-"text": "File tulay_cebu_hq_visayas.pkt. City and building backgrounds come from the plan; the wiring closet holds R-CEBU, SW-CORE, PP-M, SRV-1, SRV-2 (MDF); IDF-1, IDF-2, CAB-P and CAB-T hold the other 6 switches and 4 patch panels; every PC runs PC → wall jack → patch panel → access switch, and each AP runs through a ceiling box (CB-1, CB-2) to PP-M. Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
+"text": "File tulay_cebu_hq_visayas.pkt. City and building backgrounds come from the plan; the closets hold R-CEBU, SW-CORE, PP-M, SRV-1, SRV-2 (MDF); IDF-1, IDF-2, CAB-P and CAB-T hold the other 6 switches and 4 patch panels; every PC runs PC → wall jack → patch panel → access switch, and each AP runs through a ceiling box (CB-1, CB-2) to PP-M. Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
 },
 {
 "t": "placeholder",
@@ -2392,7 +2392,7 @@
 },
 {
 "t": "p",
-"text": "File tulay_davao_mindanao.pkt. City and building backgrounds come from the plan; the wiring closet holds R-DAVAO and its two LAN switches (collapsed core). Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
+"text": "File tulay_davao_mindanao.pkt. City and building backgrounds come from the plan; the closets hold R-DAVAO (MDF); IDF-1: DVO-DSW-1; IDF-2: DVO-DSW-2, DVO-SW-STAFF, DVO-PP-S; CAB-P: DVO-SW-AGENTS, DVO-PP-A; every PC runs PC → wall jack → patch panel → access switch → distribution switch. Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
 },
 {
 "t": "placeholder",
@@ -2683,8 +2683,8 @@
 "CLK-AGENT-PC1",
 "www.tulay.ph",
 "nslookup",
-"192.168.50.2",
-"192.168.50.2",
+"SRV-1 address",
+"2001:DB8:ACAD:10::2 (SRV-1, IPv6 DNS)",
 "Pass"
 ],
 [
@@ -2939,6 +2939,13 @@
 "4/4 IPv6 replies"
 ],
 [
+"Branch PCs on SLAAC after 3-tier re-cabling",
+"show run | include managed: empty; DHCPv6 lease unused",
+"PT drops ipv6 nd managed-config-flag when a link is deleted",
+"M flag re-entered on R-CLARK, R-DAVAO Gi0/0–0/1; ipv6config /renew",
+"63 DHCPv6 leases; T-21 to T-25 pass"
+],
+[
 "IT-PC SSH over IPv6 closed",
 "Removed each VTY ACL in turn",
 "PT applies IPv4 access-class 10 to IPv6 too",
@@ -3010,12 +3017,8 @@
 "Done, tested (T-21 to T-25)"
 ],
 [
-"3-tier HQ, wall jack → patch panel → switch",
-"Done in tulay_network.pkt and tulay_cebu_hq_visayas.pkt"
-],
-[
-"Collapsed-core branches",
-"Done in tulay_clark_luzon.pkt and tulay_davao_mindanao.pkt"
+"3-tier at all 3 sites; wall jack → patch panel → access → distribution switch",
+"Done in all 4 .pkt files; no PC on a distribution switch; T-01 to T-17 and T-21 to T-25 rerun and passed"
 ],
 [
 "Physical workspace per building",
@@ -3040,7 +3043,7 @@
 },
 {
 "t": "p",
-"text": "Tulay Contact Solutions links an HQ in Cebu IT Park and branches in Clark and Davao through ISP-CEBU. The HQ has full floor, furniture, electrical, lighting and cabling plans costing ₱10,428,789, under the client target. One /24 block, three routing methods and four ACLs were built and tested in Packet Tracer; IPv6 with stateful DHCPv6 is built and tested too."
+"text": "Tulay Contact Solutions links an HQ in Cebu IT Park and branches in Clark and Davao through ISP-CEBU. The HQ has full floor, furniture, electrical, lighting and cabling plans costing ₱10,428,789, under the client target. One /24 block, three routing methods and four ACLs were built and tested in Packet Tracer; IPv6 with stateful DHCPv6 is built and tested too. All three sites are three-tier, with every PC on a wall jack → patch panel → access switch path."
 },
 {
 "t": "h2",
@@ -3191,7 +3194,7 @@
 ],
 [
 "Switch ports",
-"Access (24 Fa each, uplink on Gi0/1): SW-PRD 11, SW-TRN 13, SW-QC 19, SW-OFC 17; SW-CORE 13"
+"Access (24 Fa each, uplink on Gi0/1): SW-PRD 11, SW-TRN 13, SW-QC 19, SW-OFC 17; SW-CORE 13; each branch SW-AGENTS 14, SW-STAFF 19"
 ],
 [
 "Patch panel / circuits",

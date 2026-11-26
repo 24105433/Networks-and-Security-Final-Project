@@ -1,29 +1,37 @@
 R-CLARK#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
 Gateway of last resort is 192.168.50.197 to network 0.0.0.0
 
      192.168.50.0/24 is variably subnetted, 11 subnets, 4 masks
-R       192.168.50.0/25 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0
+R       192.168.50.0/25 [120/2] via 192.168.50.197, 00:00:13, Serial0/0/0
 C       192.168.50.128/28 is directly connected, GigabitEthernet0/0
 L       192.168.50.129/32 is directly connected, GigabitEthernet0/0
 C       192.168.50.144/28 is directly connected, GigabitEthernet0/1
 L       192.168.50.145/32 is directly connected, GigabitEthernet0/1
-R       192.168.50.160/28 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0
-R       192.168.50.176/28 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0
-R       192.168.50.192/30 [120/1] via 192.168.50.197, 00:00:07, Serial0/0/0
+R       192.168.50.160/28 [120/2] via 192.168.50.197, 00:00:13, Serial0/0/0
+R       192.168.50.176/28 [120/2] via 192.168.50.197, 00:00:13, Serial0/0/0
+R       192.168.50.192/30 [120/1] via 192.168.50.197, 00:00:13, Serial0/0/0
 C       192.168.50.196/30 is directly connected, Serial0/0/0
 L       192.168.50.198/32 is directly connected, Serial0/0/0
-R       192.168.50.200/30 [120/1] via 192.168.50.197, 00:00:07, Serial0/0/0
-R    203.0.113.0/24 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0
-R*   0.0.0.0/0 [120/1] via 192.168.50.197, 00:00:07, Serial0/0/0
+R       192.168.50.200/30 [120/1] via 192.168.50.197, 00:00:13, Serial0/0/0
+R    203.0.113.0/24 [120/2] via 192.168.50.197, 00:00:13, Serial0/0/0
+R*   0.0.0.0/0 [120/1] via 192.168.50.197, 00:00:13, Serial0/0/0
 
 R-CLARK#show ipv6 dhcp pool
 DHCPv6 pool: CLARK-AGENTS6
-  Address allocation prefix: 2001:DB8:ACAD:20::/64 valid 172800 preferred 86400 (220 in use, 0 conflicts)
+  Address allocation prefix: 2001:DB8:ACAD:20::/64 valid 172800 preferred 86400 (65 in use, 0 conflicts)
   DNS server: 2001:DB8:ACAD:10::2
   Domain name: tulay.ph
   Active clients: 10
 DHCPv6 pool: CLARK-STAFF6
-  Address allocation prefix: 2001:DB8:ACAD:21::/64 valid 172800 preferred 86400 (88 in use, 0 conflicts)
+  Address allocation prefix: 2001:DB8:ACAD:21::/64 valid 172800 preferred 86400 (24 in use, 0 conflicts)
   DNS server: 2001:DB8:ACAD:10::2
   Domain name: tulay.ph
   Active clients: 4

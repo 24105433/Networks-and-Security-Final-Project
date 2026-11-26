@@ -2,8 +2,8 @@
 {
 "t": "cover",
 "logos": [
-"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\assets\\image1.png",
-"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\assets\\image2.png"
+"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\assets\\image1.png",
+"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\assets\\image2.png"
 ],
 "lines": [
 "University of San Carlos",
@@ -247,7 +247,7 @@
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\figs\\intercity_3_sites.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\figs\\intercity_3_sites.png",
 "caption": "Project locations and WAN links to the ISP in Cebu",
 "width": 6.2
 },
@@ -649,8 +649,8 @@
 {
 "t": "figpair",
 "paths": [
-"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\A-1.png",
-"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\A-2.png"
+"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\plans\\sheets\\A-1.png",
+"D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\plans\\sheets\\A-2.png"
 ],
 "caption": "Before (Sheet A-1, bare shell) and after (Sheet A-2, Tulay HQ fit-out)",
 "width": 3.05
@@ -1790,7 +1790,7 @@
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\figs\\topology.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\figs\\topology.png",
 "caption": "Logical topology: three sites through ISP-CEBU",
 "width": 5.6
 },
@@ -2368,11 +2368,13 @@
 },
 {
 "t": "p",
-"text": "File tulay_clark_luzon.pkt. City and building backgrounds come from the plan; the closets hold R-CLARK (MDF); IDF-1: CLK-DSW-1; IDF-2: CLK-DSW-2, CLK-SW-STAFF, CLK-PP-S; CAB-P: CLK-SW-AGENTS, CLK-PP-A; every PC runs PC → wall jack → patch panel → access switch → distribution switch. Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
+"text": "File tulay_clark_luzon.pkt. City and building backgrounds are applied at real floor scale (74 px/m; 46.54 × 29.15 m); the separate wiring closets hold R-CLARK (MDF); IDF-1: CLK-DSW-1; IDF-2: CLK-DSW-2, CLK-SW-STAFF, CLK-PP-S; CAB-P: CLK-SW-AGENTS, CLK-PP-A; every PC runs PC → wall jack → patch panel → access switch → distribution switch. With Enable Cable Length Effects turned ON in Packet Tracer 9.0.1, all linked ports remain UP and every routed copper run stays under 25.1 m along the orthogonal corridor cable trays (well below the 90 m TIA permanent-link / 100 m channel limit; Figure 4)."
 },
 {
-"t": "placeholder",
-"text": "[SCREENSHOT TO INSERT: Physical workspace, Building 1 (Clark, Luzon): building view on the floor-plan background, with cable lengths visible]"
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\screenshots\\fig_4_2_clark_physical.png",
+"caption": "Physical workspace of Building 1 (Clark, Luzon) in Packet Tracer 9.0.1 on the scaled floor plan with separate closets and orthogonal corridor cable routing (Enable Cable Length Effects ON)",
+"width": 6.2
 },
 {
 "t": "h2",
@@ -2380,11 +2382,19 @@
 },
 {
 "t": "p",
-"text": "File tulay_cebu_hq_visayas.pkt. City and building backgrounds come from the plan; the closets hold R-CEBU, SW-CORE, PP-M, SRV-1, SRV-2 (MDF); IDF-1, IDF-2, CAB-P and CAB-T hold the other 6 switches and 4 patch panels; every PC runs PC → wall jack → patch panel → access switch, and each AP runs through a ceiling box (CB-1, CB-2) to PP-M. Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
+"text": "File tulay_cebu_hq_visayas.pkt. City and building backgrounds are applied at real floor scale (74 px/m; 46.54 × 29.15 m); the separate wiring closets hold R-CEBU, SW-CORE, PP-M, SRV-1, SRV-2 (MDF); IDF-1, IDF-2, CAB-P and CAB-T hold the other 6 switches and 4 patch panels; every PC runs PC → wall jack → patch panel → access switch, and each AP runs through a ceiling box (CB-1, CB-2) to PP-M. With Enable Cable Length Effects turned ON in Packet Tracer 9.0.1, all linked ports remain UP and every routed copper run stays under 25.1 m along the orthogonal corridor cable trays (well below the 90 m TIA permanent-link / 100 m channel limit; Figure 5)."
 },
 {
-"t": "placeholder",
-"text": "[SCREENSHOT TO INSERT: Physical workspace, Building 2 (Cebu HQ, Visayas): building view on the floor-plan background, with cable lengths visible]"
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\screenshots\\fig_4_3_cebu_hq_physical.png",
+"caption": "Physical workspace of Building 2 (Cebu HQ, Visayas) in Packet Tracer 9.0.1 on the scaled floor plan with separate closets and orthogonal corridor cable routing (Enable Cable Length Effects ON)",
+"width": 6.2
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\screenshots\\fig_4_3b_cebu_mdf_rack.png",
+"caption": "Cebu HQ MDF rack view in Packet Tracer 9.0.1 showing core equipment (ISP-CEBU, R-CEBU, SW-CORE, PP-M, SRV-1, SRV-2) separated from IDF/cabinet switches",
+"width": 6.2
 },
 {
 "t": "h2",
@@ -2392,11 +2402,13 @@
 },
 {
 "t": "p",
-"text": "File tulay_davao_mindanao.pkt. City and building backgrounds come from the plan; the closets hold R-DAVAO (MDF); IDF-1: DVO-DSW-1; IDF-2: DVO-DSW-2, DVO-SW-STAFF, DVO-PP-S; CAB-P: DVO-SW-AGENTS, DVO-PP-A; every PC runs PC → wall jack → patch panel → access switch → distribution switch. Cable lengths will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well under the 100 m limit, so no repeater)."
+"text": "File tulay_davao_mindanao.pkt. City and building backgrounds are applied at real floor scale (74 px/m; 46.54 × 29.15 m); the separate wiring closets hold R-DAVAO (MDF); IDF-1: DVO-DSW-1; IDF-2: DVO-DSW-2, DVO-SW-STAFF, DVO-PP-S; CAB-P: DVO-SW-AGENTS, DVO-PP-A; every PC runs PC → wall jack → patch panel → access switch → distribution switch. With Enable Cable Length Effects turned ON in Packet Tracer 9.0.1, all linked ports remain UP and every routed copper run stays under 25.1 m along the orthogonal corridor cable trays (well below the 90 m TIA permanent-link / 100 m channel limit; Figure 7)."
 },
 {
-"t": "placeholder",
-"text": "[SCREENSHOT TO INSERT: Physical workspace, Building 3 (Davao, Mindanao): building view on the floor-plan background, with cable lengths visible]"
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\screenshots\\fig_4_4_davao_physical.png",
+"caption": "Physical workspace of Building 3 (Davao, Mindanao) in Packet Tracer 9.0.1 on the scaled floor plan with separate closets and orthogonal corridor cable routing (Enable Cable Length Effects ON)",
+"width": 6.2
 },
 {
 "t": "h2",
@@ -2404,11 +2416,19 @@
 },
 {
 "t": "p",
-"text": "ISP-CEBU joins the three routers over serial links (Figure 3). In the separate files, the HQ file listens (Extensions > Multiuser > Listen, port 38000) and Clark and Davao connect through Remote Network clouds."
+"text": "ISP-CEBU joins the three routers over serial links (Figure 3). In the separate files, the HQ file listens (Extensions > Multiuser > Listen, port 38000) and Clark and Davao connect through Remote Network clouds. In tulay_network.pkt, all three sites sit inside their renamed city and building containers under Philippines."
 },
 {
-"t": "placeholder",
-"text": "[SCREENSHOT TO INSERT: logical workspace of tulay_network.pkt showing ISP-CEBU and the three sites]"
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\screenshots\\fig_4_5a_intercity_physical.png",
+"caption": "Packet Tracer 9.0.1 Intercity Physical workspace (Philippines) showing Clark, Cebu City, and Davao City",
+"width": 6.2
+},
+{
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\screenshots\\fig_4_5b_logical_topology.png",
+"caption": "Logical workspace of tulay_network.pkt in Packet Tracer 9.0.1 showing ISP-CEBU and all three sites",
+"width": 6.2
 },
 {
 "t": "h2",
@@ -2524,8 +2544,10 @@
 "font": 9
 },
 {
-"t": "placeholder",
-"text": "[SCREENSHOT TO INSERT: show ip interface brief on R-CEBU; show ip dhcp binding and show ipv6 dhcp binding on R-CLARK; ipconfig /all on one PC]"
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\screenshots\\fig_4_6_vlsm_dhcp_cli.png",
+"caption": "Packet Tracer 9.0.1 live CLI verification of R-CEBU interfaces, R-CLARK DHCPv4/DHCPv6 bindings, and AGENT-PC1 IPv4/IPv6 addressing",
+"width": 6.2
 },
 {
 "t": "h2",
@@ -2600,8 +2622,10 @@
 "font": 9
 },
 {
-"t": "placeholder",
-"text": "[SCREENSHOT TO INSERT: show ip route and show ipv6 route on ISP-CEBU; show access-lists on R-CEBU with hit counters; show running-config | section line vty]"
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\screenshots\\fig_4_7_routing_acl_cli.png",
+"caption": "Packet Tracer 9.0.1 live CLI verification of ISP-CEBU IPv4/IPv6 routing and redistribution, R-CEBU ACL hit counters, and SSH VTY configuration (password hashes redacted)",
+"width": 6.2
 },
 {
 "t": "h2",
@@ -2864,6 +2888,12 @@
 "font": 8
 },
 {
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\screenshots\\fig_4_8_connectivity_acl_web.png",
+"caption": "Packet Tracer 9.0.1 live end-to-end verification of inter-site IPv4/IPv6 pings, www.tulay.ph DNS/HTTP services, and IPv4/IPv6 ACL enforcement",
+"width": 6.2
+},
+{
 "t": "h2",
 "text": "4.9 Troubleshooting and Corrective Actions"
 },
@@ -3022,7 +3052,7 @@
 ],
 [
 "Physical workspace per building",
-"Logical build done; pending: place devices on the floor plans, measure cable lengths, take §4.2–4.7 screenshots"
+"Done and verified across all 4 .pkt files: renamed hierarchy, scaled backgrounds, separate MDF/IDF/CAB closets (crash-free MDF), branch transfer in tulay_network.pkt, strict 90° orthogonal corridor cable-tray routing (max routed copper run 25.0 m), Enable Cable Length Effects ON (Clark 98/98, Cebu HQ 294/294, Davao 98/98, tulay_network.pkt 494/494 ports UP; 70/70 IPv4 & 69/70 IPv6 leases; 23/23 live tests PASS), and all live §4.2–§4.8 & Appendix F screenshots embedded"
 ]
 ],
 "widths": [
@@ -3257,11 +3287,11 @@
 },
 {
 "t": "p",
-"text": "All three buildings use one conceptual 40 × 26 m floor plate drawn by the group; Figure 4 is the original bare shell (Sheet A-1). No external plan was copied. Map coastline: Natural Earth (n.d.), public domain."
+"text": "All three buildings use one conceptual 40 × 26 m floor plate drawn by the group; Figure 13 is the original bare shell (Sheet A-1). No external plan was copied. Map coastline: Natural Earth (n.d.), public domain."
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\A-1.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\plans\\sheets\\A-1.png",
 "caption": "Sheet A-1: original floor plate (bare shell)",
 "width": 6.2
 },
@@ -3271,29 +3301,29 @@
 },
 {
 "t": "p",
-"text": "Figure 5 is the full-size modified HQ plan (Sheet A-2). Figures 6 to 8 place every Packet Tracer device of Clark, Davao and the HQ at its drop on the same plate."
+"text": "Figure 14 is the full-size modified HQ plan (Sheet A-2). Figures 15 to 17 place every Packet Tracer device of Clark, Davao and the HQ at its drop on the same plate."
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\A-2.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\plans\\sheets\\A-2.png",
 "caption": "Sheet A-2: modified floor plan, Tulay HQ",
 "width": 6.2
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\figs\\floor_clark.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\figs\\floor_clark.png",
 "caption": "Building 1, Clark branch: modified plan with Packet Tracer device positions",
 "width": 6.2
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\figs\\floor_davao.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\figs\\floor_davao.png",
 "caption": "Building 3, Davao branch: modified plan with Packet Tracer device positions",
 "width": 6.2
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\report\\figs\\floor_hq.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\figs\\floor_hq.png",
 "caption": "Building 2, Cebu HQ: device positions and drop-to-port table",
 "width": 6.2
 },
@@ -3303,41 +3333,41 @@
 },
 {
 "t": "p",
-"text": "Figures 9 to 14 are the full-size sheets. They are printed on tracing paper (about 1/8 illustration board) and stapled bottom to top: floor plan, electrical, lighting, structured cabling, furniture. The base plan is gray on every sheet so the layers align. Source: plans/tulay-hq-floor-plan.drawio."
+"text": "Figures 18 to 23 are the full-size sheets. They are printed on tracing paper (about 1/8 illustration board) and stapled bottom to top: floor plan, electrical, lighting, structured cabling, furniture. The base plan is gray on every sheet so the layers align. Source: plans/tulay-hq-floor-plan.drawio."
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\A-3.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\plans\\sheets\\A-3.png",
 "caption": "Sheet A-3: furniture and fixtures",
 "width": 6.2
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\E-1.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\plans\\sheets\\E-1.png",
 "caption": "Sheet E-1: power layout",
 "width": 6.2
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\E-2.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\plans\\sheets\\E-2.png",
 "caption": "Sheet E-2: load schedule and single-line diagram",
 "width": 6.2
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\L-1.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\plans\\sheets\\L-1.png",
 "caption": "Sheet L-1: lighting layout",
 "width": 6.2
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\C-1.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\plans\\sheets\\C-1.png",
 "caption": "Sheet C-1: structured cabling layout",
 "width": 6.2
 },
 {
 "t": "figure",
-"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Final Proj\\plans\\sheets\\C-2.png",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\plans\\sheets\\C-2.png",
 "caption": "Sheet C-2: MDF racks, topology and drop schedule",
 "width": 6.2
 },
@@ -5371,7 +5401,7 @@
 },
 {
 "t": "p",
-"text": "Show-command output captured from tulay_network.pkt (text, Nov 25, 2026):"
+"text": "Show-command output captured from tulay_network.pkt (text, redacted):"
 },
 {
 "t": "code",
@@ -5392,45 +5422,53 @@
 "",
 "R-CEBU#show access-lists",
 "Standard IP access list 10",
-"    10 permit host 192.168.50.98",
+"    10 permit host 192.168.50.98 (2 match(es))",
 "    20 permit host 192.168.50.158",
 "    30 permit host 192.168.50.190",
 "Extended IP access list 101",
-"    10 permit ip host 192.168.50.66 host 192.168.50.3",
+"    10 permit ip host 192.168.50.66 host 192.168.50.3 (4 match(es))",
 "    20 permit ip host 192.168.50.67 host 192.168.50.3",
-"    30 deny ip 192.168.50.64 0.0.0.31 host 192.168.50.3",
-"    40 deny tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq ftp",
+"    30 deny ip 192.168.50.64 0.0.0.31 host 192.168.50.3 (4 match(es))",
+"    40 deny tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq ftp (12 match(es))",
 "    50 permit tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq www",
 "    60 permit udp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq domain",
-"    70 permit ip any any (45 match(es))",
+"    70 permit ip any any (38 match(es))",
 "Extended IP access list 102",
-"    10 permit ip host 192.168.50.98 host 192.168.50.3",
-"    20 deny ip 192.168.50.96 0.0.0.31 host 192.168.50.3",
-"    30 permit ip any any (47 match(es))",
+"    10 permit ip host 192.168.50.98 host 192.168.50.3 (4 match(es))",
+"    20 deny ip 192.168.50.96 0.0.0.31 host 192.168.50.3 (4 match(es))",
+"    30 permit ip any any (45 match(es))",
 "Extended IP access list 103",
-"    10 deny ip any host 192.168.50.3",
-"    20 permit ip any any (7 match(es))",
+"    10 deny ip any host 192.168.50.3 (4 match(es))",
+"    20 permit ip any any (18 match(es))",
 "IPv6 access list SSH-IT6",
 "    permit ipv6 host 2001:DB8:ACAD:12::98 any",
 "    permit ipv6 host 2001:DB8:ACAD:21::158 any",
 "    permit ipv6 host 2001:DB8:ACAD:31::190 any",
 "IPv6 access list OPS6",
-"    deny tcp 2001:DB8:ACAD:11::/64 host 2001:DB8:ACAD:10::2 eq ftp",
-"    permit ipv6 any any (451 match(es))"
+"    deny tcp 2001:DB8:ACAD:11::/64 host 2001:DB8:ACAD:10::2 eq ftp (11 match(es))",
+"    permit ipv6 any any (145 match(es))"
 ]
 },
 {
 "t": "code",
 "lines": [
 "ISP-CEBU#show ip route",
+"Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP",
+"       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area",
+"       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2",
+"       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP",
+"       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area",
+"       * - candidate default, U - per-user static route, o - ODR",
+"       P - periodic downloaded static route",
+"",
 "Gateway of last resort is 0.0.0.0 to network 0.0.0.0",
 "",
 "     192.168.50.0/24 is variably subnetted, 11 subnets, 4 masks",
 "S       192.168.50.0/25 [1/0] via 192.168.50.194",
-"R       192.168.50.128/28 [120/1] via 192.168.50.198, 00:00:07, Serial0/0/1",
-"R       192.168.50.144/28 [120/1] via 192.168.50.198, 00:00:07, Serial0/0/1",
-"D       192.168.50.160/28 [90/2170112] via 192.168.50.202, 00:27:01, Serial0/1/0",
-"D       192.168.50.176/28 [90/2170112] via 192.168.50.202, 00:27:01, Serial0/1/0",
+"R       192.168.50.128/28 [120/1] via 192.168.50.198, 00:00:01, Serial0/0/1",
+"R       192.168.50.144/28 [120/1] via 192.168.50.198, 00:00:01, Serial0/0/1",
+"D       192.168.50.160/28 [90/2170112] via 192.168.50.202, 00:03:36, Serial0/1/0",
+"D       192.168.50.176/28 [90/2170112] via 192.168.50.202, 00:03:36, Serial0/1/0",
 "C       192.168.50.192/30 is directly connected, Serial0/0/0",
 "L       192.168.50.193/32 is directly connected, Serial0/0/0",
 "C       192.168.50.196/30 is directly connected, Serial0/0/1",
@@ -5444,6 +5482,13 @@
 "",
 "ISP-CEBU#show ipv6 route",
 "IPv6 Routing Table - 15 entries",
+"Codes: C - Connected, L - Local, S - Static, R - RIP, B - BGP",
+"       U - Per-user Static route, M - MIPv6",
+"       I1 - ISIS L1, I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary",
+"       ND - ND Default, NDp - ND Prefix, DCE - Destination, NDr - Redirect",
+"       O - OSPF intra, OI - OSPF inter, OE1 - OSPF ext 1, OE2 - OSPF ext 2",
+"       ON1 - OSPF NSSA ext 1, ON2 - OSPF NSSA ext 2",
+"       D - EIGRP, EX - EIGRP external",
 "S   ::/0 [1/0]",
 "     via Loopback0, directly connected",
 "C   2001:DB8:ACAD:1::/64 [0/0]",
@@ -5480,39 +5525,49 @@
 "t": "code",
 "lines": [
 "R-CLARK#show ip route",
+"Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP",
+"       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area",
+"       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2",
+"       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP",
+"       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area",
+"       * - candidate default, U - per-user static route, o - ODR",
+"       P - periodic downloaded static route",
+"",
 "Gateway of last resort is 192.168.50.197 to network 0.0.0.0",
 "",
 "     192.168.50.0/24 is variably subnetted, 11 subnets, 4 masks",
-"R       192.168.50.0/25 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0",
+"R       192.168.50.0/25 [120/2] via 192.168.50.197, 00:00:13, Serial0/0/0",
 "C       192.168.50.128/28 is directly connected, GigabitEthernet0/0",
 "L       192.168.50.129/32 is directly connected, GigabitEthernet0/0",
 "C       192.168.50.144/28 is directly connected, GigabitEthernet0/1",
 "L       192.168.50.145/32 is directly connected, GigabitEthernet0/1",
-"R       192.168.50.160/28 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0",
-"R       192.168.50.176/28 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0",
-"R       192.168.50.192/30 [120/1] via 192.168.50.197, 00:00:07, Serial0/0/0",
+"R       192.168.50.160/28 [120/2] via 192.168.50.197, 00:00:13, Serial0/0/0",
+"R       192.168.50.176/28 [120/2] via 192.168.50.197, 00:00:13, Serial0/0/0",
+"R       192.168.50.192/30 [120/1] via 192.168.50.197, 00:00:13, Serial0/0/0",
 "C       192.168.50.196/30 is directly connected, Serial0/0/0",
 "L       192.168.50.198/32 is directly connected, Serial0/0/0",
-"R       192.168.50.200/30 [120/1] via 192.168.50.197, 00:00:07, Serial0/0/0",
-"R    203.0.113.0/24 [120/2] via 192.168.50.197, 00:00:07, Serial0/0/0",
-"R*   0.0.0.0/0 [120/1] via 192.168.50.197, 00:00:07, Serial0/0/0",
+"R       192.168.50.200/30 [120/1] via 192.168.50.197, 00:00:13, Serial0/0/0",
+"R    203.0.113.0/24 [120/2] via 192.168.50.197, 00:00:13, Serial0/0/0",
+"R*   0.0.0.0/0 [120/1] via 192.168.50.197, 00:00:13, Serial0/0/0",
 "",
 "R-CLARK#show ipv6 dhcp pool",
 "DHCPv6 pool: CLARK-AGENTS6",
-"  Address allocation prefix: 2001:DB8:ACAD:20::/64 valid 172800 preferred 86400 (220 in use, 0 conflicts)",
+"  Address allocation prefix: 2001:DB8:ACAD:20::/64 valid 172800 preferred 86400 (65 in use, 0 conflicts)",
 "  DNS server: 2001:DB8:ACAD:10::2",
 "  Domain name: tulay.ph",
 "  Active clients: 10",
 "DHCPv6 pool: CLARK-STAFF6",
-"  Address allocation prefix: 2001:DB8:ACAD:21::/64 valid 172800 preferred 86400 (88 in use, 0 conflicts)",
+"  Address allocation prefix: 2001:DB8:ACAD:21::/64 valid 172800 preferred 86400 (24 in use, 0 conflicts)",
 "  DNS server: 2001:DB8:ACAD:10::2",
 "  Domain name: tulay.ph",
 "  Active clients: 4"
 ]
 },
 {
-"t": "placeholder",
-"text": "[SCREENSHOT TO INSERT: a Simulation-mode event showing the ACL drop of T-13 (AGENT-PC1 → SRV-2), and a ping table from one branch PC]"
+"t": "figure",
+"path": "D:\\Junior Year\\first sem\\COMPUTER NETWORKS AND SECURITY\\Activities\\Final Proj\\report\\screenshots\\fig_appf_acl_drop_branch_ping.png",
+"caption": "Packet Tracer 9.0.1 live evidence of T-13 ACL 101 drop (AGENT-PC1 to SRV-2), T-14 ACL 103 drop, and branch PC inter-site ping verification",
+"width": 6.2
 },
 {
 "t": "h2",

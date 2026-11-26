@@ -14,28 +14,28 @@ line vty 5 15
 
 R-CEBU#show access-lists
 Standard IP access list 10
-    10 permit host 192.168.50.98
+    10 permit host 192.168.50.98 (2 match(es))
     20 permit host 192.168.50.158
     30 permit host 192.168.50.190
 Extended IP access list 101
-    10 permit ip host 192.168.50.66 host 192.168.50.3
+    10 permit ip host 192.168.50.66 host 192.168.50.3 (4 match(es))
     20 permit ip host 192.168.50.67 host 192.168.50.3
-    30 deny ip 192.168.50.64 0.0.0.31 host 192.168.50.3
-    40 deny tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq ftp
+    30 deny ip 192.168.50.64 0.0.0.31 host 192.168.50.3 (4 match(es))
+    40 deny tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq ftp (12 match(es))
     50 permit tcp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq www
     60 permit udp 192.168.50.64 0.0.0.31 host 192.168.50.2 eq domain
-    70 permit ip any any (45 match(es))
+    70 permit ip any any (38 match(es))
 Extended IP access list 102
-    10 permit ip host 192.168.50.98 host 192.168.50.3
-    20 deny ip 192.168.50.96 0.0.0.31 host 192.168.50.3
-    30 permit ip any any (47 match(es))
+    10 permit ip host 192.168.50.98 host 192.168.50.3 (4 match(es))
+    20 deny ip 192.168.50.96 0.0.0.31 host 192.168.50.3 (4 match(es))
+    30 permit ip any any (45 match(es))
 Extended IP access list 103
-    10 deny ip any host 192.168.50.3
-    20 permit ip any any (7 match(es))
+    10 deny ip any host 192.168.50.3 (4 match(es))
+    20 permit ip any any (18 match(es))
 IPv6 access list SSH-IT6
     permit ipv6 host 2001:DB8:ACAD:12::98 any
     permit ipv6 host 2001:DB8:ACAD:21::158 any
     permit ipv6 host 2001:DB8:ACAD:31::190 any
 IPv6 access list OPS6
-    deny tcp 2001:DB8:ACAD:11::/64 host 2001:DB8:ACAD:10::2 eq ftp
-    permit ipv6 any any (451 match(es))
+    deny tcp 2001:DB8:ACAD:11::/64 host 2001:DB8:ACAD:10::2 eq ftp (11 match(es))
+    permit ipv6 any any (145 match(es))

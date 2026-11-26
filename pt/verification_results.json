@@ -1,0 +1,460 @@
+{
+  "timestamp": "2026-11-26 21:37:58",
+  "build": [
+    {
+      "file": "tulay_clark_luzon.pkt",
+      "devices": 32,
+      "copper_links": 49,
+      "bend_points": 34,
+      "max_routed_m": 25.0,
+      "max_routed_pair": "CLK-WJ-PRD-TL -> CLK-PP-S",
+      "max_euclid_m": 19.9,
+      "max_manh_m": 24.1,
+      "max_pair": "CLK-WJ-PRD-TL -> CLK-PP-S",
+      "sites": [
+        "clark"
+      ],
+      "bytes_in": 86066,
+      "bytes_out": 954616,
+      "xml_bytes": 3885595
+    },
+    {
+      "file": "tulay_davao_mindanao.pkt",
+      "devices": 32,
+      "copper_links": 49,
+      "bend_points": 34,
+      "max_routed_m": 25.0,
+      "max_routed_pair": "DVO-WJ-PRD-TL -> DVO-PP-S",
+      "max_euclid_m": 19.9,
+      "max_manh_m": 24.1,
+      "max_pair": "DVO-WJ-PRD-TL -> DVO-PP-S",
+      "sites": [
+        "davao"
+      ],
+      "bytes_in": 86135,
+      "bytes_out": 1117522,
+      "xml_bytes": 4090946
+    },
+    {
+      "file": "tulay_cebu_hq_visayas.pkt",
+      "devices": 81,
+      "copper_links": 141,
+      "bend_points": 109,
+      "max_routed_m": 24.1,
+      "max_routed_pair": "DSW-1 -> SW-PRD",
+      "max_euclid_m": 18.2,
+      "max_manh_m": 22.4,
+      "max_pair": "AP4 -> CB-1",
+      "sites": [
+        "cebu"
+      ],
+      "bytes_in": 160756,
+      "bytes_out": 1652438,
+      "xml_bytes": 6198054
+    },
+    {
+      "file": "tulay_network.pkt",
+      "devices": 141,
+      "copper_links": 239,
+      "bend_points": 177,
+      "max_routed_m": 25.0,
+      "max_routed_pair": "CLK-WJ-PRD-TL -> CLK-PP-S",
+      "max_euclid_m": 19.9,
+      "max_manh_m": 24.1,
+      "max_pair": "CLK-WJ-PRD-TL -> CLK-PP-S",
+      "sites": [
+        "cebu",
+        "clark",
+        "davao"
+      ],
+      "bytes_in": 1852357,
+      "bytes_out": 3329833,
+      "xml_bytes": 12908999
+    }
+  ],
+  "single_sites": [
+    {
+      "file": "tulay_clark_luzon.pkt",
+      "cableLenEffectsOnLoad": true,
+      "hierarchy": {
+        "root": "Philippines",
+        "cities": [
+          {
+            "name": "Clark",
+            "buildings": [
+              {
+                "name": "Clark Branch (Luzon)",
+                "w": 46.5405,
+                "h": 29.1486,
+                "closets": [
+                  "MDF",
+                  "IDF-1",
+                  "IDF-2",
+                  "CAB-P"
+                ],
+                "floorItems": 23
+              }
+            ]
+          }
+        ],
+        "badNames": []
+      },
+      "mdfTests": [
+        {
+          "city": "Clark",
+          "building": "Clark Branch (Luzon)",
+          "mdfOpenedCleanly": true
+        }
+      ],
+      "ports": {
+        "devices": 34,
+        "links": 49,
+        "linkedPorts": 98,
+        "portsUp": 98,
+        "downSample": []
+      },
+      "floorScreenshot": "fig_4_2_clark_physical.png (2906x1850, zoomOut=4)"
+    },
+    {
+      "file": "tulay_cebu_hq_visayas.pkt",
+      "cableLenEffectsOnLoad": true,
+      "hierarchy": {
+        "root": "Philippines",
+        "cities": [
+          {
+            "name": "Cebu City",
+            "buildings": [
+              {
+                "name": "Cebu HQ (Visayas)",
+                "w": 46.5405,
+                "h": 29.1486,
+                "closets": [
+                  "MDF",
+                  "IDF-1",
+                  "IDF-2",
+                  "CAB-P",
+                  "CAB-T"
+                ],
+                "floorItems": 63
+              }
+            ]
+          }
+        ],
+        "badNames": []
+      },
+      "mdfTests": [
+        {
+          "city": "Cebu City",
+          "building": "Cebu HQ (Visayas)",
+          "mdfOpenedCleanly": true
+        }
+      ],
+      "ports": {
+        "devices": 85,
+        "links": 152,
+        "linkedPorts": 294,
+        "portsUp": 294,
+        "downSample": []
+      },
+      "floorScreenshot": "fig_4_3_cebu_hq_physical.png (2906x1850, zoomOut=4)",
+      "mdfScreenshot": "fig_4_3b_cebu_mdf_rack.png (2906x1850)"
+    },
+    {
+      "file": "tulay_davao_mindanao.pkt",
+      "cableLenEffectsOnLoad": true,
+      "hierarchy": {
+        "root": "Philippines",
+        "cities": [
+          {
+            "name": "Davao City",
+            "buildings": [
+              {
+                "name": "Davao Branch (Mindanao)",
+                "w": 46.5405,
+                "h": 29.1486,
+                "closets": [
+                  "MDF",
+                  "IDF-1",
+                  "IDF-2",
+                  "CAB-P"
+                ],
+                "floorItems": 23
+              }
+            ]
+          }
+        ],
+        "badNames": []
+      },
+      "mdfTests": [
+        {
+          "city": "Davao City",
+          "building": "Davao Branch (Mindanao)",
+          "mdfOpenedCleanly": true
+        }
+      ],
+      "ports": {
+        "devices": 34,
+        "links": 49,
+        "linkedPorts": 98,
+        "portsUp": 98,
+        "downSample": []
+      },
+      "floorScreenshot": "fig_4_4_davao_physical.png (2906x1850, zoomOut=4)"
+    }
+  ],
+  "tulay_network": {
+    "file": "tulay_network.pkt",
+    "cableLenEffectsOnLoad": true,
+    "fastForwardMethod": "realtimeToolbar.fastForwardTime",
+    "hierarchy": {
+      "root": "Philippines",
+      "cities": [
+        {
+          "name": "Cebu City",
+          "buildings": [
+            {
+              "name": "Cebu HQ (Visayas)",
+              "w": 46.5405,
+              "h": 29.1486,
+              "closets": [
+                "MDF",
+                "IDF-1",
+                "IDF-2",
+                "CAB-P",
+                "CAB-T"
+              ],
+              "floorItems": 63
+            }
+          ]
+        },
+        {
+          "name": "Clark",
+          "buildings": [
+            {
+              "name": "Clark Branch (Luzon)",
+              "w": 46.5405,
+              "h": 29.1486,
+              "closets": [
+                "MDF",
+                "IDF-1",
+                "IDF-2",
+                "CAB-P"
+              ],
+              "floorItems": 23
+            }
+          ]
+        },
+        {
+          "name": "Davao City",
+          "buildings": [
+            {
+              "name": "Davao Branch (Mindanao)",
+              "w": 46.5405,
+              "h": 29.1486,
+              "closets": [
+                "MDF",
+                "IDF-1",
+                "IDF-2",
+                "CAB-P"
+              ],
+              "floorItems": 23
+            }
+          ]
+        }
+      ],
+      "badNames": []
+    },
+    "mdfTests": [
+      {
+        "city": "Cebu City",
+        "building": "Cebu HQ (Visayas)",
+        "mdfOpenedCleanly": true
+      },
+      {
+        "city": "Clark",
+        "building": "Clark Branch (Luzon)",
+        "mdfOpenedCleanly": true
+      },
+      {
+        "city": "Davao City",
+        "building": "Davao Branch (Mindanao)",
+        "mdfOpenedCleanly": true
+      }
+    ],
+    "ports": {
+      "devices": 153,
+      "links": 252,
+      "linkedPorts": 494,
+      "portsUp": 494,
+      "downSample": []
+    },
+    "dhcp": {
+      "totalHosts": 70,
+      "v4Count": 70,
+      "v4Missing": [],
+      "v4Duplicates": [],
+      "v6Count": 69,
+      "v6Missing": [
+        "SRV-2"
+      ]
+    },
+    "srv1": {
+      "ip4": "192.168.50.2",
+      "ip6": "2001:DB8:ACAD:10::2",
+      "dnsEnabled": true,
+      "httpEnabled": true,
+      "dnsRecords": [],
+      "indexHtml": ""
+    },
+    "screenshots": {
+      "intercity": "fig_4_5a_intercity_physical.png (2906x1850, zoomOut=3)",
+      "logical": "fig_4_5b_logical_topology.png (2906x1850, zoomOut=7)",
+      "fig_4_6": "fig_4_6_vlsm_dhcp_cli.png (2560x1926)",
+      "fig_4_7": "fig_4_7_routing_acl_cli.png (2560x2292)",
+      "fig_4_8": "fig_4_8_connectivity_acl_web.png (2560x2414)",
+      "fig_appf": "fig_appf_acl_drop_branch_ping.png (2560x1907)"
+    },
+    "tests": {
+      "T01_HQ_to_Clark_v4": {
+        "src": "AGENT-PC1",
+        "cmd": "ping 192.168.50.148",
+        "expect": "permit",
+        "passed": true
+      },
+      "T02_HQ_to_Davao_v4": {
+        "src": "AGENT-PC1",
+        "cmd": "ping 192.168.50.180",
+        "expect": "permit",
+        "passed": true
+      },
+      "T03_Clark_to_Davao_v4": {
+        "src": "CLK-LEAD-PC",
+        "cmd": "ping 192.168.50.179",
+        "expect": "permit",
+        "passed": true
+      },
+      "T04_Davao_to_SRV1_v4": {
+        "src": "DVO-LEAD-PC",
+        "cmd": "ping 192.168.50.2",
+        "expect": "permit",
+        "passed": true
+      },
+      "T05_Trainee_to_Internet_Lo0": {
+        "src": "TRAINEE-PC1",
+        "cmd": "ping 203.0.113.1",
+        "expect": "permit",
+        "passed": true
+      },
+      "T06_WiFi_to_Clark_v4": {
+        "src": "WIFI-LT1",
+        "cmd": "ping 192.168.50.135",
+        "expect": "permit",
+        "passed": true
+      },
+      "T07_DNS_nslookup_tulay": {
+        "src": "CLK-AGENT-PC1",
+        "cmd": "nslookup www.tulay.ph",
+        "expect": "dns",
+        "passed": true
+      },
+      "T08_DNS_ping_www_tulay": {
+        "src": "DVO-AGENT-PC1",
+        "cmd": "ping www.tulay.ph",
+        "expect": "permit",
+        "passed": true
+      },
+      "T12a_QA_to_SRV2_permit": {
+        "src": "QA-PC",
+        "cmd": "ping 192.168.50.3",
+        "expect": "permit",
+        "passed": true
+      },
+      "T12b_IT_to_SRV2_permit": {
+        "src": "IT-PC",
+        "cmd": "ping 192.168.50.3",
+        "expect": "permit",
+        "passed": true
+      },
+      "T13_Agent_to_SRV2_deny_101": {
+        "src": "AGENT-PC1",
+        "cmd": "ping 192.168.50.3",
+        "expect": "deny",
+        "passed": true
+      },
+      "T13b_Trainee_to_SRV2_deny_102": {
+        "src": "TRAINEE-PC1",
+        "cmd": "ping 192.168.50.3",
+        "expect": "deny",
+        "passed": true
+      },
+      "T14_Clark_to_SRV2_deny_103": {
+        "src": "CLK-LEAD-PC",
+        "cmd": "ping 192.168.50.3",
+        "expect": "deny",
+        "passed": true
+      },
+      "T15_DavaoAgent_to_Staff_deny": {
+        "src": "DVO-AGENT-PC1",
+        "cmd": "ping 192.168.50.178",
+        "expect": "deny",
+        "passed": true
+      },
+      "T16_Agent_FTP_SRV1_deny": {
+        "src": "AGENT-PC2",
+        "cmd": "ftp 192.168.50.2",
+        "expect": "deny_ftp",
+        "passed": true
+      },
+      "T11a_HR_SSH_RCEBU_deny": {
+        "src": "HR-PC",
+        "cmd": "ssh -l admin 192.168.50.1",
+        "expect": "deny_ssh",
+        "passed": true
+      },
+      "T11b_DVOAgent_SSH_RDAVAO_deny": {
+        "src": "DVO-AGENT-PC1",
+        "cmd": "ssh -l admin 192.168.50.161",
+        "expect": "deny_ssh",
+        "passed": true
+      },
+      "T10_IT_SSH_RCEBU_permit": {
+        "src": "IT-PC",
+        "cmd": "ssh -l admin 192.168.50.1",
+        "expect": "permit_ssh",
+        "passed": true
+      },
+      "T22_Clark_to_SRV1_v6": {
+        "src": "CLK-AGENT-PC1",
+        "cmd": "ping 2001:DB8:ACAD:10::2",
+        "expect": "permit",
+        "passed": true
+      },
+      "T23_Davao_to_Clark_v6": {
+        "src": "DVO-LEAD-PC",
+        "cmd": "ping 2001:DB8:ACAD:21:B1BC:A31A:9588:87F6",
+        "expect": "permit",
+        "passed": true
+      },
+      "T24_ClarkAgent_to_HR_v6_deny": {
+        "src": "CLK-AGENT-PC1",
+        "cmd": "ping 2001:DB8:ACAD:21:2494:1602:860:FADE",
+        "expect": "deny",
+        "passed": true
+      },
+      "T25a_Agent3_SRV1_v6_ping_permit": {
+        "src": "AGENT-PC3",
+        "cmd": "ping 2001:DB8:ACAD:10::2",
+        "expect": "permit",
+        "passed": true
+      },
+      "T25b_Agent3_SRV1_v6_ftp_deny": {
+        "src": "AGENT-PC3",
+        "cmd": "ftp 2001:DB8:ACAD:10::2",
+        "expect": "deny_ftp",
+        "passed": true
+      }
+    },
+    "tests_passed": 23,
+    "tests_total": 23
+  }
+}

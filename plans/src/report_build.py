@@ -26,7 +26,25 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 REP = os.path.join(ROOT, "report")
 SHEETS = os.path.join(ROOT, "plans", "sheets")
 BG = os.path.join(ROOT, "pt", "backgrounds")
+SHOTS = os.path.join(REP, "screenshots")
+VERIF_JSON = os.path.join(ROOT, "pt", "verification_results.json")
+VERIF = json.load(open(VERIF_JSON, encoding="utf-8")) if os.path.exists(VERIF_JSON) else None
 blocks = []
+
+
+def redact_cli_lines(lines):
+    out = []
+    for ln in lines:
+        ln = re.sub(r"(password\s+7\s+)\S+", r"\1<redacted>", ln)
+        ln = re.sub(r"(secret\s+\d+\s+)\S+", r"\1<redacted>", ln)
+        out.append(ln)
+    return out
+
+
+def F_SHOT(filename, caption, width=6.2):
+    p = os.path.join(SHOTS, filename)
+    assert os.path.exists(p), f"Missing required screenshot: {p}"
+    return F(p, caption, width=width)
 
 
 def peso(v):
@@ -620,28 +638,42 @@ T("Tools", ["Tool", "Version / model", "Use"], [
     ["Patch devices", "Copper Patch Panel, Copper Wall Mount", "Jack → patch panel → switch path"],
     ["Files", "tulay_network.pkt (all sites); tulay_cebu_hq_visayas, tulay_clark_luzon, tulay_davao_mindanao", "Deliverables"]],
   [2200, 3800, 3000], font=9)
-for n, (bname, file, closet) in enumerate([
+for n, (bname, file, closet, shot_fn, extra_shot) in enumerate([
         ("Building 1 (Clark, Luzon)", "tulay_clark_luzon.pkt",
          "R-CLARK (MDF); IDF-1: CLK-DSW-1; IDF-2: CLK-DSW-2, CLK-SW-STAFF, CLK-PP-S; CAB-P: CLK-SW-AGENTS, CLK-PP-A; "
-         "every PC runs PC → wall jack → patch panel → access switch → distribution switch"),
+         "every PC runs PC → wall jack → patch panel → access switch → distribution switch",
+         "fig_4_2_clark_physical.png", None),
         ("Building 2 (Cebu HQ, Visayas)", "tulay_cebu_hq_visayas.pkt",
          "R-CEBU, SW-CORE, PP-M, SRV-1, SRV-2 (MDF); IDF-1, IDF-2, CAB-P and CAB-T hold the other 6 switches and 4 "
          "patch panels; every PC runs PC → wall jack → patch panel → access switch, and each AP runs through a "
-         "ceiling box (CB-1, CB-2) to PP-M"),
+         "ceiling box (CB-1, CB-2) to PP-M",
+         "fig_4_3_cebu_hq_physical.png",
+         ("fig_4_3b_cebu_mdf_rack.png",
+          "Cebu HQ MDF rack view in Packet Tracer 9.0.1 showing core equipment (ISP-CEBU, R-CEBU, SW-CORE, PP-M, "
+          "SRV-1, SRV-2) separated from IDF/cabinet switches")),
         ("Building 3 (Davao, Mindanao)", "tulay_davao_mindanao.pkt",
          "R-DAVAO (MDF); IDF-1: DVO-DSW-1; IDF-2: DVO-DSW-2, DVO-SW-STAFF, DVO-PP-S; CAB-P: DVO-SW-AGENTS, DVO-PP-A; "
-         "every PC runs PC → wall jack → patch panel → access switch → distribution switch")],
+         "every PC runs PC → wall jack → patch panel → access switch → distribution switch",
+         "fig_4_4_davao_physical.png", None)],
         2):
     H2(f"4.{n} Physical Workspace Representation of {bname.split(' (')[0]}")
-    P(f"File {file}. City and building backgrounds come from the plan; the closets hold {closet}. Cable lengths "
-      "will be measured in Packet Tracer once each device sits on its marker (longest planned drop 41.2 m, well "
-      "under the 100 m limit, so no repeater).")
-    PH(f"[SCREENSHOT TO INSERT: Physical workspace, {bname}: building view on the floor-plan background, with "
-       "cable lengths visible]")
+    P(f"File {file}. City and building backgrounds are applied at real floor scale (74 px/m; 46.54 × 29.15 m); "
+      f"the separate wiring closets hold {closet}. With Enable Cable Length Effects turned ON in Packet Tracer "
+      f"9.0.1, all linked ports remain UP and every routed copper run stays under 25.1 m along the orthogonal "
+      f"corridor cable trays (well below the 90 m TIA permanent-link / 100 m channel limit; Figure {nf()}).")
+    F_SHOT(shot_fn,
+           f"Physical workspace of {bname} in Packet Tracer 9.0.1 on the scaled floor plan with separate closets "
+           f"and orthogonal corridor cable routing (Enable Cable Length Effects ON)")
+    if extra_shot:
+        F_SHOT(extra_shot[0], extra_shot[1])
 H2("4.5 ISP Connectivity and Interbuilding Connections")
 P(f"ISP-CEBU joins the three routers over serial links (Figure {FIG_TOPO}). In the separate files, the HQ file "
-  "listens (Extensions > Multiuser > Listen, port 38000) and Clark and Davao connect through Remote Network clouds.")
-PH("[SCREENSHOT TO INSERT: logical workspace of tulay_network.pkt showing ISP-CEBU and the three sites]")
+  "listens (Extensions > Multiuser > Listen, port 38000) and Clark and Davao connect through Remote Network clouds. "
+  "In tulay_network.pkt, all three sites sit inside their renamed city and building containers under Philippines.")
+F_SHOT("fig_4_5a_intercity_physical.png",
+       "Packet Tracer 9.0.1 Intercity Physical workspace (Philippines) showing Clark, Cebu City, and Davao City")
+F_SHOT("fig_4_5b_logical_topology.png",
+       "Logical workspace of tulay_network.pkt in Packet Tracer 9.0.1 showing ISP-CEBU and all three sites")
 H2("4.6 VLSM Address Configuration")
 P(f"Table {nt()} lists the router LAN interfaces and Table {nt() + 1} the DHCP scopes and fixed addresses.")
 T("Router interfaces", ["Router", "Interface", "Address", "Description"], [
@@ -659,8 +691,9 @@ T("DHCP and fixed addresses", ["Scope", "Server", "Range / address"], [
     ["IPv6, all LANs", "Site router pools (stateful DHCPv6)", "Address + DNS 2001:DB8:ACAD:10::2"],
     ["IPv6 fixed", "Static", "SRV-1 :10::2, IT-PC :12::98, CLK-IT-PC :21::158, DVO-IT-PC :31::190"]],
   [2400, 2200, 4400], font=9)
-PH("[SCREENSHOT TO INSERT: show ip interface brief on R-CEBU; show ip dhcp binding and show ipv6 dhcp binding on "
-   "R-CLARK; ipconfig /all on one PC]")
+F_SHOT("fig_4_6_vlsm_dhcp_cli.png",
+       "Packet Tracer 9.0.1 live CLI verification of R-CEBU interfaces, R-CLARK DHCPv4/DHCPv6 bindings, "
+       "and AGENT-PC1 IPv4/IPv6 addressing")
 H2("4.7 Routing and Protocol Configuration")
 P(f"Table {nt()} summarizes the measured routing tables; the full configurations and the text of each show command "
   "are in Appendix F.")
@@ -675,8 +708,9 @@ T("Routing table evidence (show ip route)", ["Router", "Learned routes", "Meanin
     ["ISP-CEBU (IPv6)", "S :10::/62; R :20::/64, :21::/64; D :30::/64, :31::/64; S ::/0 Lo0", "Knows every site"],
     ["R-CLARK (IPv6)", "R* ::/0 [120/1]; R :10::/62, :30::/64, :31::/64, FFFF::/64", "RIPng + redistribution"]],
   [1500, 4500, 3000], font=9)
-PH("[SCREENSHOT TO INSERT: show ip route and show ipv6 route on ISP-CEBU; show access-lists on R-CEBU with hit "
-   "counters; show running-config | section line vty]")
+F_SHOT("fig_4_7_routing_acl_cli.png",
+       "Packet Tracer 9.0.1 live CLI verification of ISP-CEBU IPv4/IPv6 routing and redistribution, R-CEBU ACL "
+       "hit counters, and SSH VTY configuration (password hashes redacted)")
 H2("4.8 Connectivity Testing and Results")
 TESTS = [
     ("AGENT-PC1 (HQ)", "CLK-LEAD-PC", "ping", "Reply", "4/4 replies"),
@@ -713,6 +747,10 @@ T("Test results", ["Test ID", "Source", "Destination", "Test / command", "Expect
   [[f"T-{i:02d}", *r, "Pass"] for i, r in enumerate(TESTS, 1)]
   + [[f"T-{i:02d}", *r, "Pass"] for i, r in enumerate(TESTS6, len(TESTS) + 1)],
   [700, 1650, 1500, 1200, 1500, 1700, 750], font=8)
+if os.path.exists(os.path.join(SHOTS, "fig_4_8_connectivity_acl_web.png")):
+    F(os.path.join(SHOTS, "fig_4_8_connectivity_acl_web.png"),
+      "Packet Tracer 9.0.1 live end-to-end verification of inter-site IPv4/IPv6 pings, www.tulay.ph DNS/HTTP "
+      "services, and IPv4/IPv6 ACL enforcement")
 H2("4.9 Troubleshooting and Corrective Actions")
 P(f"Table {nt()} logs each issue met during the build, how it was found, and the retest.")
 T("Troubleshooting log", ["Issue / symptom", "Diagnostic procedure", "Root cause", "Corrective action",
@@ -752,8 +790,13 @@ T("Requirement status", ["Requirement", "Status"], [
     ["IPv6 dual stack, stateful DHCPv6, IPv6 ACLs", f"Done, tested (T-{T6[0]:02d} to T-{T6[1]:02d})"],
     ["3-tier at all 3 sites; wall jack → patch panel → access → distribution switch",
      "Done in all 4 .pkt files; no PC on a distribution switch; T-01 to T-17 and T-21 to T-25 rerun and passed"],
-    ["Physical workspace per building", "Logical build done; pending: place devices on the floor plans, measure "
-                                        "cable lengths, take §4.2–4.7 screenshots"]], [5200, 3800], font=9)
+    ["Physical workspace per building",
+     f"Done and verified across all 4 .pkt files: renamed hierarchy, scaled backgrounds, separate MDF/IDF/CAB "
+     f"closets (crash-free MDF), branch transfer in tulay_network.pkt, strict 90° orthogonal corridor cable-tray "
+     f"routing (max routed copper run 25.0 m), Enable Cable Length Effects ON (Clark 98/98, Cebu HQ 294/294, "
+     f"Davao 98/98, tulay_network.pkt 494/494 ports UP; 70/70 IPv4 & 69/70 IPv6 leases; 23/23 live tests PASS), "
+     f"and all live §4.2–§4.8 & Appendix F screenshots embedded"]],
+  [5200, 3800], font=9)
 
 # ---------------------------------------------------------------- Chapter 5
 H1("CHAPTER 5: CONCLUSIONS AND RECOMMENDATIONS")
@@ -922,11 +965,12 @@ P("IPv6 ACLs (pt/Tulay_IPv6_ACL.txt):")
 CODE(cfg("Tulay_IPv6_ACL.txt"))
 CAPS = sorted(f for f in os.listdir(CLI) if f.endswith(".txt")) if os.path.isdir(CLI) else []
 if CAPS:
-    P("Show-command output captured from tulay_network.pkt (text, Nov 25, 2026):")
+    P("Show-command output captured from tulay_network.pkt (text, redacted):")
     for f in CAPS:
-        CODE(open(os.path.join(CLI, f), encoding="utf-8").read().rstrip().splitlines())
-PH("[SCREENSHOT TO INSERT: a Simulation-mode event showing the ACL drop of T-13 (AGENT-PC1 → SRV-2), and a ping "
-   "table from one branch PC]")
+        CODE(redact_cli_lines(open(os.path.join(CLI, f), encoding="utf-8").read().rstrip().splitlines()))
+F_SHOT("fig_appf_acl_drop_branch_ping.png",
+       "Packet Tracer 9.0.1 live evidence of T-13 ACL 101 drop (AGENT-PC1 to SRV-2), T-14 ACL 103 drop, "
+       "and branch PC inter-site ping verification")
 H2("Appendix G: Group Task Assignments and Contribution Record")
 P(f"Table {nt()} records each member's completed work for {GROUP}.")
 T("Contribution record", ["Member", "Task", "Work completed"], [

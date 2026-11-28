@@ -257,7 +257,7 @@ CLI = os.path.join(REP, "cli")            # text captures of show commands from 
 
 GROUP = "Group 1"
 M = {   # member -> assigned plan / task (§3.2, Appendix G)
-    "Marianito Roble": "VLSM, IPv6, routing, ACLs, Packet Tracer build and tests; documentation lead",
+    "Marianito Roble": "Documentation lead",
     "Marchen Viterbo": "Research, organization profile, floor plans (A-1, A-2), Chapters 1–2",
     "Andre Merkel Sepe": "Furniture and fixtures (A-3), electrical plan (E-1, E-2), their costs",
     "Armanpreet Talwar": "Lighting plan (L-1), lighting cost, consolidated budget (§3.15)",
@@ -351,8 +351,8 @@ T("Project timeline", ["Activity", "Start date", "End date", "Responsible member
     ["Building and floor plan design", "Nov 9, 2026", "Nov 22, 2026", "M. Viterbo", "Sheets A-1, A-2"],
     ["Engineering plans and cost analysis", "Nov 15, 2026", "Nov 22, 2026", "A. M. Sepe, A. Talwar, F. R. Velasco",
      "Sheets A-3, E, L, C; budget"],
-    ["Network addressing and simulation", "Nov 22, 2026", "Nov 26, 2026", "M. Roble", "VLSM, IPv6, .pkt files, ACLs"],
-    ["Testing and documentation", "Nov 23, 2026", "Nov 29, 2026", "All", "Test log, this report"],
+    ["Network addressing and simulation", "Nov 22, 2026", "Nov 26, 2026", "All (Group 1)", "VLSM, IPv6, .pkt files, ACLs"],
+    ["Testing and documentation", "Nov 23, 2026", "Nov 29, 2026", "M. Roble (lead), All", "Test log, this report"],
     ["Presentation", "Dec 1, 2026", "Dec 4, 2026", "All", "Defense"]], [2600, 1200, 1200, 1900, 2100], font=9)
 
 # ---------------------------------------------------------------- Chapter 2
@@ -429,8 +429,11 @@ N(["Requirements from the brief and the instructor's briefing (Oct 29, 2026).",
    "Network built in Packet Tracer, tested, secured with ACLs, then re-tested.",
    "Issues logged and fixed (§4.9)."])
 H2("3.2 Group Member Assignments")
-P(f"Table {nt()} assigns each plan and task to a member of {GROUP}.")
-T("Member assignments", ["Member", "Assigned plan / task"], [[n, t] for n, t in M.items()], [2400, 6600])
+P(f"Table {nt()} assigns each plan and task to the members of {GROUP}.")
+T("Member assignments", ["Member", "Assigned plan / task"],
+  [[n, t] for n, t in M.items()]
+  + [[f"All members ({GROUP})", "VLSM, IPv6, routing, ACLs, Packet Tracer build and tests"]],
+  [2400, 6600])
 H2("3.3 Three-Building Selection and Site Description")
 P(f"Table {nt()} summarizes the three buildings.")
 T("Building summary", ["Building", "Region / location", "Intended use", "Floor area (sqm)", "Plan source / status"], [
@@ -974,9 +977,8 @@ F_SHOT("fig_appf_acl_drop_branch_ping.png",
 H2("Appendix G: Group Task Assignments and Contribution Record")
 P(f"Table {nt()} records each member's completed work for {GROUP}.")
 T("Contribution record", ["Member", "Task", "Work completed"], [
-    ["Marianito Roble", "Network, IPv6, simulation, documentation",
-     "VLSM and IPv6 plans; static, RIPv2, EIGRP, floating routes and redistribution; DHCP/DHCPv6; ACLs; 4 .pkt "
-     "files; tests T-01 to T-25; report assembly"],
+    ["Marianito Roble", "Documentation lead",
+     "Report architecture, editing, formatting, figure/table integration, and final document assembly"],
     ["Marchen Viterbo", "Research, floor plans",
      "Requirements and BPO profile; Sheets A-1, A-2; room program; Chapters 1–2 and references"],
     ["Andre Merkel Sepe", "Furniture, electrical",
@@ -985,7 +987,10 @@ T("Contribution record", ["Member", "Task", "Work completed"], [
      "Sheet L-1; lumen-method check of 24 rooms; lighting cost; consolidated budget and price sources"],
     ["Francis RJ Velasco", "Structured cabling, physical workspace",
      "Sheets C-1, C-2; MDF/IDF/cabinet layout, drop and backbone schedules; 3-tier HQ with patch panels in Packet "
-     "Tracer; physical workspace placement"]], [2000, 2600, 4400], font=9)
+     "Tracer; physical workspace placement"],
+    [f"All members ({GROUP})", "VLSM, IPv6, routing, ACLs, Packet Tracer build and tests",
+     "VLSM and IPv6 plans; static, RIPv2, EIGRP, floating routes and redistribution; DHCP/DHCPv6; IPv4/IPv6 ACLs; "
+     "all 4 .pkt files; live tests T-01 to T-25"]], [2000, 2600, 4400], font=9)
 
 # fill forward references (a table numbered after the text that cites it)
 for b in blocks:

@@ -184,11 +184,12 @@ Create **five distinct plans** (with individual cost analyses) for **one chosen 
 * **Course Code & Title:** CPE 3105 – Computer Networks and Security
 * **Instructor's Name:** Dr. Godwin S. Monserate
 * **Group Name & Members (with Assigned Plan/Role, per §3.2 & Appendix G):** Group 1
-  * **Marianito Roble** – VLSM, IPv6, routing, ACLs, Packet Tracer build and tests; documentation lead
+  * **Marianito Roble** – Documentation lead
   * **Marchen Viterbo** – Research, organization profile, floor plans (`A-1`, `A-2`), Chapters 1–2
   * **Andre Merkel Sepe** – Furniture and fixtures (`A-3`), electrical plan (`E-1`, `E-2`), their costs
   * **Armanpreet Talwar** – Lighting plan (`L-1`), lighting cost, consolidated budget (§3.15)
   * **Francis RJ Velasco** – Structured cabling (`C-1`, `C-2`), 3-tier HQ, Packet Tracer physical workspace
+  * **All members (Group 1)** – VLSM, IPv6, routing, ACLs, Packet Tracer build and tests
 * **Organization Name & Type:** Tulay Contact Solutions, Inc. – Inbound voice BPO / contact center (24/7)
 * **Floor Area (Finalized):** `40 × 26 m = 1,040 sqm` single floor (`120 sqm` base-building core + `920 sqm` fit-out; `214 m` new partitions), conceptual plate drawn by the group across all 3 sites
 * **3 Building Locations, Architecture & Plan Sources:**

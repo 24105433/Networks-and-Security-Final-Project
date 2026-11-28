@@ -336,14 +336,14 @@
 "Network addressing and simulation",
 "Nov 22, 2026",
 "Nov 26, 2026",
-"M. Roble",
+"All (Group 1)",
 "VLSM, IPv6, .pkt files, ACLs"
 ],
 [
 "Testing and documentation",
 "Nov 23, 2026",
 "Nov 29, 2026",
-"All",
+"M. Roble (lead), All",
 "Test log, this report"
 ],
 [
@@ -540,7 +540,7 @@
 },
 {
 "t": "p",
-"text": "Table 7 assigns each plan and task to a member of Group 1."
+"text": "Table 7 assigns each plan and task to the members of Group 1."
 },
 {
 "t": "table",
@@ -552,7 +552,7 @@
 "rows": [
 [
 "Marianito Roble",
-"VLSM, IPv6, routing, ACLs, Packet Tracer build and tests; documentation lead"
+"Documentation lead"
 ],
 [
 "Marchen Viterbo",
@@ -569,6 +569,10 @@
 [
 "Francis RJ Velasco",
 "Structured cabling (C-1, C-2), 3-tier HQ, Packet Tracer physical workspace"
+],
+[
+"All members (Group 1)",
+"VLSM, IPv6, routing, ACLs, Packet Tracer build and tests"
 ]
 ],
 "widths": [
@@ -5588,8 +5592,8 @@
 "rows": [
 [
 "Marianito Roble",
-"Network, IPv6, simulation, documentation",
-"VLSM and IPv6 plans; static, RIPv2, EIGRP, floating routes and redistribution; DHCP/DHCPv6; ACLs; 4 .pkt files; tests T-01 to T-25; report assembly"
+"Documentation lead",
+"Report architecture, editing, formatting, figure/table integration, and final document assembly"
 ],
 [
 "Marchen Viterbo",
@@ -5610,6 +5614,11 @@
 "Francis RJ Velasco",
 "Structured cabling, physical workspace",
 "Sheets C-1, C-2; MDF/IDF/cabinet layout, drop and backbone schedules; 3-tier HQ with patch panels in Packet Tracer; physical workspace placement"
+],
+[
+"All members (Group 1)",
+"VLSM, IPv6, routing, ACLs, Packet Tracer build and tests",
+"VLSM and IPv6 plans; static, RIPv2, EIGRP, floating routes and redistribution; DHCP/DHCPv6; IPv4/IPv6 ACLs; all 4 .pkt files; live tests T-01 to T-25"
 ]
 ],
 "widths": [

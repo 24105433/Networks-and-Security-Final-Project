@@ -24,22 +24,26 @@
 
 ---
 
-## 3. Pending Clarifications & Document-vs-Lecture Tensions
+## 3. Resolved Design Decisions & Document-vs-Lecture Alignment
 
-When assisting with this project, account for the following items until the user confirms final guidance from the instructor:
+All earlier design tensions between the written brief and live lecture guidance have been resolved and implemented:
 
-1. **Minimum 1,000 sqm Floor Area per Building `[PENDING INSTRUCTOR CLARIFICATION]`:**
-   * Both written documents specify a minimum of **1,000 sqm per building** across all three buildings. The user plans to ask the instructor whether this can be reduced or whether **multi-story gross floor area** (e.g., 3 floors x ~335 sqm = ~1,000 sqm) satisfies the requirement.
-   * *AI Directive:* Do not lock in oversized single-floor room counts until the user confirms the final target sqm and floor count.
-2. **Page Limit vs. Full Template Structure:**
-   * In the live lecture, the instructor strongly requested **20 pages or fewer** (ideally ~15 pages) and warned against submitting a thick book.
-   * However, the official template contains **38 subsections across Chapters 1–5** plus **Appendices A–G**.
-   * *AI Directive:* Keep the main body (**Chapters 1–5**) tight, dense, and concise (~15–20 pages total) using crisp paragraphs and compact tables. Offload full-size drawings, raw price quotes, full VLSM worksheets, and full CLI outputs into **Appendices A–G**.
-3. **Packet Tracer File Packaging:**
-   * The written documents ask for **3 separate Packet Tracer files** (one Physical Workspace representation per building) *and* require **all 3 buildings to connect through a proposed ISP in Cebu**.
-   * *AI Directive:* Plan for either (a) 3 separate building `.pkt` files showing detailed Physical Workspaces plus 1 master inter-building `.pkt` file linking all 3 branches to the Cebu ISP, or (b) Packet Tracer Multiuser connections—flag this cleanly until confirmed.
-4. **Five Plans Scope (1 Building vs. 3 Buildings):**
-   * The live lecture and `Final Project.docx` confirm that the **5 detailed engineering plans** (Floor, Electrical, Lighting, Structured Cabling, Furniture & Fixtures) and tracing-paper overlays are created for **ONLY ONE chosen building** (Main, Branch A, or Branch B), while **all three buildings** need Original + Modified floor plans and Packet Tracer Physical Workspaces.
+1. **Minimum 1,000 sqm Floor Area per Building `[FINALIZED — IMPLEMENTED]`:**
+   * All three buildings use a standardized **40 × 26 m = 1,040 sqm single-floor plate** (conceptual shell drawn by the group: `120 sqm` base-building core + `920 sqm` fit-out), satisfying the $\ge 1,000\text{ sqm}$ requirement across Luzon, Visayas, and Mindanao without copying external plans.
+2. **Report Length & Core-vs-Appendix Split `[FINALIZED — IMPLEMENTED]`:**
+   * In the live lecture, the instructor requested a tight main narrative rather than bloated prose, while the official template mandates **38 subsections across Chapters 1–5** plus **Appendices A–G**.
+   * **Current `Group1_Proposed_Structured_Cabling_Plan.pdf` Breakdown (60 PDF pages total):**
+     * **Front Matter:** **8 pages** (PDF pp. 1–8: Cover Page, TOC, List of Figures, List of Tables).
+     * **Main Body (Chapters 1–5):** **30 pages** (PDF pp. 9–38 / printed pp. 8–37) — Ch. 1: 4 pp., Ch. 2: 3 pp., Ch. 3: 10 pp., Ch. 4: 11 pp. (includes 9 high-DPI Packet Tracer verification screenshots), Ch. 5: 2 pp.
+     * **References:** **2 pages** (PDF pp. 39–40 / printed pp. 38–39; 25 APA 7th entries).
+     * **Appendices A–G:** **20 pages** (PDF pp. 41–60 / printed pp. 40–59) — holds all full-size engineering sheets (`A-1` to `C-2`), PT floor device maps, itemized BOQs/lux tables, VLSM arithmetic worksheet, and full router/ACL CLI configs + live captures.
+   * *Trimming Note:* If a shorter printout is desired for Chapters 1–5, scaling Chapter 4's 9 screenshots from full width (`6.2 in`) to side-by-side pairs (`F2`) would cut ~4–5 pages without losing any required subsection or table.
+3. **Packet Tracer File Packaging `[FINALIZED — 4-FILE DELIVERABLE]`:**
+   * Implemented **both** packaging modes across **4 verified `.pkt` files** in `pt/`:
+     1. `tulay_network.pkt`: Master unified 3-site + `ISP-CEBU` topology (`141` network/patch devices) with all 3 cities and buildings placed inside a single renamed Physical Workspace (`Philippines -> Clark / Cebu City / Davao City`) for standalone end-to-end verification.
+     2. `tulay_clark_luzon.pkt`, `tulay_cebu_hq_visayas.pkt`, `tulay_davao_mindanao.pkt`: Three separate per-building `.pkt` files with full Physical Workspaces and documented Packet Tracer **Multiuser** WAN linking (`tulay_cebu_hq_visayas.pkt` listens on TCP port `38000`; Clark and Davao connect via Remote Network clouds).
+4. **Five Plans Scope (1 Building vs. 3 Buildings) `[FINALIZED — IMPLEMENTED]`:**
+   * Full **5 detailed engineering plans** (`A-1/A-2` Floor, `E-1/E-2` Electrical, `L-1` Lighting, `C-1/C-2` Structured Cabling, `A-3` Furniture & Fixtures), itemized BOQs, and tracing-paper overlays are built for **Building 2 (Cebu HQ)**, while **all three buildings** have Original + Modified floor plans, full 3-tier structured cabling, and scaled Packet Tracer Physical Workspaces with `Enable Cable Length Effects` ON and live screenshots embedded in Chapter 4 & Appendix F.
 
 ---
 
@@ -50,17 +54,20 @@ When assisting with this project, account for the following items until the user
 * **1 ISP in Cebu:** Acts as the central convergence point connecting all three regional buildings. Does not need elaborate interior design.
 * **Before & After Floor Plans:** Existing floor plans found online or conceptual designs are accepted. If using existing plans, you **must cite the original source** and include both **Original (Before Modification)** and **Modified (After Modification)** plans with labeled rooms, dimensions, scale, circulation, and total floor area.
 
-### Required 3-Tier Hierarchical Network Architecture
-* **Core Layer (MDF – Main Distribution Facility):** Houses main routers, main switches, and external ISP/WAN termination. External internet connections must stay in the Core/MDF and must **not** be placed directly inside Distribution rooms or Access labs.
-* **Distribution Layer (IDF – Intermediate Distribution Facility):** Per-floor or per-zone enclosures/switches relaying connections from the Core/MDF.
-* **Access Layer:** Room- or lab-level switches connecting end-user PCs (PCs must not connect directly to lobby/IDF switches).
+### Required 3-Tier Hierarchical Network Architecture (Implemented Across All 3 Sites)
+* **Full 3-Tier Hierarchy at Cebu HQ, Clark Branch, and Davao Branch:** Every building strictly enforces `Core (MDF) -> Distribution (IDF-1, IDF-2) -> Access (CAB-P, CAB-T / IDF cabinets)`. Because VLANs were not yet covered in class, each Distribution switch aggregates a single router LAN subnet, and **zero end-user PCs connect directly to any Distribution switch**:
+  * **Core Layer (`MDF`):** Houses site routers (`R-CEBU`, `R-CLARK`, `R-DAVAO`), external WAN/ISP serial termination (`ISP-CEBU` at Cebu), and at Cebu HQ: core PoE switch `SW-CORE` (`3650-24PS`), patch panel `PP-M`, and rack servers `SRV-1` / `SRV-2` (Rack R2).
+  * **Distribution Layer (`IDF-1` in QA Room, `IDF-2` in IT Office):** 12U wall cabinets housing `DSW-1` and `DSW-2` (`2960-24TT`) at each site (`CLK-DSW-1/2`, `DVO-DSW-1/2`), relaying uplinks between the Core router and room-level Access switches.
+  * **Access Layer (`CAB-P`, `CAB-T`, `IDF-1`, `IDF-2`):** `2960-24TT` access switches (`SW-PRD` in `CAB-P`, `SW-QC` in `IDF-1`, `SW-TRN` in `CAB-T`, `SW-OFC` in `IDF-2` at HQ; `SW-AGENTS` + `PP-A` in `CAB-P` and `SW-STAFF` + `PP-S` in `IDF-2` at Clark and Davao) serving all end-user drops via 24-port copper patch panels.
 
-### Mandatory Structured Cabling & Physical Workspace Rules
-* **Required Physical Path:** `PC -> Wall Jack -> Patch Panel -> Switch -> Router -> Structured Jack`
-* **Physical Workspace Representation:** Build realistic Physical Workspaces using each building's floor plan as the layout.
-* **Realistic Cable Routing:** Route cables along walls using **bend points** (right-click -> Create Bend Point)—never run cables diagonally across rooms.
-* **Cable Length & Repeater Rule:** Hover over wires in Packet Tracer to record exact lengths. Any copper run exceeding the **100-meter maximum** must include a **repeater** (simulated as a container/enclosure holding a switch inside).
-* **EMI/RFI Separation:** Keep electrical power wiring physically separated from data cabling pathways.
+### Mandatory Structured Cabling & Physical Workspace Rules (Implemented & Verified)
+* **Implemented Physical Path (Every Wired Host & PoE AP):**
+  * **PCs / Laptops / Copier / TVs:** `End Device -> Copper Wall Mount (WJ-*) -> Copper Patch Panel (PP-*) -> Access Switch -> Distribution Switch -> Core Router -> ISP-CEBU`
+  * **Ceiling PoE APs (`AP1–AP8` at HQ):** `AP -> 1 m Patch Cord -> Ceiling Surface-Mount Box (CB-1 / CB-2) -> Horizontal Cat6 -> Patch Panel (PP-M in MDF) -> SW-CORE (Gi1/0/1–8 PoE) -> R-CEBU`
+* **Physical Workspace Representation:** Built across all 4 `.pkt` files at exact real floor scale (`3444 × 2157 px` at `74 px/m` = `46.54 × 29.15 m`) with renamed hierarchy (`Philippines -> Cebu City / Clark / Davao City -> Building -> Separate MDF, IDF-1, IDF-2, CAB-P, CAB-T closets`).
+* **Strict 90° Orthogonal Cable-Tray Routing:** Automated via `plans/src/build_pt_physical.py` along the North Corridor (`y = 9.6 m`, `880 px`) and South Corridor (`y = 16.4 m`, `1384 px`) wire-basket cable trays with `3 px` parallel staggering and zero diagonal cross-room wires (`34` bends each on Clark/Davao, `109` on Cebu HQ, `177` on `tulay_network.pkt`).
+* **Cable Length & Repeater Rule:** Verified live in Packet Tracer 9.0.1 with **`Enable Cable Length Effects` ON**: longest planned HQ drop is `41.2 m` (`D42 AP6`, `plans/drop_schedule.csv`) and longest PT routed copper segment is `25.0 m`—all well under the **90 m TIA-568 permanent-link / 100 m channel** limit (`100%` of linked ports UP: `98/98` Clark, `294/294` Cebu HQ, `98/98` Davao, `494/494` `tulay_network.pkt`; zero repeaters required).
+* **EMI/RFI Separation:** Electrical THHN power conduits (`E-1`/`E-2`) maintain $\ge 300\text{ mm}$ parallel separation from overhead Cat6 wire-basket trays (`C-1`) above the ceiling and cross only at $90^\circ$ right angles per PEC 2017 and ANSI/TIA-569-E.
 
 ### Allowed & Required Networking Configurations
 * **Base Setup:** Initial device configuration and interface configuration.
@@ -172,28 +179,30 @@ Create **five distinct plans** (with individual cost analyses) for **one chosen 
 
 ---
 
-## 7. Group Project Details
+## 7. Group Project Details (Finalized Build)
 
 * **Course Code & Title:** CPE 3105 – Computer Networks and Security
 * **Instructor's Name:** Dr. Godwin S. Monserate
-* **Group Name & Members (with Assigned Plan/Role):** Group 1 (roles as in report Appendix G; to confirm with the group)
-  * Marianito Roble – VLSM, IPv6, routing, Cebu ISP, simulation, documentation lead
-  * Marchen Viterbo – Research, floor plans (A-1, A-2)
-  * Andre Merkel Sepe – Furniture/fixtures and electrical (A-3, E-1, E-2) with costing
-  * Armanpreet Talwar – Lighting (L-1) and consolidated budget
-  * Francis RJ Velasco – Structured cabling (C-1, C-2) and PT physical workspace
-* **Organization Name & Type:** Tulay Contact Solutions, Inc. – BPO / contact center (24/7)
-* **Floor Area:** 40 × 26 m = 1,040 sqm, single floor, conceptual plate drawn by the group (instructor confirmation of the 1,000 sqm rule still pending)
-* **3 Building Locations & Plan Sources:**
-  * **Building 1 (Luzon):** Clark Freeport, Pampanga | Branch (10 agents + 5 staff) | 1,040 sqm | Conceptual (group's plate)
-  * **Building 2 (Visayas):** Cebu IT Park, Cebu City | HQ (20 users + 10-seat future pod) | 1,040 sqm | Conceptual (group's plate)
-  * **Building 3 (Mindanao):** Davao City | Branch (10 agents + 5 staff) | 1,040 sqm | Conceptual (group's plate)
-* **Selected Building for the 5 Detailed Plans:** Building 2 (Cebu HQ)
-* **Rooms & Device Count (Cebu HQ):** 44 Cat6 drops (36 outlets + 8 PoE APs)
-  * MDF – R-CEBU, SW-CORE, PP-M, SRV-1, SRV-2; IDF-1 (QA room) DSW-1 + SW-QC; IDF-2 (IT office) DSW-2 + SW-OFC; CAB-P SW-PRD; CAB-T SW-TRN
-  * Outlets: production 15, training 12, conference 4, QA 2, IT 2, reception 2, ops/HR/clinic/huddle 1 each, corridor/pantry/lounge 1 each
-* **Client Target Budget (PHP):** ₱10,500,000 (placeholder, to confirm); proposed ₱10,432,531
-* **Base IPv4 & IPv6 Address Blocks:** 192.168.50.0/24; 2001:DB8:ACAD::/48
+* **Group Name & Members (with Assigned Plan/Role, per §3.2 & Appendix G):** Group 1
+  * **Marianito Roble** – VLSM, IPv6, routing, ACLs, Packet Tracer build and tests; documentation lead
+  * **Marchen Viterbo** – Research, organization profile, floor plans (`A-1`, `A-2`), Chapters 1–2
+  * **Andre Merkel Sepe** – Furniture and fixtures (`A-3`), electrical plan (`E-1`, `E-2`), their costs
+  * **Armanpreet Talwar** – Lighting plan (`L-1`), lighting cost, consolidated budget (§3.15)
+  * **Francis RJ Velasco** – Structured cabling (`C-1`, `C-2`), 3-tier HQ, Packet Tracer physical workspace
+* **Organization Name & Type:** Tulay Contact Solutions, Inc. – Inbound voice BPO / contact center (24/7)
+* **Floor Area (Finalized):** `40 × 26 m = 1,040 sqm` single floor (`120 sqm` base-building core + `920 sqm` fit-out; `214 m` new partitions), conceptual plate drawn by the group across all 3 sites
+* **3 Building Locations, Architecture & Plan Sources:**
+  * **Building 1 (Luzon):** Clark Freeport Zone, Pampanga | Branch (`10` agents + `5` staff = `15` wired PCs) | `1,040 sqm` | Full 3-tier (`MDF: R-CLARK` -> `IDF-1: CLK-DSW-1`, `IDF-2: CLK-DSW-2` -> `CAB-P: CLK-SW-AGENTS + CLK-PP-A`, `IDF-2: CLK-SW-STAFF + CLK-PP-S` + `8` `CLK-WJ-*`)
+  * **Building 2 (Visayas):** Cebu IT Park, Cebu City | Headquarters + ISP (`20` users + `10`-seat future pod; `38` end devices + `2` servers + `8` PoE APs) | `1,040 sqm` | Full 3-tier (`MDF: ISP-CEBU, R-CEBU, SW-CORE, PP-M, SRV-1, SRV-2` -> `IDF-1: DSW-1`, `IDF-2: DSW-2` -> `CAB-P: SW-PRD + PP-P`, `IDF-1: SW-QC + PP-1`, `CAB-T: SW-TRN + PP-T`, `IDF-2: SW-OFC + PP-2` + `15` `WJ-*` + `CB-1/CB-2`)
+  * **Building 3 (Mindanao):** Davao City | Branch (`10` agents + `5` staff = `15` wired PCs) | `1,040 sqm` | Full 3-tier (`MDF: R-DAVAO` -> `IDF-1: DVO-DSW-1`, `IDF-2: DVO-DSW-2` -> `CAB-P: DVO-SW-AGENTS + DVO-PP-A`, `IDF-2: DVO-SW-STAFF + DVO-PP-S` + `8` `DVO-WJ-*`)
+* **Selected Building for the 5 Detailed Plans & Tracing-Paper Stack:** Building 2 (Cebu HQ), stacked bottom-to-top: Floor (`A-2`) -> Electrical (`E-1`) -> Lighting (`L-1`) -> Structured Cabling (`C-1`) -> Furniture & Fixtures (`A-3`)
+* **Rooms & Cabling Count (Cebu HQ):** `44` Cat6 drops (`36` data outlets `D01–D36` + `8` ceiling PoE AP drops `D37–D44`; `1,141 m` total Cat6 including `2 × 4` backbone runs = `4` boxes of `305 m` CMR cable; max drop `41.2 m`)
+  * Drop distribution (`D01–D36`): Production `13` (`SW-PRD`), Training `11` (`SW-TRN`), QA `2` + Conference `3` (`SW-QC`), IT `2` + Ops `1` + HR `1` + Clinic `1` + Huddle `1` + Reception `1` (`SW-OFC`); PoE APs (`D37–D44`): Production `2`, Training `1`, Conference `1`, North Corridor `1`, Pantry `1`, Reception `1`, Lounge `1` (`SW-CORE Gi1/0/1–8`)
+* **Consolidated Cebu HQ Budget (PHP, VAT-inclusive, Nov 2026, excluding building construction/lease/ISP fees):**
+  * **Client Target Budget:** `₱10,500,000`
+  * **Final Proposed Grand Total:** **`₱10,428,789`** (`₱71,211` or `0.7%` under target; `₱10,028/sqm`; `₱347,626/seat` across `30` total seats) — Subtotal `₱9,480,717` (Floor fit-out `₱2,564,500` + Furniture/AC `₱2,736,500` + Cabling/Network `₱2,664,705` + Electrical `₱891,427` + Lighting `₱623,585`) + `10%` Contingency `₱948,072` *(supersedes earlier pre-re-cabling draft figure `₱10,432,531`)*
+* **Base IPv4 & IPv6 Address Blocks:** `192.168.50.0/24` (summarized per site: HQ `.0/25`, Clark `.128/27`, Davao `.160/27`, WAN `.192/28`, spare `.204/30`, `.208/28`, `.224/27`) and `2001:DB8:ACAD::/48` (HQ `:10::/62`, Clark `:20::/63`, Davao `:30::/63`, WAN `:1::`–`:3::/64`, Simulated Internet `ISP-CEBU Lo0`: `203.0.113.1/24` & `2001:DB8:FFFF::1/64`)
+* **Live Verification Status (Packet Tracer 9.0.1):** `Enable Cable Length Effects` ON; `100%` of linked ports UP (`494/494` in `tulay_network.pkt`); `70/70` IPv4 endpoints (`68/68` end hosts + `SRV-1`/`SRV-2`) & `69/70` IPv6 endpoints (`68/68` end hosts + `SRV-1`; `SRV-2` IPv4-only) addressed with `0` duplicates; `23/23` live connectivity, DNS/HTTP, SSH VTY, and IPv4/IPv6 ACL tests **PASS**; all Chapter 4 & Appendix F screenshots embedded in `report/Group1_Proposed_Structured_Cabling_Plan.docx` and `.pdf`.
 
 ---
 

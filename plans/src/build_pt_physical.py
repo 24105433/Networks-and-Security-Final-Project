@@ -647,9 +647,18 @@ def rebuild_pkt(src_name: str, sites: list[str], preloaded: dict[str, str], dry_
         if any("Wireless" in (p.findtext("TYPE") or "") for p in d.iter("PORT"))
     )
 
-    # Group visible building-level links by building path
+    # Group visible building-level links (intra-building AND cross-building WAN serial exits) by building path
+    bldg_site_key: dict[str, str] = {}
+    for s_key in sites:
+        _, _, bname, _, _ = SITE_META[s_key]
+        for b_p in bldg_floor_bg:
+            # match via floor_bg
+            if bldg_floor_bg[b_p] == SITE_META[s_key][4]:
+                bldg_site_key[b_p] = s_key
+
     all_links = root.find("NETWORK").find("LINKS").findall("LINK")
     bldg_links: dict[str, list[tuple[int, ET.Element]]] = {}
+    bldg_wan_links: dict[str, list[tuple[int, ET.Element, bool, str, str, int, int]]] = {}
     for li, lk in enumerate(all_links):
         cab = lk.find("CABLE")
         if cab is None:
@@ -658,10 +667,14 @@ def rebuild_pkt(src_name: str, sites: list[str], preloaded: dict[str, str], dry_
         fb = ref_to_name.get(cab.findtext("TO", ""))
         if fa not in bldg_dev_visual or fb not in bldg_dev_visual:
             continue
-        bp1, vp1, *_ = bldg_dev_visual[fa]
-        bp2, vp2, *_ = bldg_dev_visual[fb]
+        bp1, vp1, _, x1, y1 = bldg_dev_visual[fa]
+        bp2, vp2, _, x2, y2 = bldg_dev_visual[fb]
         if bp1 == bp2 and vp1 != vp2:
             bldg_links.setdefault(bp1, []).append((wireless_offset + li, lk))
+        elif bp1 != bp2:
+            # Cross-building WAN link (e.g. ISP-CEBU <-> R-CLARK / R-DAVAO): route orthogonally out corridor trays
+            bldg_wan_links.setdefault(bp1, []).append((wireless_offset + li, lk, True, vp1, bp2, x1, y1))
+            bldg_wan_links.setdefault(bp2, []).append((wireless_offset + li, lk, False, vp2, bp1, x2, y2))
 
     total_bend_points = 0
     max_routed_m = 0.0
@@ -682,7 +695,7 @@ def rebuild_pkt(src_name: str, sites: list[str], preloaded: dict[str, str], dry_
             ET.SubElement(po, "NoteEdits")
             ET.SubElement(po, "PolygonShapes")
 
-            if cp not in bldg_links:
+            if cp not in bldg_links and cp not in bldg_wan_links:
                 continue
 
             y_tray_top, y_tray_bot = FLOOR_TRAY_Y[bldg_floor_bg[cp]]
@@ -784,8 +797,9 @@ def rebuild_pkt(src_name: str, sites: list[str], preloaded: dict[str, str], dry_
                     pts = list(reversed(rev)) if rev is not None else ([] if (x1 == x2 or y1 == y2) else [(x1, y2)])
                 return _clean_orthogonal_bends(x1, y1, pts, x2, y2)
 
-            entries = bldg_links[cp]
-            n_base = len(entries)
+            entries = bldg_links.get(cp, [])
+            wan_entries = bldg_wan_links.get(cp, [])
+            n_base = len(entries) + len(wan_entries)
             # First pass: create base segments (indices 0..n_base-1), collect extra segments & breakpoints
             extra_segs: list[ET.Element] = []
             bps: list[tuple[int, int, int, int]] = []
@@ -856,6 +870,50 @@ def rebuild_pkt(src_name: str, sites: list[str], preloaded: dict[str, str], dry_
                         bps.append((bx, by, prev_idx, new_idx))
                         prev_idx = new_idx
                         total_bend_points += 1
+
+            # Cross-building WAN serial cables (ISP-CEBU <-> R-CLARK / R-DAVAO):
+            # Route strictly orthogonally along corridor trays to outside the building wall so zero wires cut across offices.
+            for w_off, (w_li, w_lk, is_from, local_vp, remote_bp, lx, ly) in enumerate(wan_entries):
+                seg0_idx = len(entries) + w_off
+                s_loc = bldg_site_key.get(cp, "cebu")
+                s_rem = bldg_site_key.get(remote_bp, "clark")
+                dx_i = INTERCITY_POS[s_rem][0] - INTERCITY_POS[s_loc][0]
+                dy_i = INTERCITY_POS[s_rem][1] - INTERCITY_POS[s_loc][1]
+                # Far virtual endpoint direction matching PT's intercity projection
+                far_x = lx + int(dx_i * 750)
+                far_y = ly + int(dy_i * 750)
+                if dx_i < 0:
+                    # NW-bound (Cebu->Clark, Davao->Cebu): exit MDF up to North Corridor Tray, straight West past left edge
+                    yt = _top_y("WAN", f"{s_loc}-{s_rem}")
+                    route_from_mdf = [(lx, yt), (-20, yt)]
+                else:
+                    # SE-bound (Cebu->Davao, Clark->Cebu): exit MDF down to South Corridor Tray, East past Stair 2 (x=3038),
+                    # straight South along the white gap between building wall (3020) and Legend (3060) to below floor (y=2170)
+                    yb = _bot_y("WAN", f"{s_loc}-{s_rem}")
+                    route_from_mdf = [(lx, yb), (3038, yb), (3038, 2170)]
+
+                w_color = "#1e59a5"
+                if is_from:
+                    vp1_w, vp2_w = local_vp, "NULL"
+                    sx, sy, ex, ey = lx, ly, far_x, far_y
+                    wbends = route_from_mdf
+                else:
+                    vp1_w, vp2_w = "NULL", local_vp
+                    sx, sy, ex, ey = far_x, far_y, lx, ly
+                    wbends = list(reversed(route_from_mdf))
+
+                gci_el.append(_make_seg(sx, sy, wbends[0][0], wbends[0][1], w_color, vp1_w, vp2_w,
+                                        seg0_idx, True, False, w_li))
+                prev_idx = seg0_idx
+                for bi, (bx, by) in enumerate(wbends):
+                    nx, ny = wbends[bi + 1] if bi + 1 < len(wbends) else (ex, ey)
+                    is_last = (bi + 1 == len(wbends))
+                    new_idx = n_base + len(extra_segs)
+                    extra_segs.append(_make_seg(bx, by, nx, ny, w_color, vp1_w, vp2_w,
+                                                seg0_idx, False, is_last, w_li))
+                    bps.append((bx, by, prev_idx, new_idx))
+                    prev_idx = new_idx
+                    total_bend_points += 1
 
             for es in extra_segs:
                 gci_el.append(es)

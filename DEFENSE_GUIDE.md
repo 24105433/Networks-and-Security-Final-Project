@@ -12,7 +12,7 @@
 * **Who is the client?** **Tulay Contact Solutions, Inc.** (*"tulay"* = bridge), a 24/7 inbound voice BPO connecting overseas clients with Filipino customer-support agents. Every VoIP call, CRM ticket, and QA call recording crosses the LAN/WAN, so structured cabling, clean backup power, ergonomic lighting, and strict network segmentation must be engineered together.
 * **Why 3 buildings + 1 Cebu ISP?** Operations span all three major Philippine island groups on standardized **40 × 26 m (`1,040 sqm`) single-floor plates**:
   1. **Building 1 — Clark Branch (Luzon, Clark Freeport Zone):** `15` users (`10` agents + `5` staff: site lead, TL, QA/trainer, HR, IT). Runs **RIPv2 + RIPng**.
-  2. **Building 2 — Cebu HQ (Visayas, Cebu IT Park):** `20` active users (`10` agents + `10` staff) + pre-cabled/pre-powered **`10`-seat future pod**, hosting shared enterprise servers (**`SRV-1`**: DNS `www.tulay.ph`, HTTP intranet, HQ DHCPv4; **`SRV-2`**: call-recording archive) and `8` ceiling PoE APs. Uses **Static Default Routing**. Detailed 5-plan engineering & budget (`₱10,428,789`) are built for this site.
+  2. **Building 2 — Cebu HQ (Visayas, Cebu IT Park):** `20` active users (`10` agents + `10` staff) + pre-cabled/pre-powered **`10`-seat future pod**, hosting shared enterprise servers (**`SRV-1`**: DNS `www.tulay.ph` + `mail.tulay.ph`, HTTP intranet, HQ DHCPv4, internal email SMTP/POP3 `@tulay.ph`; **`SRV-2`**: call-recording archive) and `8` ceiling PoE APs. Uses **Static Default Routing**. Detailed 5-plan engineering & budget (`₱10,428,789`) are built for this site.
   3. **Building 3 — Davao Branch (Mindanao, Davao City):** `15` users (`10` agents + `5` staff). Runs **EIGRP AS 100 (IPv4 + IPv6)**.
   4. **Central Convergence — `ISP-CEBU` (Cebu Exchange):** Simulates the leased-line carrier (`Serial` DCE `64 kbps` clock rate to all three site routers) and simulated Internet (`Loopback0`: `203.0.113.1/24`, `2001:DB8:FFFF::1/64`), performing **mutual route redistribution** across Static, RIPv2/RIPng, and EIGRP/EIGRPv6.
 * **How Physical + Logical Fit Together:**
@@ -273,6 +273,12 @@ ipv6 router eigrp 100
   * **DNS & Intranet Web (`T-07`, `T-08`, `T-17`):** `nslookup www.tulay.ph` resolves to `SRV-1` (`192.168.50.2` / `2001:DB8:ACAD:10::2`), and `http://www.tulay.ph` loads the Tulay intranet page from `DVO-AGENT-PC1` and `AGENT-PC3`.
   * **Security Enforcement (`T-10`–`T-16`, `T-24`–`T-25`):** `IT-PC` SSH into `R-CEBU` **permitted** (`ACL 10` match counter increments); `HR-PC` & `DVO-AGENT-PC1` SSH **refused**; `QA-PC` & `IT-PC` ping `SRV-2` **permitted**; `AGENT-PC1` (`ACL 101`), `TRAINEE-PC1` (`ACL 102`), and `CLK-LEAD-PC` (`ACL 103`) to `SRV-2` **dropped** (`Destination host unreachable`, match counters verified in `show access-lists`); Agent-to-Staff IPv4/IPv6 (`ACL 101` / `AGENTS6`) and Agent FTP (`ACL 101` / `OPS6`) **blocked**.
   * **Floating Static Failover (`T-18`–`T-20`):** Removing EIGRP on `R-DAVAO` switches routing to `S* 0.0.0.0/0 [180/0]` + `ISP-CEBU` `S .160/28, .176/28 [180/0]` with `4/4` pings to `SRV-1`, and automatically hides `S*` when EIGRP is restored (`D*EX [170]`). Removing RIP on `R-CLARK` (+ `clear ip route *`) activates `S* 0.0.0.0/0 [130/0]`.
+* **Added Dec 3, 2026 (after report submission; PT files only, not in the PDF):**
+  * **`T-26` Email intra-HQ:** `AGENT-PC1` (`agent1@tulay.ph`) sends to `hr@tulay.ph` via `SRV-1` SMTP — **sent**.
+  * **`T-27` Email inter-site:** `CLK-AGENT-PC1` → `dvo.agent1@tulay.ph`; `DVO-AGENT-PC1` receives via POP3. Simulation trace: DNS `mail.tulay.ph` → TCP → SMTP accepted at `SRV-1`; Davao POP3 exchange with `SRV-1` completed — **PASS**.
+  * **User GUI test (Dec 3):** after every Email client was saved in the GUI (65 accounts, `tulay_network.pkt`), sending mail works from the PCs' Desktop > Email app.
+  * **`T-28` New intranet landing page:** `DVO-AGENT-PC1` browser `http://www.tulay.ph` shows the styled Tulay page — **PASS**.
+  * **Regression:** `AGENT-PC1` ping `SRV-2` still `Destination host unreachable`; `ftp 192.168.50.2` still times out — ACLs unchanged.
 
 ### 6.2 Top Troubleshooting Stories to Retell Fluently in Defense (§4.9, Table 29)
 
@@ -347,6 +353,12 @@ Have at least two of these ready—Dr. Monserate loves concrete diagnostic stori
     **A:** `SRV-2` holds confidential call recordings restricted by source IP (`QA-PC .66`, `REC-PC .67`, `IT-PC .98`). Keeping `SRV-2` IPv4-only prevents any dual-stack host from bypassing IPv4 ACLs `101–103` over IPv6 without needing static IPv6 addresses on QA stations.
 13. **Q: Can `WIFI-LT1` reach `SRV-2`? Why, and how would you fix it in production?**  
     **A:** Yes—because VLANs are excluded from scope, `AP1–AP8` and `SRV-2` share `SW-CORE` (`192.168.50.0/26`) at Layer 2, so traffic never hits `R-CEBU`'s Layer 3 ACLs. In §5.4 we recommend moving Wi-Fi onto a dedicated VLAN/subnet with 802.1Q trunking so `R-CEBU` filters it.
+13b. **Q: Is email set up? Can agents email anyone? Why no ACL for email?**  
+    **A:** Yes — `SRV-1` runs SMTP (`25`) and POP3 (`110`) for domain `tulay.ph` (`mail.tulay.ph` → `192.168.50.2`); **65 accounts**, one per computer in `tulay_network.pkt` (password `cisco`; naming: `AGENT-PC2` → `agent2@tulay.ph`, `TRAINEE-PC3` → `trainee3`, `OPS-MGR-PC` → `opsmgr`, `CLK-LEAD-PC` → `clk.lead`, `DVO-IT-PC` → `dvo.it`; the two TV stand-ins have none). Agents can email any **company** address, in their own site or across sites, but nobody outside: the only mail server is our internal `SRV-1`, so mail is internal by design. Our ACLs end in `permit ip any any`, so SMTP/POP3 pass without new rules. Real contact centers do restrict agent email (to stop customer/card data leaving), but they do it on the **mail server and DLP / email-gateway tools** (block external recipients, scan attachments), not with router ACLs — a router ACL cannot see who an email is addressed to.
+13c. **Q: Is Telnet on? Can anyone ping the routers or servers?**  
+    **A:** Telnet is **off**: every router has `transport input ssh` on `line vty 0 15`, and `ACL 10` limits SSH to the 3 IT PCs. Ping (ICMP) is not filtered on its own: it works everywhere except where a `deny ip` rule blocks all traffic (agents → `SRV-2`, branch agents → branch staff LAN), where the router answers `Destination host unreachable`.
+13d. **Q: Is FTP on? On which server?**  
+    **A:** `SRV-1` FTP is on (`cisco`/`cisco`); agents and HQ Operations are blocked from it (`ACL 101`, `OPS6`), staff like `HR-PC` can log in. `SRV-2` still has Packet Tracer's default services on (FTP, HTTP, TFTP), but only `QA-PC`, `REC-PC`, `IT-PC` (and the same-subnet Wi-Fi laptops — known limitation) can reach it at all. Production fix: disable every unused service on `SRV-2`.
 
 ### Structured Cabling, Electrical, Lighting & Budget (For Networking Members Too!)
 

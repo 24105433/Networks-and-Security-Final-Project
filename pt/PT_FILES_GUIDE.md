@@ -128,6 +128,25 @@ Fixed IPs: QA-PC .66, REC-PC .67, IT-PC .98, CLK-IT-PC .158, DVO-IT-PC .190.
 | HR-PC: `ftp 192.168.50.2` | `Username:` (cisco / cisco) |
 | AGENT-PC1: browser `http://www.tulay.ph` | Tulay page |
 
+## Email + intranet page (added Dec 3, 2026)
+
+SRV-1 EMAIL: domain `tulay.ph`, SMTP + POP3 on; DNS `mail.tulay.ph` → `192.168.50.2`. Password `cisco` for every account; incoming and outgoing server `mail.tulay.ph`.
+- `tulay_network.pkt`: **all 65 computers** have a saved Email account (every PC and laptop except CONF-TV / HUDDLE-TV). Username = device name without `-PC`, lower case, branch prefix + dot: `AGENT-PC2` → `agent2`, `TRAINEE-PC3` → `trainee3`, `TL-PC1` → `tl1`, `OPS-MGR-PC` → `opsmgr`, `IT-BENCH` → `itbench`, `WIFI-LT1` → `wifilt1`, `CLK-AGENT-PC4` → `clk.agent4`, `CLK-LEAD-PC` → `clk.lead`, `DVO-HR-PC` → `dvo.hr`.
+- `tulay_cebu_hq_visayas.pkt`: SRV-1 holds 8 accounts (`it`, `hr`, `qa`, `agent1`, `clk.agent1`, `clk.it`, `dvo.agent1`, `dvo.it`); clients saved on IT-PC, HR-PC, QA-PC, AGENT-PC1.
+- Branch files (`tulay_clark_luzon.pkt`, `tulay_davao_mindanao.pkt`): unchanged, no email clients (test email in the master file).
+- PT trap: setting the Email account through the Script Engine only pre-fills the Configure Mail form; it must still be **Saved** in the GUI (done for all 65 in the master file). No ACL change: SMTP/POP3 pass under `permit ip any any`; mail is internal only because there is no outside mail server.
+
+Intranet page: `www/index.html` is the copy of SRV-1's `index.html` (HQ file and master).
+
+| Test | Expect |
+|---|---|
+| AGENT-PC1 Email → `hr@tulay.ph`, then HR-PC Receive | Mail in HR inbox |
+| CLK-AGENT-PC1 Email → `dvo.agent1@tulay.ph`, then DVO-AGENT-PC1 Receive | Mail in Davao inbox (inter-site) |
+| DVO-AGENT-PC1 browser `http://www.tulay.ph` | Styled Tulay intranet page |
+
+After opening a file, PCs may show `0.0.0.0`: Fast Forward twice, then `ipconfig /renew` before testing.
+Backups before this change: `backup/*_before_email.pkt`.
+
 PT 9 traps (measured):
 - An `out` ACL is skipped when the same router already permitted the packet `in`, so every rule is inbound.
 - `ip access-group` sometimes does not take: in Simulation mode the event shows no ACL check. Fix: on that interface `no ip access-group N in`, then `ip access-group N in`.

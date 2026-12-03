@@ -250,4 +250,49 @@ Tell me about one problem you solved.
 [pause]
 Symptom, cause, fix. For example. When E I G R P failed, Davao's backup route appeared, but pings failed. The I S P had no return route. We added floating statics on the I S P, and all four pings replied.
 
+Is email set up, and can agents email anyone?
+[pause]
+Yes. Server One runs company mail for tulay dot p h, with sixty-five accounts. Agents can email anyone in the company, in any site, but nobody outside, because there is no outside mail server.
+
+Why is there no access list for email?
+[pause]
+Our lists end with permit any any, so mail passes. Real contact centers limit email on the mail server, not with router access lists, because a router cannot see who an email is addressed to.
+
+Is Telnet on?
+[pause]
+No. Every router only accepts S S H, and access list ten allows only the three IT PCs.
+
+That is the end of the practice questions. Chapter nine walks you through the live demo.
+
+# 09 Live demo
+Chapter nine. The live demo. Use this if you show Packet Tracer in front of the panel.
+
+Before you start, open tulay network dot p k t. Press Fast Forward Time two times. Then on each PC you will use, open the command prompt and type, i p config, slash renew. Without this, the PCs show zero dot zero dot zero dot zero, and nothing works on screen.
+
+If the first ping times out, run it again. The first packets are often lost while the routers learn addresses. That is normal.
+
+Demo one. The website. On Agent PC one, open the web browser and go to w w w dot tulay dot p h. The Tulay intranet page appears. Say this. The name is resolved by DNS on Server One, and the page is served by Server One too. Then open the same page from Davao Agent PC one, to show it works across sites.
+
+Demo two. Email inside headquarters. On Agent PC one, open Email, click Compose, and send a message to h r at tulay dot p h. Then on the H R PC, open Email and click Receive. The message appears. Say this. Sending uses S M T P, port twenty-five. Receiving uses POP three, port one ten. Both run on Server One.
+
+Demo three. Email between sites. On Clark Agent PC one, send a message to d v o dot agent one at tulay dot p h. Then on Davao Agent PC one, click Receive. Say this. The message travels from Clark to the I S P, to headquarters, and back down to Davao. All sixty-five computers have an account. The password is cisco.
+
+If they ask why email has no access list, say this. Mail is internal only, because the only mail server is ours. Real contact centers restrict email on the mail server, not on routers.
+
+Demo four. F T P allowed. On the H R PC, open the command prompt and type, f t p, one ninety-two dot one sixty-eight dot fifty dot two. It asks for a username. That means staff are allowed. The login is cisco, cisco.
+
+Demo five. F T P blocked. On Agent PC one, type the same command. It never connects, and times out. Say this. Access list one oh one blocks port twenty-one from the agents, so agents cannot copy files out. Web and DNS still work, as you saw in demo one.
+
+Demo six. S S H allowed. On the IT PC, type, s s h, dash l, admin, one ninety-two dot one sixty-eight dot fifty dot ninety-seven. Enter the password cisco. You get the R Cebu prompt. Say this. Only the three IT PCs can manage routers, because of access list ten.
+
+Demo seven. S S H and Telnet refused. On the H R PC, run the same S S H command. The connection is refused. Then on the IT PC, try telnet to the same address. It also fails, because the routers only accept S S H. Telnet sends passwords as plain text, so we turned it off.
+
+Demo eight. The recording server. On the QA PC, ping one ninety-two dot one sixty-eight dot fifty dot three. It replies. Then on Agent PC one, ping the same address. The router answers, destination host unreachable. Say this. That reply comes from the router, which means access list one oh one dropped it. Only QA, the recording PC, and IT may reach Server Two.
+
+Demo nine. Branch agents and staff. On Clark Agent PC one, ping a Clark staff PC. It is unreachable. Branch agents cannot reach their staff network.
+
+Demo ten. End to end. On Clark Agent PC one, ping Server One, then ping two oh three dot zero dot one thirteen dot one, the simulated Internet. Both reply. That proves RIP, the I S P, static routes, and redistribution all work together.
+
+One honest point, in case they ask. Server Two still has some default services on, including F T P. But only QA, the recording PC, and IT can reach it. In a real deployment, we would turn off every service Server Two does not need.
+
 That is the end of the guide. If you get nervous, go back to three things. What it is, why we chose it, and the number that proves it. Good luck with your defense.

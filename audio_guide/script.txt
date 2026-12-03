@@ -1,0 +1,253 @@
+# 01 Quick version
+This is the quick version of your defense guide for Tulay Contact Solutions. If you only have five minutes, listen to this one.
+
+Tulay means bridge. Our client is a twenty-four seven call center, an inbound voice B P O, with three buildings. Clark is the Luzon branch, with fifteen users. Cebu IT Park is the headquarters, with twenty users and ten future seats already cabled and powered. Davao is the Mindanao branch, with fifteen users. Every building is forty by twenty-six meters, which is one thousand forty square meters.
+
+All three buildings connect to one I S P router in Cebu, using serial links. Cebu headquarters uses static routing. Clark uses RIP version two. Davao uses E I G R P, autonomous system one hundred. The I S P router is where those three worlds meet, so that is where redistribution happens.
+
+Inside each building we use three tiers. Core, distribution, access. The core is in the M D F, the main server room. Distribution switches are in the I D F cabinets. Access switches serve the PCs. No PC ever plugs into a distribution switch.
+
+Every wired PC follows the same path. PC, wall jack, patch panel, access switch, distribution switch, router, I S P. Remember that chain.
+
+For addressing, we start with one ninety-two, dot one sixty-eight, dot fifty, dot zero, slash twenty-four, and cut it up with V L S M. We also run I P version six on everything except Server Two.
+
+Server One does DNS, the intranet website, and D H C P. Server Two stores call recordings. Among wired users, only the QA PC, the recording PC, and the headquarters IT PC can reach Server Two. Only the three IT PCs can S S H into the routers. Branch agents cannot reach their branch staff LAN. Agents cannot use F T P to Server One.
+
+If RIP or E I G R P fails, floating static routes take over. Clark's backup has administrative distance one thirty. Davao's has one eighty.
+
+The budget is for Cebu headquarters only. Ten million, four hundred twenty-eight thousand, seven hundred eighty-nine pesos. The client target was ten point five million, so we are seventy-one thousand, two hundred eleven pesos under.
+
+Now six numbers to keep. Longest cable drop, forty-one point two meters. The limit is ninety. Cat six drops, forty-four. LED panels, one hundred sixty-eight. Main breaker, two hundred amps. Live tests passed, twenty-three out of twenty-three. Grand total, about ten point four three million pesos.
+
+And the tracing paper order, from bottom to top. Floor, electrical, lighting, cabling, furniture.
+
+# 02 Physical network and cabling
+Chapter two. The physical network and cabling.
+
+Start with the three tiers. Think of a tree. The trunk is the core, in the M D F, close to the middle of the floor. The branches are the distribution switches, D S W one and D S W two. The leaves are the access switches, near the users.
+
+At Cebu headquarters, the M D F has the headquarters router, the core switch, and the two servers. I D F one is in the QA room. It has distribution switch one, and the QA access switch. I D F two is in the IT office. It has distribution switch two, and the offices access switch. Then there are two small room cabinets. Cab P serves production. Cab T serves training.
+
+Clark and Davao are simpler. Each has an M D F, two I D Fs, and one production cabinet. One access switch for agents, one for staff.
+
+Across all three sites, we have four routers, one core switch, six distribution switches, and eight access switches. The routers are Cisco twenty-nine elevens in Packet Tracer. The distribution and access switches are twenty-nine sixties. The core switch is a thirty-six fifty, with Power over Ethernet, because it powers the eight access points. There are seventy I P endpoints. That is sixty-eight end devices, plus two servers.
+
+Next. Why go through a wall jack and a patch panel? Because cable inside walls and trays is solid copper. Solid copper breaks if you keep bending it. So it stays fixed, punched down at both ends. Only the short, flexible patch cords get moved. It also lets us test and certify each permanent link.
+
+The access points follow the same rule. Each one uses a patch cord to a ceiling box, then permanent Cat six to the patch panel, then the core switch. The two servers are the exception. They sit in the M D F itself, so short rack cords are enough.
+
+Now the length rule. T I A five sixty-eight allows ninety meters for the permanent link, and one hundred meters for the whole channel, including patch cords. Our longest planned drop is forty-one point two meters. That is drop forty-two, for access point six, in the pantry. The longest routed cable in Packet Tracer is twenty-five meters. So we need zero repeaters. We turned on cable length effects in Packet Tracer, and all four hundred ninety-four linked ports in the master file stayed up.
+
+In total, headquarters uses one thousand one hundred forty-one meters of Cat six. That is four boxes of three hundred five meters. The forty-four drops are thirty-six data outlets, plus eight access points.
+
+Last topic, interference. Power cables can induce noise in data cables. So power runs in conduit, at least three hundred millimeters away from the data trays when parallel. If they must cross, they cross at ninety degrees, because that keeps the coupling to a minimum. Shared floor boxes have a metal divider. Racks are grounded with fourteen square millimeter green wire.
+
+# 03 IP addressing
+Chapter three. I P addressing.
+
+The base block is one ninety-two, dot one sixty-eight, dot fifty, dot zero, slash twenty-four. From now on, I will only say the last number.
+
+Headquarters owns zero to one twenty-seven. It has three networks. Servers and wi-fi start at zero, slash twenty-six, with sixty-two usable addresses. Operations starts at sixty-four, slash twenty-seven, with thirty usable. Training and offices start at ninety-six, slash twenty-seven, also thirty usable.
+
+Clark owns one twenty-eight to one fifty-nine. Agents start at one twenty-eight, slash twenty-eight. Staff start at one forty-four, slash twenty-eight. Each has fourteen usable addresses.
+
+Davao owns one sixty to one ninety-one. Agents start at one sixty, slash twenty-eight. Staff start at one seventy-six, slash twenty-eight.
+
+Then come three serial links, each slash thirty, with two usable addresses. Headquarters link at one ninety-two. Clark link at one ninety-six. Davao link at two hundred. On each link, the I S P takes the first address, and the site takes the second.
+
+That leaves fifty-two addresses free, from two oh four upward. The biggest free piece is two twenty-four, slash twenty-seven, for growth.
+
+On every LAN, the gateway is the first usable address. So the gateways are one, sixty-five, ninety-seven, one twenty-nine, one forty-five, one sixty-one, and one seventy-seven.
+
+How do you show the math? Usable hosts equals two to the power of host bits, minus two. Take Operations. Eighteen active drops, plus ten future seats, is twenty-eight hosts. Add one gateway, and you need twenty-nine addresses. Two to the fifth is thirty-two. Minus two is thirty. Thirty is enough. Five host bits means thirty-two minus five, so slash twenty-seven.
+
+Why group by site? So each site can be summarized. Headquarters becomes one route, zero slash twenty-five.
+
+Now I P version six. The base is two thousand one, D B eight, A C A D, slash forty-eight. Every network is a slash sixty-four. Headquarters uses subnets ten, eleven, and twelve. Clark uses twenty and twenty-one. Davao uses thirty and thirty-one. The serial links use one, two, and three. Every LAN gateway has the link-local address F E eighty, colon colon, one.
+
+How do PCs get their addresses? At headquarters, Server One is the D H C P server for I P version four. But D H C P discover messages are broadcasts, and routers do not forward broadcasts. So the headquarters router uses an I P helper address. It catches the broadcast, and relays it to Server One as unicast. At Clark and Davao, the local router gives out addresses. That way, branch PCs still get addresses even if the WAN is down.
+
+For I P version six, we use stateful D H C P version six. With SLAAC, hosts make their own addresses, and nobody tracks them. With stateful, the router assigns addresses and keeps a lease table. We turn it on with the managed config flag. People call it M equals one.
+
+Some devices have fixed addresses, because access lists and DNS need them to stay the same. Server One is two. Server Two is three. The QA PC is sixty-six. The recording PC is sixty-seven. The copier is ninety-four. The IT PCs are ninety-eight at headquarters, one fifty-eight at Clark, and one ninety at Davao.
+
+Server Two has no I P version six address, on purpose. It holds private recordings, protected by version four access lists. If it had a version six address, someone could try to go around those rules. So we have seventy of seventy endpoints on version four, and sixty-nine of seventy on version six.
+
+# 04 Routing and failover
+Chapter four. Routing and failover. This is likely where the hard questions are, so take it slowly.
+
+First, why these protocols? We were told to use only what was taught in class. That means static, RIP version two, and E I G R P. No O S P F. And no RIP version one, because it does not send subnet masks, so it cannot support V L S M.
+
+Headquarters uses a static default route, because it has only one exit. A router with one way out does not need a dynamic protocol. Clark uses RIP version two, because it is simple and the branch is small. Davao uses E I G R P, which uses the DUAL algorithm and converges faster.
+
+On the branch LAN ports we use passive interface. The network is still advertised, but routing updates are not sent toward the PCs. This saves bandwidth, and keeps our routing updates away from users. In E I G R P, it also prevents a PC from becoming a fake neighbor.
+
+Next, administrative distance. Think of it as a trust score, where lower is better. A normal static route is one. Internal E I G R P is ninety. RIP is one twenty. External E I G R P is one seventy.
+
+We have all three kinds of static route. Standard. The I S P has one summary route to headquarters. Default. Headquarters sends everything unknown to the I S P. And floating. That is the backup.
+
+A floating static is a normal static route with a worse trust score than the dynamic protocol. It hides while the protocol works. When the protocol fails, it appears.
+
+At Clark, the main route comes from RIP, which is one twenty. So the backup is one thirty. Slightly worse, so it hides.
+
+At Davao, the backup is one eighty. Why not ninety-five, if E I G R P is ninety? Because the default route in Davao was redistributed into E I G R P from outside. That makes it external, and external is one seventy. A backup of ninety-five would beat it, and take over all the time. So we use one eighty, which is worse than one seventy.
+
+One more important point. The I S P also needs floating statics pointing back to the branches. Why? A ping needs to go out and come back. If only the branch has a backup, the request leaves, but the reply has no way home.
+
+Now redistribution. The I S P router speaks RIP to Clark, and E I G R P to Davao. By default, they do not share routes. Redistribution translates between them. But RIP measures hops, and E I G R P measures bandwidth and delay. So when translating between them, we must give a starting value, called a seed metric. Into RIP, we use two hops. Into E I G R P, we use ten thousand, one hundred, two fifty-five, one, fifteen hundred. In order, those are bandwidth, delay, reliability, load, and M T U. Without a seed metric, a RIP route entering E I G R P, or the reverse, is treated as unreachable.
+
+The Internet is simulated by loopback zero on the I S P, with address two oh three, dot zero, dot one thirteen, dot one. Serial clock rate is sixty-four thousand, set on the I S P side, because that is the D C E end.
+
+# 05 Security and access lists
+Chapter five. Security and access lists.
+
+Every router has an enable secret, encrypted passwords, a console login, a warning banner, a local admin account, and two thousand forty-eight bit RSA keys. Remote login is S S H only. Telnet is disabled.
+
+There are four security objectives. Objective one. Only IT PCs can manage routers. Objective two. Only authorized PCs can reach Server Two. Objective three. Branch agents cannot reach branch staff. Objective four. Agents cannot use F T P to Server One.
+
+Now match each list to its job.
+
+A C L ten is a standard list on the remote login lines of all four routers. It permits only the three IT PCs. Everyone else is denied by the implicit deny at the end.
+
+At headquarters, A C L one oh one is on gigabit zero slash one, the operations LAN. Only the QA PC and the recording PC can reach Server Two. It also blocks F T P to Server One, but allows web and DNS.
+
+A C L one oh two is on gigabit zero slash two, training and offices. Only the IT PC can reach Server Two.
+
+A C L one oh three is on the serial port, facing the WAN. It blocks Clark and Davao from Server Two. They can still reach Server One.
+
+At the branches, the list is also numbered one oh one. It blocks agents from the staff LAN, and from F T P to Server One. Numbers are local to each router, so reusing one oh one is fine.
+
+For I P version six, there are three named lists. S S H I T six protects the login lines. Ops six blocks F T P from operations. Agents six mirrors the branch rules.
+
+Remember, lists are read from top to bottom, and the first match wins. Every list ends with a hidden deny all. That is why our traffic lists finish with permit any any.
+
+Why are they all inbound? Two reasons. First, inbound near the source drops bad traffic early, before it wastes bandwidth. Second, we found that Packet Tracer nine skips an outbound list, if the same router already permitted the packet on an inbound list.
+
+Be honest about our known weakness. The wi-fi laptops share the same subnet as Server Two. That traffic never goes through the router, so the router's access lists cannot filter it. VLANs were not yet covered in class, so we documented this limitation. Our recommendation is to move wi-fi to its own VLAN or subnet.
+
+# 06 Electrical lighting and furniture
+Chapter six. Floor, electrical, lighting, and furniture. These five detailed plans cover Cebu headquarters only.
+
+The floor plan. One thousand forty square meters. One hundred twenty is the building core, like stairs, elevator, and toilets. Nine hundred twenty is our fit-out. We add two hundred fourteen meters of partitions, and two corridors, each two meters wide. The M D F is near the middle, to keep cable runs short.
+
+The electrical plan. Two hundred thirty volts, three phase, sixty hertz. There are four panels. The main panel, the lighting panel, the power panel, and the aircon panel. There are forty-eight branch breakers.
+
+Remember wire sizes as small, medium, large. Lighting uses two point zero square millimeter wire, on a fifteen amp breaker. Outlets and small aircons use three point five, on twenty amps. The big three ton aircons use five point five, on thirty amps.
+
+Remember panel breakers as thirty, sixty, one hundred, two hundred. Lighting panel, thirty amps. Power panel, sixty. Aircon panel, one hundred. Main, two hundred amps. The main design current is one hundred seventy-five point seven amps, fed by eighty square millimeter wire.
+
+A tricky question. Why multiply lighting and power by one hundred twenty-five percent, but not the aircon panel? Because lighting and power are treated as continuous loads in our design. The aircon demand already includes twenty-five percent extra for the largest unit. Multiplying again would count that margin twice.
+
+The lighting plan. One hundred sixty-eight LED panels, forty watts each, four thousand two hundred lumens each. We used the lumen method. Lux equals number of lights, times lumens, times the utilization factor, zero point six, times the maintenance factor, zero point eight, all divided by floor area. The targets are five hundred lux for work areas, three hundred for conference, pantry, and reception, two hundred for support rooms, and one hundred for corridors and nap rooms. All twenty-four lit rooms meet their target.
+
+Switches are one point two meters high, on the latch side of the door. S means a single gang switch. S two means two gangs, for large rooms. S D means dimmer, for the sleeping quarters. Corridor lights use a timer. Emergency and exit lights are unswitched.
+
+The furniture plan. One hundred seventy-eight furniture and fixture items, plus nineteen inverter aircons. That is roughly one ton of cooling for every twenty-five square meters. There are ten agent pods, and space for ten more.
+
+And again, the tracing paper order. Floor at the bottom, then electrical, lighting, cabling, and furniture on top.
+
+# 07 Budget and testing
+Chapter seven. Budget, testing, and troubleshooting stories.
+
+The budget has five parts. Floor fit-out, about two point five six million pesos. Furniture and aircon, about two point seven four million. Cabling and network, about two point six six million. Electrical, about zero point eight nine million. Lighting, about zero point six two million.
+
+Those add up to nine million, four hundred eighty thousand, seven hundred seventeen pesos. Then add ten percent contingency, which is nine hundred forty-eight thousand, and seventy-two pesos. The grand total is ten million, four hundred twenty-eight thousand, seven hundred eighty-nine pesos. That is about ten thousand twenty-eight pesos per square meter.
+
+What is not included? Building construction, lease, monthly I S P fees, software licenses, and the fit-out of Clark and Davao. Electrical and lighting include labor at thirty-five percent of materials.
+
+Now testing. Our tests covered pings between all sites, the simulated Internet, DNS, the website, S S H, access lists, and failover. All twenty-three live automated checks passed. The report itself lists test cases T one to T twenty-five.
+
+Here are the troubleshooting stories. For each, remember symptom, cause, fix.
+
+Story one. Symptom. An agent PC could still ping Server Two. Cause. Packet Tracer ignored our outbound list, because an inbound list had already permitted the packet. We saw this in simulation mode. Fix. We moved every rule to inbound.
+
+Story two. Symptom. When E I G R P was down, Davao's backup route appeared, but pings still failed. Cause. The I S P had no return route. Fix. We added floating statics on the I S P. Then all four pings replied.
+
+Story three. Symptom. After recabling, branch PCs used SLAAC, instead of D H C P version six. Cause. In Packet Tracer, deleting the cable silently removed the managed config flag. Fix. We put the flag back, set the gateway, and renewed the addresses.
+
+Story four. Symptom. Four of the ten agents got no address. Cause. We had excluded too many addresses from the pool. Fourteen minus five left only nine. That was not enough for the agents. Fix. Exclude only the gateway, plus the IT PC on the staff LAN, then recreate the pool.
+
+# 08 Practice questions
+Chapter eight. Practice questions. I will ask, then pause for a few seconds. Answer out loud before you hear mine.
+
+Why did you not use O S P F?
+[pause]
+Because we were told to use only protocols taught in class. Static, RIP version two, and E I G R P.
+
+Why RIP version two, instead of version one?
+[pause]
+Version one does not send subnet masks, so it cannot support our V L S M subnets.
+
+Why is the backup route one thirty at Clark, and one eighty at Davao?
+[pause]
+Each must be worse than the main route. Clark's RIP route is one twenty. Davao's default is external E I G R P, which is one seventy.
+
+Why does the I S P also need floating static routes?
+[pause]
+For the return path. Otherwise the request gets out, but the reply cannot come back.
+
+Why do you need seed metrics?
+[pause]
+RIP uses hops. E I G R P uses bandwidth and delay. The router needs a starting value to translate between them.
+
+How does a PC in Operations get an address from a server on a different subnet?
+[pause]
+The router's I P helper address relays the broadcast to Server One as unicast.
+
+Show why Operations is a slash twenty-seven.
+[pause]
+Twenty-eight hosts plus one gateway is twenty-nine. Two to the fifth, minus two, is thirty. So five host bits, which is slash twenty-seven.
+
+What happens if Clark hires ten more agents?
+[pause]
+The current subnet has fourteen usable addresses, so it would not fit them. But we reserved two twenty-four, slash twenty-seven, with thirty usable addresses, for expansion.
+
+What is the difference between SLAAC and stateful D H C P version six?
+[pause]
+With SLAAC, hosts create their own addresses. With stateful, the router assigns and tracks them. We enabled it with the managed config flag.
+
+Why are your access lists inbound?
+[pause]
+They drop unwanted traffic early. Also, Packet Tracer skips the outbound list if an inbound list already permitted the packet.
+
+Who can reach Server Two?
+[pause]
+Among wired users, the QA PC, the recording PC, and the headquarters IT PC. The wi-fi laptops can too, because they share its subnet. That is our documented limitation, and we recommend a separate wi-fi VLAN.
+
+Why does Server Two have no I P version six address?
+[pause]
+So nobody can bypass its version four access lists using version six.
+
+How do you have three tiers without VLANs?
+[pause]
+Each router LAN port serves one subnet. At the branches, and for the two user networks at headquarters, that goes through a distribution switch, then access switches. No PC connects to a distribution switch.
+
+Why not plug PCs directly into the switch?
+[pause]
+In-wall cable is solid copper and must stay fixed. Wall jacks and patch panels protect it, and let us certify the link.
+
+Do you need repeaters?
+[pause]
+No. Our longest planned drop is forty-one point two meters. The permanent link limit is ninety.
+
+How do you avoid interference from power cables?
+[pause]
+At least three hundred millimeters of separation when parallel, ninety degree crossings, divided floor boxes, and proper grounding.
+
+Why three different wire sizes?
+[pause]
+They match the load and breaker. Two point zero for fifteen amp lighting. Three point five for twenty amp outlets and small aircons. Five point five for thirty amp, three ton aircons.
+
+How did you get one hundred sixty-eight lights?
+[pause]
+The lumen method, room by room. Lumens, times number of lights, times zero point six, times zero point eight, divided by area. Then we matched the lux target of each room.
+
+How much is the project, and what is excluded?
+[pause]
+Ten million, four hundred twenty-eight thousand, seven hundred eighty-nine pesos, including ten percent contingency. Excluded are construction, lease, monthly I S P fees, software licenses, and the fit-out of Clark and Davao.
+
+Tell me about one problem you solved.
+[pause]
+Symptom, cause, fix. For example. When E I G R P failed, Davao's backup route appeared, but pings failed. The I S P had no return route. We added floating statics on the I S P, and all four pings replied.
+
+That is the end of the guide. If you get nervous, go back to three things. What it is, why we chose it, and the number that proves it. Good luck with your defense.
